@@ -4,7 +4,7 @@
  * (works for external collections), swaps ORE/SKR→SOL if needed, then buys — simulating first
  * so a stale listing fails before the user signs.
  *
- *   await DojoBuy.buy({ mint, currency:'SOL'|'ORE'|'SKR', adapter, rpcUrl:'/api/rpc',
+ *   await DojoBuy.buy({ mint, currency:'SOL'|'ORE'|'SKR'|'USDC', adapter, rpcUrl:'/api/rpc',
  *                       jup:'https://lite-api.jup.ag', onState:fn })
  *   adapter = a wallet adapter with .pubkey + .signAndSendTransaction(txObjectOrBytes)->{signature}
  * Needs window.solanaWeb3 (web3.js) + window.Buffer (polyfill) loaded first.
@@ -21,7 +21,7 @@
   var RULESET_ID = 'AdH2Utn6Fus15ZhtenW4hZBQnvtLgM1YCW2MfVp7pYS5';
   var TOKEN_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
   var ATA_ID = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
-  var MINTS = { SOL: 'So11111111111111111111111111111111111111112', ORE: 'oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp', SKR: 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3' };
+  var MINTS = { SOL: 'So11111111111111111111111111111111111111112', ORE: 'oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp', SKR: 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3', USDC: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' };   // owner 11-27: USDC too
   var M2_SELL_DISCS = { 'a40e5c647b39eacc': 1, '01ee48898a15fef9': 1, 'c3372e293607e19b': 1 };
   var SWAP_SLIPPAGE_BPS = 100;
 
@@ -218,7 +218,7 @@
     // than a thin wallet holds, and the ExactOut swap then fails ("will likely fail") even though
     // the buy itself is affordable.
     var need = Math.ceil((listing.priceAllIn + 0.002) * 1e9);
-    var inputMint = currency === 'ORE' ? MINTS.ORE : MINTS.SKR;
+    var inputMint = MINTS[currency]; if (!inputMint || currency === 'SOL') return Promise.reject(new Error('Unknown payment coin ' + currency));
     onState && onState('Quoting ' + currency + '…');
     return fetch(JUP + '/swap/v1/quote?inputMint=' + inputMint + '&outputMint=' + MINTS.SOL + '&amount=' + need + '&swapMode=ExactOut&slippageBps=' + SWAP_SLIPPAGE_BPS)
       .then(function (r) { return r.json(); }).then(function (q) {

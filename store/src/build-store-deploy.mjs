@@ -6,6 +6,7 @@
 //
 //    node scripts/build-store-deploy.mjs           -> re-index + build + zip
 //    node scripts/build-store-deploy.mjs --nofetch -> reuse the current listings
+//    node scripts/build-store-deploy.mjs --nozip   -> build the folder only (local preview, no zip)
 //
 //  Output: scripts/store-deploy/  and  Downloads/degendojo-store.zip
 //
@@ -15,9 +16,12 @@
 // ============================================================================
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync, rmSync, existsSync, readdirSync } from "fs";
 import { assertNoSecrets, assertZipClean } from "./build-leak-guard.mjs";
-import { STORE_CSP as CSP } from "./csp.mjs";   // the store loads nothing from cdnjs (security review L8)
+import { STORE_CSP as CSP } from "./csp.mjs";
+import { solutionPages } from "./store-solutions.mjs";   // owner 11-24: /tools/ + one page per other ORE service
+import { v2nav } from "./dd-v2nav.mjs";   // owner 11-14: the new site menu on every store page   // the store loads nothing from cdnjs (security review L8)
 import { execSync } from "child_process";
-import { BELT, REPAIR_ORE } from "./belts.mjs";   // belt names are never hard-coded on a page (owner 2026-11-03): written in from here
+import { REPAIR_ORE } from "./belts.mjs";   // the repair price (belts.mjs keeps it for the Keeper)
+import { FRAMED_MINTS, frameScript } from "./frames.mjs";   // CARD FRAMES (owner 2026-11-18): no belts on any page
 
 const ROOT = "C:/Users/sazei/Documents/DEGEN DOJO/BULKITOR/bulkitor";
 const OUT = `${ROOT}/scripts/store-deploy`;
@@ -39,6 +43,15 @@ copyFileSync(`${ROOT}/scripts/store.html`, `${OUT}/index.html`);
 {
   let _idx = readFileSync(`${OUT}/index.html`, "utf8");
   _idx = _idx.replace(/\s*<div class="pastebar">[\s\S]*?<\/div>\s*<div class="pastemsg"[^>]*>\s*<\/div>/, "");
+  // owner 11-14: the Pagoda gets the NEW SITE menu too. Its "i" (filter) + wallet buttons keep their ids and handlers; an
+  // empty hidden #topNav/#navHam stay so the page script's lookups still find them; setNavH measures the new bar.
+  if (!process.argv.includes("--old-skin")) {
+    const top = /<div class="top">[\s\S]*?<button class="cta" id="walletBtn" onclick="walletClick\(\)">Connect Wallet<\/button>\s*<\/div>/;
+    if (!top.test(_idx)) throw new Error("store home: top bar not found for the new menu");
+    _idx = _idx.replace(top, () => v2nav('<button class="navinfo" id="navInfo" onclick="toggleInfo(event)" aria-label="Info / Filter">i</button><button class="cta" id="walletBtn" onclick="walletClick()">Connect Wallet</button>', "store") +
+      '<nav class="topnav" id="topNav" hidden></nav><button class="navham" id="navHam" hidden></button>');
+    _idx = _idx.replace("function setNavH(){ const t=document.querySelector('.top');", "function setNavH(){ const t=document.querySelector('.v2n')||document.querySelector('.top');");
+  }
   writeFileSync(`${OUT}/index.html`, _idx);
 }
 // The Become a Preacher page — same origin so /api/preacher is same-origin too.
@@ -46,10 +59,13 @@ copyFileSync(`${ROOT}/scripts/become-a-preacher.html`, `${OUT}/become-a-preacher
 // Economy / tokenomics page. Self-contained (logo + favicon embedded, nav links absolute to degendojo.xyz).
 mkdirSync(`${OUT}/economy`, { recursive: true });
 copyFileSync(`${ROOT}/scripts/economy-page.html`, `${OUT}/economy/index.html`);
-// NFT rescue tool — read-only scanner for NFTs stuck in a rugged staking program. Lives on the
+// owner 11-16: Rescue REMOVED (source kept in rescue-template.html); /rescue forwards to the homepage. Was: NFT rescue tool — read-only scanner for NFTs stuck in a rugged staking program. Lives on the
 // STORE (not the main site) because recovery needs a wallet connection. Optional SOL/ORE/SKR tip.
-mkdirSync(`${OUT}/rescue`, { recursive: true });
-copyFileSync(`${ROOT}/scripts/rescue-template.html`, `${OUT}/rescue/index.html`);
+// owner 11-14: the new site menu on Rescue (had none) and Economy (had its own) too — the pages' own wallet code is untouched
+if (!process.argv.includes("--old-skin")) {
+  const ep = `${OUT}/economy/index.html`; let eh = readFileSync(ep, "utf8");
+  if (!eh.includes("data-v2n")) { eh = eh.replace(/<nav class="gsite-nav">[\s\S]*?<\/nav>/, () => v2nav("", "economy")); writeFileSync(ep, eh); }
+}
 // GAMES — the store IS the wallet-connected app, so Play + its games live here too (same origin →
 // the wallet connection + game session carry across store/shelves/play). Hub at /play; games under
 // /play/* and /dojo-flip/. Games reference /dojo-credits.js /dojo-scores.js /dojo-wallet.js /wallet-picker.js.
@@ -93,7 +109,9 @@ const ddNavCss =
   `.dn-links.dn-open{display:flex!important;}` +
   `.dn-links a{text-align:left;font-size:13px!important;padding:11px 13px!important;}}` +
   `</style>`;
-const ddNav = (sub, active, extra = "") =>
+// owner 11-14: every store page gets the NEW SITE menu (dd-v2nav.mjs: logo · Playing Cards · Stat Game · LAB ▾ · wallet · Order).
+// `sub` (the old per-page sublabel) is no longer shown; `active` marks the page in the LAB fold-out. --old-skin keeps the old bar.
+const ddNavOld = (sub, active, extra = "") =>
   ddNavCss +
   `<div class="dn-bar" style="position:sticky;top:0;z-index:72;background:rgba(10,10,15,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,151,58,.18);display:flex;align-items:center;gap:16px;padding:11px 20px;flex-wrap:wrap;font-family:'Cinzel',serif;">` +
   `<a href="https://degendojo.xyz/" title="Degen Dojo home" style="display:flex;align-items:center;gap:11px;text-decoration:none;color:#efe6d2;"><img src="/dd-mark.jpg" alt="Degen Dojo" style="width:40px;height:40px;border-radius:9px;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(201,151,58,.35);" onerror="this.style.display='none'"/>` +
@@ -101,6 +119,7 @@ const ddNav = (sub, active, extra = "") =>
   `<nav class="dn-links" style="display:flex;gap:8px;flex-wrap:wrap;"><a href="https://degendojo.xyz/" class="dn-home" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">⛩ Home</a><a href="#" class="dn-connect" onclick="var b=this.closest('.dn-bar').querySelector('.dn-extra button');if(b)b.click();return false;" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#e8b84b;border:1px solid rgba(201,151,58,.5);background:rgba(201,151,58,.12);">🔑 Connect</a>${navPill("/", "🏯 Pagoda", active === "store")}${navPill("/market", "🛒 Market", active === "market")}${navPill("/list", "🏷 List", active === "list")}${navPill("/jpeg-dojo/", "🖼 JPEG Dojo", active === "jpeg-dojo")}${navPill("/play", "▶ Play", active === "play")}${navPill("/mine", "⛏ Mine", active === "mine")}${navPill("/sweep", "💰 Claim", active === "sweep")}${navPill("/launch", "🚀 Launch", active === "launch")}${navPill("/pot", "🏆 Pot", active === "pot")}${navPill("/become-a-preacher", "📣 Preacher", active === "preacher")}</nav><span class="dn-extra">${extra}</span>` +
   `<button class="dn-ham" type="button" aria-label="Menu" onclick="var n=this.closest('.dn-bar').querySelector('.dn-links');if(n)n.classList.toggle('dn-open');">☰</button>` +
   `</div>`;   // Market = browse/buy any collection; Launch = mining-drip launchpad (preview); List = sell your Degen
+const ddNav = (sub, active, extra = "") => (process.argv.includes("--old-skin") ? ddNavOld(sub, active, extra) : v2nav(extra, active));
 const walletBtnHtml = `<button id="dojoNavWallet" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:#0a0814;background:linear-gradient(135deg,#c8962a,#8b6018);border:none;padding:9px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;margin-left:auto;">Connect wallet</button>`;
 const storeGameNav = ddNav("PLAY", "play", walletBtnHtml);
 // The Play hub's own header (coin badge + "Buy coins" + wallet) is wiped by the nav swap below,
@@ -201,13 +220,16 @@ copyFileSync(`${ROOT}/scripts/store-fn-raffle.mjs`, `${OUT}/netlify/functions/ra
 copyFileSync(`${ROOT}/scripts/store-fn-auth.mjs`, `${OUT}/netlify/functions/auth.mjs`);
 // Dojo Keeper money backend: royalties (88/12), repairs (0.05 ORE), burn claims (stORE) — store-keeper-core.mjs
 copyFileSync(`${ROOT}/scripts/store-keeper-core.mjs`, `${OUT}/netlify/functions/store-keeper-core.mjs`);
-copyFileSync(`${ROOT}/scripts/belts.mjs`, `${OUT}/netlify/functions/belts.mjs`);   // the belts (owner 2026-11-03): the repair price + Belt names the Keeper reads
+copyFileSync(`${ROOT}/scripts/belts.mjs`, `${OUT}/netlify/functions/belts.mjs`);   // store-keeper-core imports it (the repair price + the old Belt names it still reads)
 copyFileSync(`${ROOT}/scripts/store-fn-vault.mjs`, `${OUT}/netlify/functions/vault.mjs`);         // /api/vault
 copyFileSync(`${ROOT}/scripts/store-fn-repair.mjs`, `${OUT}/netlify/functions/repair.mjs`);       // /api/repair
 // JPEG DOJO (2026-11-05): /api/jpeg + its rules + the server price list; the wall data + hero art for /jpeg-dojo/
 // (run node scripts/build-jpeg-dojo.mjs --live first: it writes jpeg-dojo.json + jpeg-pool.json from the claim pool)
 copyFileSync(`${ROOT}/scripts/store-fn-jpeg.mjs`, `${OUT}/netlify/functions/jpeg.mjs`);
 copyFileSync(`${ROOT}/scripts/store-jpeg-core.mjs`, `${OUT}/netlify/functions/store-jpeg-core.mjs`);
+copyFileSync(`${ROOT}/scripts/frames.mjs`, `${OUT}/netlify/functions/frames.mjs`);   // store-jpeg-core: card vs plain art (11-19)
+copyFileSync(`${ROOT}/scripts/html-safe.mjs`, `${OUT}/netlify/functions/html-safe.mjs`);   // frames.mjs imports it
+copyFileSync(`${ROOT}/scripts/card-420.mjs`, `${OUT}/netlify/functions/card-420.mjs`);   // 11-30: frames.mjs imports the 420 card set
 copyFileSync(`${ROOT}/scripts/jpeg-pool.json`, `${OUT}/netlify/functions/jpeg-pool.json`);
 copyFileSync(`${ROOT}/scripts/jpeg-dojo.json`, `${OUT}/jpeg-dojo.json`);
 // /market's JPEG DOJO case (2026-11-05): the 400 cheapest designs, light fields only (the full wall is 1.4 MB)
@@ -225,7 +247,24 @@ copyFileSync(`${ROOT}/scripts/store-session-core.mjs`, `${OUT}/netlify/functions
 copyFileSync(`${ROOT}/scripts/store-fn-mebuy.mjs`, `${OUT}/netlify/functions/mebuy.mjs`);   // Magic Eden universal buy builder (/api/mebuy)
 copyFileSync(`${ROOT}/scripts/store-fn-tensorbuy.mjs`, `${OUT}/netlify/functions/tensorbuy.mjs`);   // Tensor aggregator buy builder — buys ME AMM pools too (/api/tensorbuy)
 copyFileSync(`${ROOT}/scripts/store-fn-floors.mjs`, `${OUT}/netlify/functions/floors.mjs`);   // collection floors for the burn lists (/api/floors)
-copyFileSync(`${ROOT}/scripts/store-fn-wizard.mjs`, `${OUT}/netlify/functions/wizard.mjs`);   // live market numbers + ore.party parties for /orewizard and /oreparties (/api/wizard)
+copyFileSync(`${ROOT}/scripts/store-fn-wizard.mjs`, `${OUT}/netlify/functions/wizard.mjs`);
+// The Degen Dojo fee on the Get ORE swap (owner 2026-11-16, scripts/JUPITER-FEES-SETUP.md): /api/jup-config (public: on/off + bps +
+// referral account, from Netlify env) and /api/jup-fees (PRIVATE, JUP_ADMIN_PASSWORD) behind the /jup-fees page.
+copyFileSync(`${ROOT}/scripts/store-fn-jupconfig.mjs`, `${OUT}/netlify/functions/jupconfig.mjs`);
+copyFileSync(`${ROOT}/scripts/store-fn-jupfees.mjs`, `${OUT}/netlify/functions/jupfees.mjs`);
+// Hidden visit counter (owner 2026-11-28): /api/v (beacon from dd-v.js on every page) + /api/visits (PRIVATE, VISITS_PASSWORD or ADMIN_KEY) behind /visits
+copyFileSync(`${ROOT}/scripts/store-fn-visits.mjs`, `${OUT}/netlify/functions/visits.mjs`);
+copyFileSync(`${ROOT}/scripts/store-fn-oresim.mjs`, `${OUT}/netlify/functions/oresim.mjs`);   // /mine/sim paper-SOL leaderboard (/api/oresim): names, server-held paper wallets, settled on real rounds   // live market numbers + ore.party parties for /orewizard and /oreparties (/api/wizard)
+// ORE Solos (2026-11-22): the cron keeps each day's solo winners from ORE's API in Blobs, /api/solos reads them for /oresolos/
+copyFileSync(`${ROOT}/scripts/store-solos-core.mjs`, `${OUT}/netlify/functions/store-solos-core.mjs`);
+copyFileSync(`${ROOT}/scripts/store-ore-mask.mjs`, `${OUT}/netlify/functions/store-ore-mask.mjs`);   // solo/split tiles per round (owner 11-22: winners' setup)
+copyFileSync(`${ROOT}/scripts/store-ore-life.mjs`, `${OUT}/netlify/functions/store-ore-life.mjs`);   // owner 11-27: a miner's totals since day one (their ORE miner account)
+copyFileSync(`${ROOT}/scripts/store-ore-apr.mjs`, `${OUT}/netlify/functions/store-ore-apr.mjs`);   // owner 11-27: live refining APR (Treasury readings)
+copyFileSync(`${ROOT}/scripts/store-fn-solos-cron.mjs`, `${OUT}/netlify/functions/solos-cron.mjs`);   // every 2 min (11-29)
+copyFileSync(`${ROOT}/scripts/store-fn-solos.mjs`, `${OUT}/netlify/functions/solos.mjs`);             // /api/solos
+copyFileSync(`${ROOT}/scripts/store-fn-solos-page.mjs`, `${OUT}/netlify/functions/solos-page.mjs`);
+copyFileSync(`${ROOT}/scripts/store-fn-miner-og.mjs`, `${OUT}/netlify/functions/miner-og.mjs`);   // owner 11-27: /og/miner/<wallet>.png, the miner card as the link-preview picture
+copyFileSync(`${ROOT}/scripts/store-miner-card.mjs`, `${OUT}/netlify/functions/store-miner-card.mjs`);   // /stats/<name>: the page with that miner's name in the link preview (11-22; /oresolos → /stats 11-26)
 copyFileSync(`${ROOT}/scripts/store-fn-dd-listings.mjs`, `${OUT}/netlify/functions/dd-listings.mjs`);   // DD ORE/SKR/USDC AuctionHouse listing index (/api/dd-listings)
 copyFileSync(`${ROOT}/scripts/store-fn-dd-cosign.mjs`, `${OUT}/netlify/functions/dd-cosign.mjs`);   // pNFT buy cosigner (/api/dd-cosign) — holds COSIGNER_SECRET
 copyFileSync(`${ROOT}/scripts/store-fn-dd-royalty.mjs`, `${OUT}/netlify/functions/dd-royalty.mjs`);
@@ -254,6 +293,8 @@ copyFileSync(`${ROOT}/scripts/dojo-draw.html`, `${OUT}/draw.html`);
 copyFileSync(`${ROOT}/scripts/dojo-admin.html`, `${OUT}/admin.html`);
 copyFileSync(`${ROOT}/scripts/miner-admin.html`, `${OUT}/miner-admin.html`);   // /miner-admin — approve/reject branded-miner requests (key kept in sessionStorage)
 copyFileSync(`${ROOT}/scripts/preacher-admin.html`, `${OUT}/preacher-admin.html`);   // /preacher-admin — who each preacher brought in + what's owed (ATTR_ADMIN_KEY)
+copyFileSync(`${ROOT}/scripts/visits.html`, `${OUT}/visits.html`);   // /visits — the hidden visit counter (views, unique visitors, sources, wallets, txs)
+copyFileSync(`${ROOT}/scripts/jup-fees.html`, `${OUT}/jup-fees.html`);   // /jup-fees — Get ORE swap fees per day per coin (JUP_ADMIN_PASSWORD, kept in the tab only)
 copyFileSync(`${ROOT}/scripts/payouts.html`, `${OUT}/payouts.html`);   // /payouts — weekly winners + preachers, ONE wallet-signed Pay (ADMIN_KEY in sessionStorage)
 copyFileSync(`${ROOT}/scripts/payout-tx.js`, `${OUT}/payout-tx.js`);   // its tx builder (Jupiter swap + SPL transfers, packed ≤1232B)
 copyFileSync(`${ROOT}/scripts/dojo-credits.html`, `${OUT}/credits.html`);
@@ -437,12 +478,14 @@ copyFileSync(`${ROOT}/scripts/store-wallets.html`, `${OUT}/reserve/index.html`);
 copyFileSync(`${ROOT}/scripts/dojo-card-tx.js`, `${OUT}/dojo-card-tx.js`);   // repair (ORE + ddfix memos) / burn (BurnV1) txs
 copyFileSync(`${ROOT}/scripts/dojo-qr.js`, `${OUT}/dojo-qr.js`);             // inline QR encoder for Solana Pay links
 // Dojo Sweep (/sweep, alias /claim): free — empty token accounts, burnable NFTs, Magic Eden bid escrow, staking; txs built + simulated in the browser
-{ const src = readFileSync(`${ROOT}/scripts/dojo-burn.js`, "utf8"), re = /var RED_BELT = '[^']*';/;   // shared burn + close + tip logic (/sweep and the miner's burn mode, /mine?burn=1)
-  if (!re.test(src)) throw new Error("dojo-burn.js: RED_BELT line not found");
-  writeFileSync(`${OUT}/dojo-burn.js`, src.replace(re, () => `var RED_BELT = ${JSON.stringify(BELT.red.name)};`)); }
+{ const src = readFileSync(`${ROOT}/scripts/dojo-burn.js`, "utf8"), re = /var FRAMED_MINTS = {};/;   // shared burn + close + tip logic (/sweep and the miner's burn mode, /mine?burn=1)
+  if (!re.test(src)) throw new Error("dojo-burn.js: FRAMED_MINTS line not found");
+  writeFileSync(`${OUT}/dojo-burn.js`, src.replace(re, () => `var FRAMED_MINTS = ${JSON.stringify(Object.fromEntries(FRAMED_MINTS.map((m) => [m, 1])))};`)); }
 copyFileSync(`${ROOT}/scripts/dojo-sweep.js`, `${OUT}/dojo-sweep.js`);
 copyFileSync(`${ROOT}/scripts/store-ore-tools.js`, `${OUT}/ore-tools.js`);     // /orewizard + /oreparties: ORE's maths and the live market numbers
 copyFileSync(`${ROOT}/scripts/store-ore-tools.css`, `${OUT}/ore-tools.css`);
+copyFileSync(`${ROOT}/scripts/dd-enamel-logo.png`, `${OUT}/dd-enamel-logo.png`);   // the DD enamel logo: ORE Solos share images (owner 11-22)
+copyFileSync(`${ROOT}/scripts/oredojo-logo.svg`, `${OUT}/oredojo-logo.svg`);   // owner 11-26: the ORE DOJO logo on the Stats share images (same shapes as OreLogo.tsx)
 copyFileSync(`${ROOT}/scripts/dojo-raffle.js`, `${OUT}/dojo-raffle.js`);   // Burn Raffle (/raffle): burns + the freed rent → raffle wallet + ddraffle memo, one tx
 copyFileSync(`${ROOT}/scripts/dojo-gift.js`, `${OUT}/dojo-gift.js`);       // "Add to the prize" (/raffle) + the raffle's gift payouts (/payouts): transfers of any asset
 // Degen Dojo CARD numbers (#123) for the raffle's burn list — fetched by /raffle only when the wallet holds a card.
@@ -452,16 +495,30 @@ copyFileSync(`${ROOT}/scripts/dojo-gift.js`, `${OUT}/dojo-gift.js`);       // "A
   const nums = existsSync(cn) ? Object.fromEntries(Object.entries(JSON.parse(readFileSync(cn, "utf8")).byMint || {}).filter(([, v]) => v && v.no != null).map(([m, v]) => [m, v.no]))
     : JSON.parse(readFileSync(`${ROOT}/scripts/mint-to-num.json`, "utf8"));
   writeFileSync(`${OUT}/dd-nums.json`, JSON.stringify(nums)); }
-for (const [src, dir, label] of [["store-repair.html", "repair", "REPAIR"], ["store-jpeg.html", "jpeg-dojo", "JPEG DOJO"], ["store-sweep.html", "sweep", "SWEEP"], ["store-wizard.html", "orewizard", "WIZARD"], ["store-parties.html", "oreparties", "PARTIES"], ["store-raffle.html", "raffle", "RAFFLE"],["store-privacy.html", "privacy", "PRIVACY"], ["store-terms.html", "terms", "TERMS"]]) {   // /privacy + /terms: the dApp-store / app listing pages
+// 11-19: the /repair page is gone (no torn cards any more): /repair/ forwards to /market (see _redirects)
+for (const [src, dir, label] of [["store-jpeg.html", "jpeg-dojo", "JPEG DOJO"], ["store-sweep.html", "sweep", "SWEEP"], ["store-wizard.html", "orewizard", "WIZARD"], ["store-solos.html", "stats", "STATS"], ["store-raffle.html", "raffle", "RAFFLE"],["store-privacy.html", "privacy", "PRIVACY"], ["store-terms.html", "terms", "TERMS"]]) {   // /privacy + /terms: the dApp-store / app listing pages
   mkdirSync(`${OUT}/${dir}`, { recursive: true });
   copyFileSync(`${ROOT}/scripts/${src}`, `${OUT}/${dir}/index.html`);
   const fp = `${OUT}/${dir}/index.html`;
   try { let h = readFileSync(fp, "utf8");
     h = h.replace('<div id="ddnav-mount"></div>', ddNav(label, dir, walletBtnHtml));
-    h = h.replace(/(<(b|span) data-belt="(\w+)">)[^<]*(<\/\2>)/g, (all, open, tag, key, close) => (BELT[key] ? `${open}${BELT[key].name} belt (${BELT[key].title})${close}` : all));   // /repair: "<name> belt (<title>)" of BELT.white, from belts.mjs
     if (!h.includes("navwallet-wire")) h = h.includes("</body>") ? h.replace(/<\/body>/i, walletWire + "</body>") : (h + walletWire);
     writeFileSync(fp, h);
   } catch {} }
+// owner 11-27 Stats CALENDAR: every day since ORE launched, one row a day (scripts/ore-history: backfill.mjs then aggregate.mjs)
+if (existsSync(`${ROOT}/scripts/ore-history/days.json`)) copyFileSync(`${ROOT}/scripts/ore-history/days.json`, `${OUT}/stats/days.json`);
+if (existsSync(`${ROOT}/scripts/ore-history/cal`)) cpSync(`${ROOT}/scripts/ore-history/cal`, `${OUT}/stats/cal`, { recursive: true });   // each day's SOLO / MOTHERLODE lists, a file a month
+if (existsSync(`${ROOT}/scripts/ore-history/w`)) cpSync(`${ROOT}/scripts/ore-history/w`, `${OUT}/stats/w`, { recursive: true });   // owner 11-27: each wallet's solos + Motherlode parts since day one (wallets.mjs)
+// owner 11-24: "Other tools" on ORE DOJO (was "Other solutions" until 11-26): /tools/ (the other ORE tools, grouped) and a page per tool;
+// /tools/ore-party/ carries the ORE Parties calculator (store-parties.html), so /oreparties/ forwards there (see _redirects).
+cpSync(`${ROOT}/scripts/ore-partners`, `${OUT}/ore-partners`, { recursive: true });
+cpSync(`${ROOT}/scripts/ore-icons`, `${OUT}/ore-icons`, { recursive: true });   // ORE DOJO tab icons (oredojo.com)
+for (const [dir, html] of solutionPages(readFileSync(`${ROOT}/scripts/store-parties.html`, "utf8"))) {
+  mkdirSync(`${OUT}/${dir}`, { recursive: true });
+  let h = html.replace('<div id="ddnav-mount"></div>', ddNav("TOOLS", dir, walletBtnHtml));
+  if (!h.includes("navwallet-wire")) h = h.replace(/<\/body>/i, walletWire + "</body>");
+  writeFileSync(`${OUT}/${dir}/index.html`, h);
+}
 // Store home keeps its own (reference) nav but build-store.mjs regenerates it, so patch the copy to
 // highlight its own "Pagoda" pill (the store home, owner 2026-11-03: was "Store") — matching how every other page highlights its active pill.
 { const fp = `${OUT}/index.html`;
@@ -511,6 +568,22 @@ if (/REPLACE_ME/.test(readFileSync(`${OUT}/.well-known/assetlinks.json`, "utf8")
 writeFileSync(`${OUT}/_redirects`,
   // the zip carries function sources + node_modules in the publish root — never serve them
   "/netlify/*  /404.html  404!\n/node_modules/*  /404.html  404!\n/package.json  /404.html  404!\n/package-lock.json  /404.html  404!\n/netlify.toml  /404.html  404!\n" +
+  // owner 11-24: oredojo.com is the simple miner's own domain (an alias of this site): its home page IS /mine/easy, www forwards.
+  // Host rules must come before the plain "/" rule below, which sends the store's own home to degendojo.xyz.
+  "https://www.oredojo.com/*  https://oredojo.com/:splat  301!\n" +
+  "https://oredojo.com/  /mine/easy.html  200!\n" +
+  // owner 11-15: entering the store shows the cards (the main homepage). The old Pagoda home is retired.
+  // 302 (not 301) so browsers don't cache it for good if the store ever gets its own home again.
+  "/  https://degendojo.xyz/  302!\n/index.html  https://degendojo.xyz/  302!\n" +
+  // owner 11-24: the ORE Parties calculator now lives on the ORE Party page under Other solutions
+  "/oreparties  /tools/ore-party/  301!\n/oreparties/  /tools/ore-party/  301!\n/oreparties/*  /tools/ore-party/  301!\n" +
+  // owner 11-27: /solutions/ is now /tools/ (old links and shares keep working)
+  "/solutions  /tools/  301!\n/solutions/*  /tools/:splat  301!\n" +
+  // owner 11-16: Rescue is gone
+  "/rescue  https://degendojo.xyz/  301!\n/rescue/*  https://degendojo.xyz/  301!\n" +
+  // owner 11-22: profiles /stats/<ORE name or wallet> are served by the solos-page function (the page with that miner's name in the link preview), so no rewrite here.
+  // owner 11-26: ORE Solos became the Stats page (Solos | Splits toggle) at /stats/; every old /oresolos link forwards (query kept)
+  "/oresolos  /stats/  301!\n/oresolos/  /stats/  301!\n/oresolos/*  /stats/:splat  301!\n" +
   "/api/rpc  /.netlify/functions/rpc  200\n" +
   "/api/attr  /.netlify/functions/attr  200\n" +
   "/api/preacher  /.netlify/functions/preacher  200\n" +
@@ -527,6 +600,8 @@ writeFileSync(`${OUT}/_redirects`,
   "/api/auth  /.netlify/functions/auth  200\n" +
   "/api/vault  /.netlify/functions/vault  200\n" +
   "/api/repair  /.netlify/functions/repair  200\n" +
+  "/repair  /market  301\n" +
+  "/repair/*  /market  301\n" +
   "/api/jpeg  /.netlify/functions/jpeg  200\n" +
   "/api/burnclaim  /.netlify/functions/burnclaim  200\n" +
   "/api/play  /.netlify/functions/play  200\n" +
@@ -554,7 +629,9 @@ writeFileSync(`${OUT}/_redirects`,
   "/shelves-100  /  301\n" +
   "/shelves-100.html  /  301\n" +
   // Old free-demo game copies → the real coin-paid games (no free side door around server coins).
-  "/cluck-fu.html  /play/cluck-fu/  301\n" +
+  "/cluck-fu.html  /play/  301\n" +
+  // owner 12-01 "hide them": Cluck-Fu + Cock Brawl hidden (pages kept in the build, forced 301 to the play hub)
+  "/play/cluck-fu  /play/  301!\n/play/cluck-fu/*  /play/  301!\n/play/cock-brawl  /play/  301!\n/play/cock-brawl/*  /play/  301!\n" +
   "/teto.html  /play/teto-wars/  301\n" +
   "/flip.html  /dojo-flip/  301\n" +
   // The games' shared nav points at main-site-only content (/lore /traits /framed /ore /teahouse);
@@ -586,12 +663,22 @@ writeFileSync(
     "  Cache-Control: public, max-age=31536000, immutable",
     "/*.html",
     "  Cache-Control: public, max-age=0, must-revalidate",
+    // owner 11-23: clicking Vault on /mine showed the OLD vault until a refresh. In-app clicks load the page's .txt
+    // files (mine/vault.txt, mine/vault/__next.*.txt), which had no rule, so browsers kept an old copy for hours.
+    "/*.txt",
+    "  Cache-Control: public, max-age=0, must-revalidate",
     "/mine",
     "  Cache-Control: public, max-age=0, must-revalidate",
     "/mine/vault",
     "  Cache-Control: public, max-age=0, must-revalidate",
     "  X-Robots-Tag: noindex, nofollow",
+    "/mine/lock",
+    "  Cache-Control: public, max-age=0, must-revalidate",
+    "/mine/easy",
+    "  Cache-Control: public, max-age=0, must-revalidate",
     "/mine/burn",
+    "  Cache-Control: public, max-age=0, must-revalidate",
+    "/mine/sim",
     "  Cache-Control: public, max-age=0, must-revalidate",
     "  X-Robots-Tag: noindex, nofollow",
     "/whitelabel",
@@ -599,7 +686,7 @@ writeFileSync(
     "/create",
     "  Cache-Control: public, max-age=0, must-revalidate",
     // operator pages: never cached by the browser (security review L7) — the service worker skips them too (store-sw.js) — and never listed by search engines
-    ...["/admin", "/admin.html", "/miner-admin", "/miner-admin.html", "/preacher-admin.html", "/preacher-admin", "/payouts", "/payouts.html"]
+    ...["/admin", "/admin.html", "/miner-admin", "/miner-admin.html", "/preacher-admin.html", "/preacher-admin", "/payouts", "/payouts.html", "/jup-fees", "/jup-fees.html", "/visits", "/visits.html"]
       .flatMap((p) => [p, "  Cache-Control: no-store", "  X-Robots-Tag: noindex, nofollow"]),
     // the Burn Raffle isn't open yet, and credits.html is a copy of /credits/
     ...["/raffle", "/raffle/*", "/credits.html"].flatMap((p) => [p, "  X-Robots-Tag: noindex, nofollow"]),
@@ -627,7 +714,7 @@ writeFileSync(
     // Exempt only public-address keys (also OPERATOR_PUBKEYS and PREACHER_RESERVED_WALLETS, the owner wallets allowed
     // to claim reserved preacher codes) so the deploy stops failing; nothing sensitive is exposed.
     "[build.environment]",
-    '  SECRETS_SCAN_OMIT_KEYS = "TREASURY_PUBKEY,TREASURY_WALLET,OPERATOR_PUBKEYS,PREACHER_RESERVED_WALLETS"',
+    '  SECRETS_SCAN_OMIT_KEYS = "TREASURY_PUBKEY,TREASURY_WALLET,OPERATOR_PUBKEYS,PREACHER_RESERVED_WALLETS,VISITS_PASSWORD"',
     "",
   ].join("\n"),
 );
@@ -638,8 +725,15 @@ writeFileSync(
 console.log("Vendoring @netlify/blobs into the deploy (functions dependency)…");
 // @netlify/blobs is PINNED to 10.7.13: conditional writes (onlyIfMatch/onlyIfNew, store-cas-core.mjs)
 // need >= 10, setJSON only honours them from 10.7.12, and 11.x requires Node >= 22.12.
-writeFileSync(`${OUT}/package.json`, JSON.stringify({ private: true, dependencies: { "@netlify/blobs": "10.7.13", "bs58": "^6.0.0" } }, null, 2));   // dd-cosign is web3-free (Node crypto) — only bs58 needed
+writeFileSync(`${OUT}/package.json`, JSON.stringify({ private: true, dependencies: { "@netlify/blobs": "10.7.13", "bs58": "^6.0.0", "@resvg/resvg-wasm": "2.6.2" } }, null, 2));   // dd-cosign is web3-free (Node crypto) — only bs58 needed
 execSync("npm install --omit=dev --no-audit --no-fund", { cwd: OUT, stdio: "inherit" });
+// owner 11-27 miner card as the link-preview picture (/og/miner/<wallet>.png): resvg's wasm + the card fonts (scripts/og-fonts,
+// OFL: Dela Gothic One, Inter 600/700, Orbitron 900) as one module, so the function needs no file paths on Netlify
+{ const F = `${ROOT}/scripts/og-fonts`, b64 = (f) => readFileSync(f).toString("base64");
+  writeFileSync(`${OUT}/netlify/functions/og-assets.mjs`, `// generated by build-store-deploy.mjs: resvg's wasm and the card fonts, base64. Do not edit.
+export const WASM = "${b64(`${OUT}/node_modules/@resvg/resvg-wasm/index_bg.wasm`)}";
+export const FONTS = [${["DelaGothicOne.ttf", "Inter-600.ttf", "Inter-700.ttf", "Orbitron-900.ttf"].map((f) => `"${b64(`${F}/${f}`)}"`).join(",")}];
+`); }
 
 // The ORE miner (degen-dojo-ore) is a separate Next.js app; we fold its STATIC EXPORT
 // into the store so /mine lives inside this one deploy (Seeker-ready). Build the export
@@ -665,7 +759,7 @@ execSync("npm install --omit=dev --no-audit --no-fund", { cwd: OUT, stdio: "inhe
     // hydration (an HTML-injected bar flashes then vanishes). We only need wallet-picker.js
     // loaded so window.DojoWalletPicker exists for the wallet-bridge → ONE shared session
     // across the store. Load it in <head> so it's ready before React hydrates.
-    for (const rel of ["mine.html", "mine/vault.html", "mine/burn.html", "whitelabel.html", "create.html"]) {
+    for (const rel of ["mine.html", "mine/vault.html", "mine/lock.html", "mine/burn.html", "mine/sim.html", "mine/easy.html", "whitelabel.html", "create.html"]) {
       const p = `${OUT}/${rel}`;
       if (!existsSync(p)) continue;
       let h = readFileSync(p, "utf8");
@@ -696,19 +790,34 @@ execSync("npm install --omit=dev --no-audit --no-fund", { cwd: OUT, stdio: "inhe
   }
   console.log(`  mwa.js added to ${added} page(s) that loaded the wallet picker without it.`);
   // Cracked / Faded cards (Nov 2 on): every page that shows Degen Dojo card pictures loads dd-states.js in <head>,
-  // which swaps a cracked piece's picture to its torn card (degen/card-states.json): Belt Torn.
-  copyFileSync(`${ROOT}/scripts/dd-states.js`, `${OUT}/dd-states.js`);
+  // which swaps the picture of a piece that is not a card to its plain art (degen/card-states.json).
+  // 11-30: dd-states.js carries the 420 card set (frames.mjs in the browser), so every store page decides card vs plain art by mint
+  { const ds = readFileSync(`${ROOT}/scripts/dd-states.js`, "utf8"); if (!ds.includes("/*__DD_FRAME__*/null")) throw new Error("dd-states.js lost its /*__DD_FRAME__*/ placeholder");
+    writeFileSync(`${OUT}/dd-states.js`, ds.replace("/*__DD_FRAME__*/null", () => frameScript())); }
   let st = 0;
   for (const p of walk(OUT)) {
     const h = readFileSync(p, "utf8");
-    if (/degen\/card\/|card\/'\s*\+|\/dd-case\.js/.test(h) && !h.includes("/dd-states.js")) {
+    if (/degen\/card\/|card\/'\s*\+|\/dd-case\.js|DDStates\./.test(h) && !h.includes("/dd-states.js")) {   // 11-30: + pages that call DDStates
       const tag = '<script src="/dd-states.js"></script>';
       // some pages (List, Repair) are bare fragments with no <head> — put it at the very top there
       writeFileSync(p, /<head(\s[^>]*)?>/i.test(h) ? h.replace(/<head(\s[^>]*)?>/i, (m) => m + tag) : h.replace(/^(\s*<!doctype[^>]*>)?/i, (m) => m + tag));
       st++;
     }
   }
-  console.log(`  dd-states.js (cracked → torn card) added to ${st} page(s).`);
+  console.log(`  dd-states.js (not a card → plain art) added to ${st} page(s).`);
+  // hidden visit counter (owner 2026-11-28) on every visitor page; operator pages (admin, payouts, fees, visits) are left out
+  copyFileSync(`${ROOT}/scripts/dd-v.js`, `${OUT}/dd-v.js`);
+  const OPS = /\/(admin|miner-admin|preacher-admin|payouts|jup-fees|visits|404)\.html$/;
+  let dv = 0;
+  for (const p of walk(OUT)) {
+    if (OPS.test(p)) continue;
+    const h = readFileSync(p, "utf8");
+    if (h.includes("/dd-v.js")) continue;
+    const tag = '<script src="/dd-v.js" defer></script>';
+    writeFileSync(p, /<\/body>/i.test(h) ? h.replace(/<\/body>(?![\s\S]*<\/body>)/i, tag + "</body>") : h + tag);
+    dv++;
+  }
+  console.log(`  dd-v.js (hidden visit counter) added to ${dv} page(s).`);
 }
 
 // ── Search + link previews: canonical, description and preview tags on every public page, plus sitemap.xml. A shared link
@@ -717,11 +826,27 @@ execSync("npm install --omit=dev --no-audit --no-fund", { cwd: OUT, stdio: "inhe
 // [file, public path, title, description]; null = keep the page's own. ──
 {
   const BASE = "https://store.degendojo.xyz", OG_IMG = `${BASE}/store-og.png`;
-  const OG_CARD = { "/jpeg-dojo/": "jpeg-dojo", "/market": "market", "/list/": "list", "/mine": "mine", "/whitelabel": "whitelabel", "/create": "whitelabel", "/play/": "play", "/play/degen-duel/": "degen-duel", "/dojo-flip/": "dojo-flip", "/play/teto-wars/": "teto-wars", "/play/cluck-fu/": "cluck-fu", "/play/cock-brawl/": "cock-brawl", "/credits": "credits", "/pot/": "pot", "/draw": "draw", "/economy/": "economy", "/repair/": "repair", "/sweep/": "sweep", "/orewizard/": "orewizard", "/oreparties/": "oreparties", "/launch": "launch", "/launch/apply/": "launch", "/become-a-preacher": "preacher", "/reserve/": "reserve" };
+  const OG_CARD = { "/jpeg-dojo/": "jpeg-dojo", "/market": "market", "/list/": "list", "/mine": "mine", "/whitelabel": "whitelabel", "/create": "whitelabel", "/play/": "play", "/play/degen-duel/": "degen-duel", "/dojo-flip/": "dojo-flip", "/play/teto-wars/": "teto-wars", "/play/cluck-fu/": "cluck-fu", "/play/cock-brawl/": "cock-brawl", "/credits": "credits", "/pot/": "pot", "/draw": "draw", "/economy/": "economy", "/repair/": "repair", "/sweep/": "sweep", "/orewizard/": "orewizard", "/tools/ore-party/": "oreparties", "/stats/": "oresolos", "/launch": "launch", "/launch/apply/": "launch", "/become-a-preacher": "preacher", "/reserve/": "reserve" };
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   copyFileSync(`${ROOT}/scripts/store-og.png`, `${OUT}/store-og.png`);
   mkdirSync(`${OUT}/og`, { recursive: true });
-  for (const c of new Set([...Object.values(OG_CARD), "rescue"])) copyFileSync(`${ROOT}/scripts/page-og/${c}.jpg`, `${OUT}/og/${c}.jpg`);
+  for (const c of new Set(Object.values(OG_CARD))) copyFileSync(`${ROOT}/scripts/page-og/${c}.jpg`, `${OUT}/og/${c}.jpg`);
+  // owner 11-26 "the embeds for oredojo need to show OREDOJO, not DEGEN DOJO": ORE DOJO pages get the ORE DOJO name, an
+  // oredojo.com link and their own card from gen-ore-og.mjs (page-og/ore-<card>.jpg). [card, title or null, description or null]
+  const ORE_BASE = "https://oredojo.com";
+  const ORE_PAGE = {
+    "/mine": ["mine", "Full board · ORE DOJO", "Every ORE tile, live: miners and SOL on all 25 tiles, solo or split, and last round's winner. With the calculator and 5 mining strategies."],
+    "/mine/vault": ["vault", "The Vault · ORE DOJO", "Your mined uORE waits in the Vault. Open it when you like."],
+    "/mine/lock": ["lock", "Lock ORE · ORE DOJO", "Lock your ORE or stORE to your own wallet until a date, with Jupiter Lock. No early unlock, no fee from us."],
+    "/mine/sim": ["mine", "ORE simulator · ORE DOJO", "Practice ORE mining with paper SOL on real rounds before you use real SOL."],
+    "/orewizard/": ["wizard", "ORE Wizard: plan your ORE mining · ORE DOJO", null],
+    "/stats/": ["stats", null, null],
+    "/tools/": ["solutions", null, null], "/tools/ore-party/": ["party", null, null], "/tools/orestack/": ["solutions", null, null],
+    "/tools/rubypool/": ["solutions", null, null], "/tools/refinore/": ["solutions", null, null],
+    "/tools/nabla/": ["solutions", null, null], "/tools/justmineore/": ["solutions", null, null], "/tools/hawg/": ["solutions", null, null], "/tools/ore-wtf/": ["solutions", null, null],
+    "/whitelabel": ["whitelabel", "Your ORE Grid · ORE DOJO", null], "/create": ["whitelabel", "Put your collection on an ORE grid · ORE DOJO", null],
+  };
+  for (const c of new Set(Object.values(ORE_PAGE).map((v) => v[0]))) copyFileSync(`${ROOT}/scripts/page-og/ore-${c}.jpg`, `${OUT}/og/ore-${c}.jpg`);
   const pages = [
     ["index.html", "/", "The Pagoda — Degen Dojo Store, buy NFTs in ORE", null],
     ["market.html", "/market", null, "Buy Solana NFTs with ORE: Degen Dojo fighters plus other top collections."],
@@ -730,7 +855,7 @@ execSync("npm install --omit=dev --no-audit --no-fund", { cwd: OUT, stdio: "inhe
     ["whitelabel.html", "/whitelabel", null, null],
     ["create.html", "/create", "Put Your Collection on the ORE Grid — Degen Dojo", "Paste 25 NFTs from your collection and preview your own branded ORE miner."],
     ["play/index.html", "/play/", null, null],
-    ["play/degen-duel/index.html", "/play/degen-duel/", null, "Best-of-eight card duel with real Degen Dojo fighters. Pick your order and beat the Dojo."],
+    ["play/degen-duel/index.html", "/play/degen-duel/", null, "Stat-card duel with the real Degen Dojo cards. Strike meets Guard, first to 5 knock-outs beats the Dojo."],
     ["dojo-flip/index.html", "/dojo-flip/", null, null],
     ["play/teto-wars/index.html", "/play/teto-wars/", null, "Roll the dice, grab TETO and outlast the Dojo on a crumbling board."],
     ["play/cluck-fu/index.html", "/play/cluck-fu/", null, "Eight chickens, one winner. Back a bird in the Dojo Derby and earn chances in the Dojo Pot."],
@@ -740,10 +865,21 @@ execSync("npm install --omit=dev --no-audit --no-fund", { cwd: OUT, stdio: "inhe
     ["draw.html", "/draw", null, null],
     ["economy/index.html", "/economy/", null, null],
     ["jpeg-dojo/index.html", "/jpeg-dojo/", "JPEG DOJO — Outside the Gate · Degen Dojo", null],
-    ["repair/index.html", "/repair/", null, `Repair a torn Degen Dojo card for ${REPAIR_ORE} ORE: it gets the ${BELT.white.name} belt (${BELT.white.title}) and is kept for good. Only 555 Mint cards can exist.`],
     ["sweep/index.html", "/sweep/", null, null],
     ["orewizard/index.html", "/orewizard/", null, "Plan an ORE mining run: solo odds, split drip, Motherlode share and the real SOL cost, with live market numbers and five mining strategies."],
-    ["oreparties/index.html", "/oreparties/", null, "ORE Parties minting now, a leaderboard of every party with solos won against expected, what their settings actually did, and a designer to try your own."],
+    ["tools/index.html", "/tools/", null, null],
+    ["tools/ore-party/index.html", "/tools/ore-party/", null, null],
+    ["tools/orestack/index.html", "/tools/orestack/", null, null],
+    ["tools/rubypool/index.html", "/tools/rubypool/", null, null],
+    ["tools/refinore/index.html", "/tools/refinore/", null, null],
+    ["tools/nabla/index.html", "/tools/nabla/", null, null],
+    ["tools/justmineore/index.html", "/tools/justmineore/", null, null],
+    ["tools/hawg/index.html", "/tools/hawg/", null, null],
+    ["tools/ore-wtf/index.html", "/tools/ore-wtf/", null, null],
+    ["stats/index.html", "/stats/", null, null],
+    ["mine/vault.html", "/mine/vault", null, null],
+    ["mine/lock.html", "/mine/lock", null, null],   // owner 11-28 Lock ORE   // owner 11-26: ORE DOJO pages that had no preview at all (ORE_PAGE fills them in)
+    ["mine/sim.html", "/mine/sim", null, null],
     ["launch.html", "/launch", null, "Launch your NFT collection with Degen Dojo, priced in ORE."],
     ["launch/apply/index.html", "/launch/apply/", null, "Apply to launch your NFT collection with Degen Dojo."],
     ["become-a-preacher.html", "/become-a-preacher", null, null],
@@ -752,7 +888,8 @@ execSync("npm install --omit=dev --no-audit --no-fund", { cwd: OUT, stdio: "inhe
     ["terms/index.html", "/terms/", null, null],
   ];
   const urls = [];
-  for (const [rel, path, title, desc] of pages) {
+  for (const [rel, path, title0, desc0] of pages) {
+    const ore = ORE_PAGE[path], title = ore?.[1] ?? title0, desc = ore?.[2] ?? desc0;
     const fp = `${OUT}/${rel}`;
     if (!existsSync(fp)) { console.log(`  ! ${rel} missing — left out of the sitemap`); continue; }
     // pot + duel carry their own noindex, Flip's preview tags point at the main site
@@ -762,20 +899,69 @@ execSync("npm install --omit=dev --no-audit --no-fund", { cwd: OUT, stdio: "inhe
     const T = title ? esc(title) : h.match(/<title>([^<]*)<\/title>/i)[1].replace(/"/g, "&quot;");
     const D = desc ? esc(desc) : h.match(/<meta name="description" content="([^"]*)"/i)?.[1];
     if (!D) throw new Error(`${rel} has no description`);
-    const url = BASE + path, img = OG_CARD[path] ? `${BASE}/og/${OG_CARD[path]}.jpg` : OG_IMG;
+    const url = (ore ? ORE_BASE : BASE) + path, img = ore ? `${ORE_BASE}/og/ore-${ore[0]}.jpg${ore[0] === "stats" ? "?v=1128" : ""}` : OG_CARD[path] ? `${BASE}/og/${OG_CARD[path]}.jpg` : OG_IMG;
     const tags = `<link rel="canonical" href="${url}">${desc ? `<meta name="description" content="${D}">` : ""}` +
-      `<meta property="og:type" content="website"><meta property="og:site_name" content="Degen Dojo"><meta property="og:title" content="${T}"><meta property="og:description" content="${D}">` +
+      `<meta property="og:type" content="website"><meta property="og:site_name" content="${ore ? "ORE DOJO" : "Degen Dojo"}">${ore ? '<meta name="theme-color" content="#d0141f">' : ""}<meta property="og:title" content="${T}"><meta property="og:description" content="${D}">` +
       `<meta property="og:url" content="${url}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600">` +
       `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${T}"><meta name="twitter:description" content="${D}"><meta name="twitter:image" content="${img}">`;
     writeFileSync(fp, h.replace(/<\/title>/i, () => `</title>\n${tags}`));
     urls.push(url);
+  }
+  // oredojo.com (owner 11-24 "need a better embed when pasting the url"): the page oredojo.com serves (/mine/easy.html) gets
+  // its own ORE DOJO preview: title, description, the 1200×600 card (page-og/oredojo.jpg, made from the X banner scene) and
+  // a red theme colour for Discord's side bar. Its links point at oredojo.com, not the store.
+  {
+    const fp = `${OUT}/mine/easy.html`;
+    if (existsSync(fp)) {
+      // owner 11-28: the home page's first box with the MiNE button (gen-ore-og.mjs home), replacing the banner scene
+      copyFileSync(`${ROOT}/scripts/page-og/ore-home.jpg`, `${OUT}/og/oredojo.jpg`);
+      const T = "ORE DOJO · Mine ORE every round", D = "Tap MiNE, pick your SOL and ORE DOJO mines ORE on Solana every round for you. Practice first with paper SOL. Stop anytime.";
+      const url = "https://oredojo.com/", img = "https://oredojo.com/og/oredojo.jpg?v=1128";
+      let h = readFileSync(fp, "utf8").replace(/<meta (?:property="og:|name="twitter:|name="description"|name="theme-color")[^>]*>\s*/gi, "").replace(/<link rel="canonical"[^>]*>\s*/gi, "")
+        // owner 11-24 "change favicon for oredojo": the ORE DOJO logo as the tab / home-screen icon (scripts/ore-icons, cut by ore-favicon.cjs)
+        .replace(/<link rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*>\s*/gi, "")
+        // Next puts the layout's icon back from its page data after load, so point that one at the ORE DOJO icon too
+        .replaceAll("/icon-192.png", "/ore-icons/oredojo-192.png");
+      h = h.replace(/<title>[^<]*<\/title>/i, () => `<title>${T}</title>`);
+      const tags = `<link rel="icon" type="image/png" sizes="32x32" href="/ore-icons/oredojo-32.png"><link rel="icon" type="image/png" sizes="48x48" href="/ore-icons/oredojo-48.png"><link rel="apple-touch-icon" href="/ore-icons/oredojo-180.png">` +
+        `<link rel="canonical" href="${url}"><meta name="description" content="${D}"><meta name="theme-color" content="#d0141f">` +
+        `<meta property="og:type" content="website"><meta property="og:site_name" content="ORE DOJO"><meta property="og:title" content="${T}"><meta property="og:description" content="${D}">` +
+        `<meta property="og:url" content="${url}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><meta property="og:image:alt" content="ORE DOJO: a 5×5 grid of gold and blue diamonds under a rising sun">` +
+        `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${T}"><meta name="twitter:description" content="${D}"><meta name="twitter:image" content="${img}">`;
+      writeFileSync(fp, h.replace(/<\/title>/i, () => `</title>
+${tags}`));
+      console.log("  oredojo.com preview card on mine/easy.html");
+    }
+  }
+  // owner 11-28 "the transaction shows DD logo and not OOO logo": wallets (Phantom etc.) show the PAGE's icon in their
+  // approve popup, so every ORE DOJO page (mine/*, stats, wizard, tools, whitelabel) carries the ORE DOJO icon, not DD's.
+  {
+    const ICONS = `<link rel="icon" type="image/png" sizes="32x32" href="/ore-icons/oredojo-32.png"><link rel="icon" type="image/png" sizes="48x48" href="/ore-icons/oredojo-48.png"><link rel="apple-touch-icon" href="/ore-icons/oredojo-180.png">`;
+    let n = 0;
+    for (const k of Object.keys(ORE_PAGE)) {
+      const fp = `${OUT}${k}${k.endsWith("/") ? "index.html" : ".html"}`;
+      if (!existsSync(fp)) continue;
+      let h = readFileSync(fp, "utf8").replace(/<link rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*>\s*/gi, "").replaceAll("/icon-192.png", "/ore-icons/oredojo-192.png");
+      h = /<\/title>/i.test(h) ? h.replace(/<\/title>/i, () => `</title>${ICONS}`) : h.replace(/<head[^>]*>/i, (m) => m + ICONS);
+      writeFileSync(fp, h); n++;
+    }
+    console.log(`  ORE DOJO icon on ${n} ORE pages`);
   }
   writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
   console.log(`  Search + preview tags on ${urls.length} pages, sitemap.xml written.`);
 }
 
 writeFileSync(`${OUT}/404.html`, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Degen Dojo</title><body style="background:#0a0a0f;color:#e8e0d0;font:16px Inter,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0"><div style="text-align:center"><h1 style="color:#e8b84b">Not found</h1><a href="/" style="color:#e8b84b">← Back to the store</a></div>');
+// SKIN v2 (owner 11-14): every page takes the new site's look (site-v2) — top menu, Teko/Archivo, warm blacks.
+// CSS + colour values only (apply-skin.mjs); --old-skin builds the store exactly as before.
+// The miner's React menu (degen-dojo-ore StoreNav.tsx) points at /dd-logo-v2.png, so that file ships either way.
+copyFileSync(`${ROOT}/scripts/site-v2/img/dd-logo-240.png`, `${OUT}/dd-logo-v2.png`);
+if (!process.argv.includes("--old-skin")) {
+  const { applySkin } = await import("./apply-skin.mjs");
+  applySkin(OUT, { games: ["dojo-flip/index.html", "play/cluck-fu/index.html", "play/teto-wars/index.html", "play/degen-duel/index.html", "play/cock-brawl/index.html"], light: !process.argv.includes("--dark-store") });   // light Washi paper too (11-14); --dark-store = dark only
+}
 assertNoSecrets(OUT);   // never ship a key
+if (process.argv.includes("--nozip")) { console.log(`\n[3/4] --nozip: folder only, no zip → ${OUT}`); process.exit(0); }
 console.log("[3/4] Zipping for drag-and-drop…");
 // PowerShell 5.1 writes backslash paths into zips, which Netlify then serves as
 // 404s. The helper writes forward slashes (same one build-all.mjs uses).

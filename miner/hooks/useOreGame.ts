@@ -34,6 +34,7 @@ export type OreGameState = {
   slotMs: number; // live ms-per-slot
   miner: OreMiner | null; // the connected wallet's miner account
   automation: OreAutomation | null; // the connected wallet's auto-mining account
+  walletReady: boolean; // owner 11-30: miner + automation have been read for the connected wallet (false for the first second after a refresh)
   motherlode: bigint | null; // accumulated Motherlode jackpot (ORE grams)
   balance: number | null; // connected wallet SOL balance (lamports)
   secondsLeft: number; // approx seconds until the current round ends
@@ -85,6 +86,7 @@ export function useOreGame(pollMs = 12000): OreGameState {
   const [slotMs, setSlotMs] = useState(SLOT_MS);
   const [miner, setMiner] = useState<OreMiner | null>(null);
   const [automation, setAutomation] = useState<OreAutomation | null>(null);
+  const [walletRead, setWalletRead] = useState<string | null>(null);
   const [motherlode, setMotherlode] = useState<bigint | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
@@ -149,6 +151,7 @@ export function useOreGame(pollMs = 12000): OreGameState {
         // + refining rewards accrued since the miner was last touched, so the vault shows what a claim really pays
         setMiner(minerAcc && minerAcc.data.length > 8 ? withPendingRefined(decodeMiner(minerAcc.data), tFactor) : null);
         setAutomation(autoAcc && autoAcc.data.length > 8 ? decodeAutomation(autoAcc.data) : null);
+        setWalletRead(publicKey.toBase58());
       } else {
         setMiner(null);
         setAutomation(null);
@@ -224,6 +227,7 @@ export function useOreGame(pollMs = 12000): OreGameState {
     slotMs,
     miner,
     automation,
+    walletReady: !publicKey || walletRead === publicKey.toBase58(),
     motherlode,
     balance,
     secondsLeft,

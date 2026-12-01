@@ -29,7 +29,7 @@ export const SQUARES = 25;
 // UpdateProtocolConfig) — these are FALLBACKS only; readConfig() gives the live values.
 export const ROUND_SLOTS = 300; // mining window per round (live Config 2026-10-25)
 export const INTERMISSION_SLOTS = 60; // pause after a round before Reset opens the next one
-export const SLOT_MS = 350; // FALLBACK mainnet slot time only — the live value is measured at runtime
+export const SLOT_MS = 220; // FALLBACK mainnet slot time only — the live value is measured at runtime (measured ~216 ms on 2026-11-15)
                             // (Solana cut slots 400→350ms, SIMD-0525, stepping toward 200ms). See useOreGame.
 export const CHECKPOINT_FEE_LAMPORTS = 10_000n; // 0.00001 SOL withheld on first deploy
 // The per-round fee a permissionless executor bot takes to auto-deploy for you. 7,000 lamports is what
@@ -103,6 +103,14 @@ export type OreRound = {
   motherlode: bigint;
   expiresAt: bigint;
   winningSquare: number | null; // resolved only once entropy is revealed (round over)
+  /** Round.top_miner @920 is the SpLiT… address when the round's ORE was split among the winning tile's miners;
+   *  null when the account is too short to say (older layout) or the round isn't settled yet. */
+  split: boolean | null;
+  /** the solo winner's wallet (null on a split round or when unknown) */
+  topMiner: string | null;
+  /** owner 11-28: unique wallets in the round (Round.total_miners u64 @912; checked against ORE's own miner list: 149 vs
+   *  148). Summing `miners` counts a wallet once per tile it is on (~3,400 vs ~150). Null on an older, shorter layout. */
+  totalMiners: number | null;
 };
 
 export function decodeRound(data: Uint8Array): OreRound {
@@ -139,7 +147,12 @@ export function decodeRound(data: Uint8Array): OreRound {
       sv.getBigUint64(24, true);
     winningSquare = Number(rng % BigInt(SQUARES));
   }
-  return { id, deployed, miners, motherlode, expiresAt, winningSquare };
+  const top = winningSquare !== null && data.byteLength >= 952 ? new PublicKey(data.subarray(920, 952)).toBase58() : null;
+  const split = top === null ? null : top.startsWith("SpLiT");
+  // owner 11-23: the solo winner's wallet, so the board can show their name in the winning tile's diamond
+  const topMiner = top && !split && top !== "11111111111111111111111111111111" ? top : null;
+  const totalMiners = data.byteLength >= 920 ? Number(v.getBigUint64(912, true)) : null;
+  return { id, deployed, miners, motherlode, expiresAt, winningSquare, split, topMiner, totalMiners };
 }
 
 /** The live round timing + fee rates (Config account, 232 bytes: admin {authority, fee_collector, fee_rate} then
@@ -268,6 +281,7 @@ export type OreAutomation = {
   soloTiles: number; // RANDOM: tiles a round from the solo group (0 = unset)
   splitTiles: number; // RANDOM: tiles a round from the split group (0 = unset)
   tiles: number; // tiles staked per round — what the balance actually pays for (the mask, or solo + split)
+  mask: bigint; // the tile mask as stored (bit i = tile i), so a top-up can resend the same settings
 };
 
 export function decodeAutomation(data: Uint8Array): OreAutomation {
@@ -290,7 +304,7 @@ export function decodeAutomation(data: Uint8Array): OreAutomation {
   let maskTiles = 0;
   for (let m = mask; m > 0n; m >>= 1n) maskTiles += Number(m & 1n);
   const tiles = strategy === 0 && soloTiles + splitTiles > 0 ? soloTiles + splitTiles : maskTiles || 25;
-  return { amount, balance, fee, reload, active: balance > 0n, strategy, minMotherlode, maxMotherlode, soloTiles, splitTiles, tiles };
+  return { amount, balance, fee, reload, active: balance > 0n, strategy, minMotherlode, maxMotherlode, soloTiles, splitTiles, tiles, mask };
 }
 
 export async function readAutomation(

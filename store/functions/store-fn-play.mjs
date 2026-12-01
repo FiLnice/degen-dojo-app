@@ -47,7 +47,7 @@ import { checkToken, sessionReady, sessionUnavailable } from "./store-session-co
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { simulate as flipSimulate } from "./dojo-flip-engine.mjs";
 import { POOL as FLIP_POOL } from "./flip-pool.mjs";
-import { dealHands, statsFromDigest, playRound, freshState, winnerOf, simulateV2, DUEL_V2, STATS_TAG } from "./dojo-duel-engine.mjs";
+import { dealV3, stepV3, viewV3, simulateV3, DUEL_V3 } from "./dojo-duel-engine.mjs";
 import { DUEL_POOL } from "./duel-pool.mjs";
 import { ticketRound, ticketKey, mintedInSnapshot, carriedTickets, PLAY_TTL_MS, ROUND_GRACE_MS } from "./store-draw-core.mjs";
 import { lastDrawTime } from "./store-payout-core.mjs";
@@ -70,9 +70,8 @@ const DD_COLLECTION = "2m9DupVeheZ5vfuXZxqV3KSQ7HnVDk2tG6ouH1ZnLwYb";
 const HOLDER_MIN = 5, HOLDER_MULT = 2, HOLDER_TTL_MS = 10 * 60 * 1000, ASSET_CLAIM_MS = 60 * 60 * 1000;
 const SEEKER_FREE_COINS = 1;   // free coins for a Seeker owner — once per Seeker device (SGT mint)
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
-// Degen Duel v2: the 8 battle stats = SHA-256(seed + STATS_TAG) (same as the engine's roundStats)
-const duelStats = (seedHex) => statsFromDigest(createHash("sha256").update(String(seedHex) + STATS_TAG).digest());
-const DUEL_ROUNDS = 8, DUEL_TTL_MS = 30 * 60 * 1000;   // an unfinished duel can't be played on after 30 min
+// Degen Duel v3 (11-30): the 240 stat cards, first to 5 KOs. An unfinished duel can't be played on after 30 min.
+const DUEL_TTL_MS = 30 * 60 * 1000;
 
 // ── per-game outcome verifiers ──────────────────────────────────────────────
 // Each returns { won:boolean } or { error } (fail-closed) or { unverified:true }.
@@ -98,19 +97,19 @@ const VERIFIERS = {
     let winner; try { winner = flipSimulate(FLIP_POOL, play.seed, stat, mode); } catch { return { error: "sim failed" }; }
     return { won: winner === "me", winner };   // 'me' is the human; 'ai'/'draw' → no win bonus
   },
-  // Degen Duel — best-of-8 card game, played round by round through action "move" (v2). The
-  // cards were locked one round at a time on the server, so the winner is a replay of the
-  // STORED moves from the secret seed — nothing the client sends at finish is used.
-  // A duel started before v2 (its seed was revealed at start → its order could be optimised
-  // offline, audit DD-02) earns only the participation entry.
+  // Degen Duel v3 — stat-card duel, played move by move through action "move". Every move was
+  // resolved on the server from the secret seed, so the winner is a replay of the STORED moves
+  // (simulateV3) — nothing the client sends at finish is used. The duel must be over first, so the
+  // seed (revealed by finish) can never help a duel still in play (audit DD-02).
+  // A duel from an older version (v1/v2: another pool, other rules) earns only the participation entry.
   duel(play) {
-    if (play.duel?.v !== DUEL_V2) return { unverified: true };
+    if (play.duel?.v !== DUEL_V3) return { unverified: true };
     const d = play.duel;
-    if (d.round !== DUEL_ROUNDS || !Array.isArray(d.moves) || d.moves.length !== DUEL_ROUNDS) return { error: "play all 8 rounds first" };
-    let winner;
-    try { winner = simulateV2(DUEL_POOL, play.seed, duelStats(play.seed), d.moves.map((m) => m.yi)); } catch { return { error: "illegal duel" }; }
-    if (winner !== winnerOf(d.state)) return { error: "duel replay mismatch" };   // stored rounds must agree with a full replay
-    return { won: winner === "me", winner };   // 'me' is the human; 'dojo'/'draw' → no win bonus
+    if (!d.state?.over || !Array.isArray(d.moves)) return { error: "finish the duel first" };
+    let rep;
+    try { rep = simulateV3(DUEL_POOL, play.seed, d.moves); } catch { return { error: "illegal duel" }; }
+    if (rep.winner !== d.state.over || JSON.stringify(rep.state) !== JSON.stringify(d.state)) return { error: "duel replay mismatch" };   // stored moves must agree with a full replay
+    return { won: rep.winner === "me", winner: rep.winner };   // 'me' is the human; 'dojo'/'draw' → no win bonus
   },
   // Cock Brawl — pure chance, 8-rooster ring royale. Surviving rooster =
   // HMAC(seed,'brawl:'+playId) % 8, fixed at commit (before the player backs a bird).
@@ -126,14 +125,12 @@ const VERIFIERS = {
   teto() { return { unverified: true }; },
 };
 
-// What the player learns after Duel round `round` (0-based) is resolved: that round's cards and
-// result, the score so far, and — unless the duel is over — the NEXT round's battle stat only.
-function duelMoveReply(rec, round) {
-  const m = rec.duel.moves[round], done = rec.duel.moves.slice(0, round + 1);
-  const sY = done.filter((x) => x.r === "w").length, sD = done.filter((x) => x.r === "l").length;
-  const complete = round + 1 >= DUEL_ROUNDS;
-  return { round: round + 1, k: m.k, yi: m.yi, di: m.di, r: m.r, sY, sD, complete,
-    ...(complete ? { winner: sY > sD ? "me" : sY < sD ? "dojo" : "draw" } : { nextStat: duelStats(rec.seed)[round + 1] }) };
+// What the player learns after a Duel v3 move: the exchange(s) just resolved (both played cards are
+// public once played) and the next view (own hand, counts, scores, and the Dojo's attack card when
+// the player must defend). Never the Dojo's hand or either deck.
+function duelMoveReply(state, events) {
+  const view = viewV3(state);
+  return { step: state.n, events, view, complete: !!state.over, ...(state.over ? { winner: state.over } : {}) };
 }
 
 // ── server coin ledger (credited only by verified on-chain purchases + the one Seeker coin) ──
@@ -317,10 +314,10 @@ export default async (request) => {
       if (!["a", "d", "h", "s"].includes(r.stat)) return json({ error: "pick a stat first" }, 400);
       choice.stat = r.stat; choice.mode = r.mode === "comp" ? "comp" : "casual";
     }
-    // Duel: the page deals from its baked pool by INDEX — refuse (before any coin is spent) a page
-    // whose pool doesn't match ours, or an old page that still expects the seed up front.
-    if (r.game === "duel" && Number(r.poolLen) !== DUEL_POOL.length)
-      return json({ error: "This page is out of date — refresh to play.", stale: true }, 409);
+    // Duel: the page shows cards from its baked pool by INDEX — refuse (before any coin is spent) a page
+    // whose pool doesn't match ours, or an old page that still plays an older version.
+    if (r.game === "duel" && (Number(r.poolLen) !== DUEL_POOL.length || Number(r.v) !== DUEL_V3))
+      return json({ error: "This page is out of date. Refresh to play.", stale: true }, 409);
     // debit first (a failed play still costs the coin, like an arcade token) — atomically: the
     // write only lands if the balance is unchanged since we read it, else re-read and re-check.
     let coins;
@@ -334,8 +331,8 @@ export default async (request) => {
     const playId = randomBytes(12).toString("hex");
     const seed = randomBytes(32).toString("hex");
     // Flip is interactive and its only choice is already locked → the client needs the deck, so
-    // we reveal its seed. The Duel keeps its seed SECRET: the player gets both hands (pool
-    // indices) and round 1's battle stat only; later stats come one round at a time ("move").
+    // we reveal its seed. The Duel keeps its seed SECRET: the player sees only viewV3 (own hand,
+    // counts, scores); every move is resolved here ("move") and the seed comes out at finish.
     // Cluck / Brawl hide the seed until the pick lands.
     const revealSeed = r.game === "flip";
     // the round this play belongs to (the one being filled now) — a finish in a later round can't carry its win there
@@ -343,37 +340,46 @@ export default async (request) => {
     const rec = { playId, wallet, game: r.game, seed, commitHash: sha256(Buffer.from(seed, "hex")), status: "open", createdAt: Date.now(), round, ...choice };
     let duelView = null;
     if (r.game === "duel") {
-      const hands = dealHands(DUEL_POOL, seed);
-      rec.duel = { v: DUEL_V2, hands, round: 0, state: freshState(), moves: [] };
-      duelView = { v: DUEL_V2, poolLen: DUEL_POOL.length, you: hands.you, dojo: hands.dojo, round: 0, stat: duelStats(seed)[0], rounds: DUEL_ROUNDS, expiresAt: rec.createdAt + DUEL_TTL_MS };
+      const state = dealV3(DUEL_POOL, seed);
+      rec.duel = { v: DUEL_V3, state, moves: [], last: null };
+      duelView = { v: DUEL_V3, poolLen: DUEL_POOL.length, view: viewV3(state), expiresAt: rec.createdAt + DUEL_TTL_MS };
     }
     await plays.setJSON("play:" + playId, rec);
     return json({ ok: true, playId, commitHash: rec.commitHash, coins: coins - 1, ...(revealSeed ? { seed } : {}), ...(duelView ? { duel: duelView } : {}) });
   }
 
-  // Degen Duel v2 — ONE server-locked round. Each round accepts exactly one card, in order; the
-  // reply carries that round's result and only then the NEXT round's battle stat.
+  // Degen Duel v3 — ONE server-resolved move: { playId, step, move: { card, chaos? } }. `step` = moves made
+  // so far (optional; when sent it must match). The server plays the Dojo's side (defence + its next attack)
+  // with the same engine, so the player never sees the Dojo's hand or the deck order.
   if (r.action === "move") {
     const pkey = "play:" + String(r.playId || "");
     const { value: rec, etag } = await readWithEtag(plays, pkey);   // strong read + etag for the conditional write
     if (!rec) return json({ error: "unknown play" }, 404);
     if (rec.wallet !== wallet) return json({ error: "not your play" }, 403);
-    if (rec.game !== "duel" || rec.duel?.v !== DUEL_V2) return json({ error: "not a round-by-round duel" }, 400);
-    const d = rec.duel, round = r.round, pick = r.pick;
-    if (typeof round !== "number" || typeof pick !== "number" || !Number.isInteger(round) || !Number.isInteger(pick)) return json({ error: "bad move" }, 400);
-    // an exact retry of the last played round (its reply got lost) gets the same answer back;
-    // a different card for an already-played round is refused — every round's choice is final
-    if (round === d.round - 1 && d.moves[round]?.yi === pick) return json({ ok: true, replay: true, ...duelMoveReply(rec, round) });
-    if (rec.status !== "open") return json({ error: "this duel is already settled" }, 409);
-    if (round !== d.round) return json({ error: round < d.round ? "that round is already played" : `out of order — round ${d.round + 1} is next`, round: d.round }, 409);
-    if (Date.now() - rec.createdAt > DUEL_TTL_MS) return json({ error: "this duel expired — start a new one" }, 410);
-    let mv;
-    try { mv = playRound(DUEL_POOL, d.hands, duelStats(rec.seed), d.state, pick); }
-    catch (e) { return json({ error: e.message || "illegal pick" }, 400); }
-    const next = { ...rec, duel: { ...d, round: d.round + 1, state: mv.state, moves: [...d.moves, { k: mv.k, yi: mv.yi, di: mv.di, r: mv.r }] } };
-    // only one request can move this round: a concurrent move changed the etag → refused
-    if (!(await putIfMatch(plays, pkey, next, etag))) return json({ error: "that round is already played", round: d.round + 1 }, 409);
-    return json({ ok: true, ...duelMoveReply(next, round) });
+    if (rec.game !== "duel") return json({ error: "not a duel" }, 400);
+    if (rec.duel?.v !== DUEL_V3) return json({ error: "This duel is from an older version. Start a new one.", stale: true }, 409);
+    const d = rec.duel, mv = r.move;
+    if (!mv || typeof mv !== "object" || typeof mv.card !== "number" || !Number.isInteger(mv.card) || (mv.chaos != null && typeof mv.chaos !== "boolean"))
+      return json({ error: "bad move" }, 400);
+    const move = { card: mv.card, ...(mv.chaos ? { chaos: true } : {}) };
+    const step = r.step == null ? d.moves.length : r.step;
+    if (typeof step !== "number" || !Number.isInteger(step)) return json({ error: "bad move" }, 400);
+    // an exact retry of the last move (its reply got lost) gets the same answer back; any other
+    // move for an already-played step is refused — every choice is final
+    const lastMv = d.moves[d.moves.length - 1];
+    if (step === d.moves.length - 1 && d.last && lastMv && lastMv.card === move.card && !!lastMv.chaos === !!move.chaos)
+      return json({ ok: true, replay: true, ...d.last });
+    if (rec.status !== "open" || d.state.over) return json({ error: "this duel is already over" }, 409);
+    if (step !== d.moves.length) return json({ error: "out of order", step: d.moves.length, view: viewV3(d.state) }, 409);
+    if (Date.now() - rec.createdAt > DUEL_TTL_MS) return json({ error: "this duel expired, start a new one" }, 410);
+    let res;
+    try { res = stepV3(DUEL_POOL, d.state, move); }
+    catch (e) { return json({ error: e.message || "illegal move", view: viewV3(d.state) }, 400); }
+    const reply = duelMoveReply(res.state, res.events);
+    const next = { ...rec, duel: { ...d, state: res.state, moves: [...d.moves, move], last: reply } };
+    // only one request can make this move: a concurrent move changed the etag → refused
+    if (!(await putIfMatch(plays, pkey, next, etag))) return json({ error: "that move is already played", step: d.moves.length + 1 }, 409);
+    return json({ ok: true, ...reply });
   }
 
   if (r.action === "finish") {

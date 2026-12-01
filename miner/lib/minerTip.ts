@@ -4,7 +4,7 @@
 // best-effort record of it.
 import { SystemProgram, type PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import { refMemoIx } from "@/lib/ore";
-import { dojoFeeOf } from "@/lib/dojoFee";
+import { dojoFeeOf, partnerFeeOf } from "@/lib/dojoFee";
 // ─── Preacher referral ───────────────────────────────────────────────────────
 export const REF_RE = /^[a-zA-Z0-9_-]{2,32}$/;
 export function readRef(): string | null {
@@ -20,20 +20,38 @@ export function readRef(): string | null {
 }
 
 // ─── The Dojo fee on auto-mining (owner 2026-10-27; replaces the Degen Dojo miner's optional tip) ─────────────
-// 1% of the deposit, ALWAYS, routed exactly like the old mining tip: a SOL transfer to the tip wallet (the Reserve) inside
-// the Automate transaction — so it is paid only if that lands — plus the preacher's signed "ddref:<code>" memo when one
-// referred this miner — kept for attribution only: since 2026-10-27 the store books every mining fee 100% to the Reserve
-// (store-verify-core), memo or not; preachers earn from coin purchases.
-// Branded /m/<slug> miners pay it too: no tips, no collection wallet (owner 2026-10-30).
+// 2.4% of the deposit since 2026-11-16 (was 1%), ALWAYS, as SOL transfers inside the Automate transaction — so it is paid
+// only if that lands — plus the preacher's signed "ddref:<code>" memo when one referred this miner (attribution only:
+// preachers earn from coin purchases). The store (store-verify-core) books what reaches the Reserve wallet half Reserve,
+// half ops.
+// Branded /m/<slug> miners (owner 2026-11-16, replaces 10-30's "no share"): with a payout wallet, 1.2% of the deposit goes
+// to the collection and 1.2% to the Reserve wallet; with none, all 2.4% goes to the Reserve wallet like /mine.
 // the fee math itself lives in lib/dojoFee.ts (import-free, shared with lib/burnMine.ts)
-export { DOJO_FEE_BPS, dojoFeeOf, depositWithin } from "@/lib/dojoFee";
-export function dojoFeeIxs(payer: PublicKey, depositLamports: number, wallet: PublicKey): { ixs: TransactionInstruction[]; feeLamports: number } {
+export { DOJO_FEE_BPS, DOJO_FEE_PCT, PARTNER_FEE_BPS, PARTNER_FEE_PCT, dojoFeeOf, partnerFeeOf, depositWithin } from "@/lib/dojoFee";
+/** partner: the branded miner's payout wallet, or null (all to wallet). The caller decides whether the partner can be
+ *  paid (see partnerPayable). dojoLamports = what reaches wallet, the amount the store's ledger books. */
+export function dojoFeeIxs(
+  payer: PublicKey,
+  depositLamports: number,
+  wallet: PublicKey,
+  partner: PublicKey | null = null,
+): { ixs: TransactionInstruction[]; feeLamports: number; dojoLamports: number; partnerLamports: number } {
   const feeLamports = dojoFeeOf(depositLamports);
-  if (feeLamports <= 0) return { ixs: [], feeLamports: 0 };
-  const ixs: TransactionInstruction[] = [SystemProgram.transfer({ fromPubkey: payer, toPubkey: wallet, lamports: feeLamports })];
+  if (feeLamports <= 0) return { ixs: [], feeLamports: 0, dojoLamports: 0, partnerLamports: 0 };
+  const partnerLamports = partner && !partner.equals(wallet) ? Math.min(feeLamports, partnerFeeOf(depositLamports)) : 0;
+  const dojoLamports = feeLamports - partnerLamports;
+  const ixs: TransactionInstruction[] = [];
+  if (dojoLamports > 0) ixs.push(SystemProgram.transfer({ fromPubkey: payer, toPubkey: wallet, lamports: dojoLamports }));
+  if (partner && partnerLamports > 0) ixs.push(SystemProgram.transfer({ fromPubkey: payer, toPubkey: partner, lamports: partnerLamports }));
   const ref = readRef();
   if (ref) ixs.push(refMemoIx(ref));
-  return { ixs, feeLamports };
+  return { ixs, feeLamports, dojoLamports, partnerLamports };
+}
+/** A SOL transfer into an account that doesn't exist yet fails unless it leaves it rent-exempt (~0.00089 SOL). A branded
+ *  miner's payout wallet that is empty and would get less than that can't be paid, so its part goes to the Reserve wallet
+ *  instead (same total for the miner). minRent = getMinimumBalanceForRentExemption(0). */
+export function partnerPayable(partnerExists: boolean, partnerLamports: number, minRent: number): boolean {
+  return partnerExists || partnerLamports >= minRent;
 }
 
 export type TipCurrency = "SOL" | "ORE";

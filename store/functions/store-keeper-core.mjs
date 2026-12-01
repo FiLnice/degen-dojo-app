@@ -61,7 +61,7 @@ import { MARKETPLACES } from "./store-royalty-core.mjs";
 import { heliusKey, walkHistory } from "./store-helius-core.mjs";
 import RARITY from "./dd-trait-rarity.json" with { type: "json" };
 import { REPAIR_ORE, BELT } from "./belts.mjs";
-import { isJpegMemo, decideJpegOrders, SEATS, isTradeMemo, RD_COLL, offFor } from "./store-jpeg-core.mjs";   // JPEG DOJO (2026-11-05)
+import { isJpegMemo, decideJpegOrders, SEATS, isTradeMemo, RD_COLL, offFor, isPlainDD, isDDCard } from "./store-jpeg-core.mjs";   // JPEG DOJO (2026-11-05)
 
 export const COLLS = {
   "2m9DupVeheZ5vfuXZxqV3KSQ7HnVDk2tG6ouH1ZnLwYb": "Degen Dojo",
@@ -98,6 +98,8 @@ const OWN = new Set([TREASURY, "ED3GMCfoX3XNvavnWADvd6oCsohGg1ukdhv3PaUpvwJe", "
 const ADDR_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 export const SIG_RE = /^[1-9A-HJ-NP-Za-km-z]{64,96}$/;
 export const isAddr = (s) => ADDR_RE.test(s || "");
+// 11-19 (owner): "no torn cards anymore" — belts are gone, so card repairs are CLOSED. No ORE payment is ever read as a repair.
+export const REPAIRS_OPEN = false;
 export const MAX_AGE_MS = 48 * 3600e3;   // POST /api/repair & /api/burnclaim only look at recent transactions
 const ORE_SETTLE_MS = 10 * 60e3;          // a memo-less ORE payment is decided once it is this old (see decide() step 3)
 export const burnEnabled = () => /^(1|true|yes|on)$/i.test(String(process.env.BURN_ENABLED || "").trim());
@@ -266,7 +268,7 @@ export function eligibleAsset(a) {
 }
 export const FRAMED_SHARES = 2, MYTHIC_SHARES = 3;
 // the 1/1 and near-1/1 races (same list the site uses for the diamond "Mythic" border)
-export const MYTHIC_RACES = new Set(["gods", "senseis", "oni senseis", "rowdy sensei", "pirate", "mutants", "devil", "ruggers", "rugger", "derugger"]);
+export const MYTHIC_RACES = new Set(["gods", "god", "senseis", "sensei", "oni senseis", "rowdy sensei", "pirate", "mutants", "mutant", "devil", "ruggers", "rugger", "derugger"]); // plural + singular (owner 11-14: Race values go singular)
 export const isMythic = (a) => collOf(a) === "Degen Dojo" && conditionOf(a) === "Mint" && MYTHIC_RACES.has(String(attrOf(a, "Race") || "").toLowerCase());
 export const sharesOf = (a) => (!eligibleAsset(a) ? 0
   : collOf(a) === "Degen Dojo" && conditionOf(a) === "Framed" ? FRAMED_SHARES
@@ -401,7 +403,7 @@ export async function decide(sig, tx, { now = Date.now() } = {}) {
 async function decideTx(sig, tx, t, now) {
   const signers = signersOf(tx);
   if (signers.includes(TREASURY)) return { kind: "skip", why: "the Treasury's own transaction" };
-  // Dojo Sweep's fees (memo "ddsweep:fee": the 1% in SOL, the 0.01 ORE GemFarm rescue fee) and older ddsweep tips: decided
+  // Dojo Sweep's fees (memo "ddsweep:fee": the 1.2% in SOL, the 0.01 ORE GemFarm rescue fee) and older ddsweep tips: decided
   // by the memo FIRST, so an ORE fee is never read as a memo-less card repair
   if (memosOf(tx).some((m) => m.startsWith("ddsweep:"))) return { kind: "skip", why: "a Dojo Sweep fee or tip (ddsweep memo) — not a royalty, repair or card" };
   // Burn Raffle burns (memo "ddraffle:<round>"): the freed rent is the raffle's (store-raffle-core books it)
@@ -515,6 +517,7 @@ async function decideTx(sig, tx, t, now) {
     if (!held.length && !held.rawCount && !asked.length && t && now - t < EMPTY_RETRY_MS) return { kind: "retry", why: "the payer's NFT list came back empty — reading it again shortly", transient: true, at: t };
     const refused = [], candidates = [];
     const repairable = async (a) => {
+      if (!REPAIRS_OPEN) return "repairs ended (11-19: no belts, no torn cards)";
       const c = conditionOf(a);
       if (!REPAIRABLE.has(c)) return c ? `condition is ${c} — nothing to repair` : "no Belt or Condition trait";
       if (await getRepair(a.id)) return "already repaired";
@@ -590,16 +593,17 @@ export async function apply(sig, d) {
 
 // ---------- JPEG DOJO (2026-11-05, see store-jpeg-core.mjs) ----------
 // One atomic book of which design / vessel each paid order took. A seat is free while
-//   |live Degen Dojo NFTs| + |paid orders whose vessel isn't in Degen Dojo yet| < SEATS   (self-healing once a move lands)
+//   |live Degen Dojo CARDS| + |paid orders whose body isn't a card yet| < SEATS   (self-healing once the card is written)
+// 11-19: Degen Dojo also holds the plain-art pieces back from Rugged Dojo — they are not cards and take no seat.
 // jpeg:<design> { design, vessel, wallet, sig, at, price, status: "paid"|"applied", appliedAt? } — the owner's to-do list.
 // A throw in applyJpeg leaves the decision un-applied: processSig applies it again on the next call / scan.
 const DDLIVE = { at: 0, set: null, owners: null };
 async function ddLiveSet({ fresh = false } = {}) {
   if (!fresh && DDLIVE.set && Date.now() - DDLIVE.at < 60e3) return DDLIVE.set;
   const set = new Set(), owners = new Set();
-  for (let page = 1; page <= 3; page++) {
+  for (let page = 1; page <= 6; page++) {
     const r = await rpc("getAssetsByGroup", { groupKey: "collection", groupValue: DD_COLL, page, limit: 1000 });
-    for (const a of r?.items || []) if (!a.burnt) { set.add(a.id); if (a.ownership?.owner) owners.add(a.ownership.owner); }
+    for (const a of r?.items || []) if (isDDCard(a)) { set.add(a.id); if (a.ownership?.owner) owners.add(a.ownership.owner); }   // cards only (11-19)
     if ((r?.items || []).length < 1000) break;
   }
   if (set.size < 100) throw new Error("Degen Dojo came back with " + set.size + " NFTs — reading it again later");
@@ -627,7 +631,7 @@ async function applyJpeg(sig, d) {
       why = null;
       if (b.designs[o.design] === sig && b.vessels[o.vessel] === sig) return undefined;   // a re-run: already ours
       if (b.designs[o.design]) { why = "someone else brought this JPEG in first"; return undefined; }
-      if (b.vessels[o.vessel]) { why = "that Rugged Dojo NFT is already carrying another JPEG"; return undefined; }
+      if (b.vessels[o.vessel]) { why = "that piece is already carrying another JPEG"; return undefined; }
       if (o.trade && ((b.credits || {})[d.payer] || 0) < o.trade) { why = "the trade-in credit was already used by another order"; return undefined; }
       const pending = b.orders.filter((x) => !live.has(x.vessel)).length;
       if (live.size + pending >= SEATS) { why = "every seat in Degen Dojo was taken when this payment arrived"; return undefined; }
@@ -651,7 +655,7 @@ async function applyJpeg(sig, d) {
     late: late.map((o) => ({ design: o.design, vessel: o.vessel, reason: o.reason })), refused: d.refused || [], at: d.at, status: "due" });
   return { brought: done.map((o) => o.design), late: late.map((o) => ({ design: o.design, reason: o.reason })), refundRaw: S(refundRaw) };
 }
-// A trade-in: Rugged Dojo pieces that arrived in the Treasury from their holder with the ddtrade memo → one credit each.
+// A trade-in: Rugged Dojo pieces (or, from 11-19, plain-art Degen Dojo pieces) that arrived in the Treasury from their holder with the ddtrade memo → one credit each.
 // A piece already booked as some order's body isn't credited (that order's body left the wallet — the owner decides).
 async function decideTrade(tx, at) {
   const book = await getJpegBook(), by = {}, skipped = [];
@@ -659,11 +663,11 @@ async function decideTrade(tx, at) {
     if (mv.post !== TREASURY || !mv.pre || mv.pre === TREASURY) continue;
     const a = await assetSafe(mint, { fresh: true });
     if (!a) throw new Transient("couldn't read a traded-in piece");
-    if (collMintOf(a) !== RD_COLL) { skipped.push({ mint, why: "not a Rugged Dojo piece" }); continue; }
+    if (collMintOf(a) !== RD_COLL && !isPlainDD(a)) { skipped.push({ mint, why: "not a plain-art Dojo piece" }); continue; }
     if (book.vessels?.[mint]) { skipped.push({ mint, why: "booked as a JPEG's body" }); continue; }
     (by[mv.pre] ||= []).push(mint);
   }
-  if (!Object.keys(by).length) return { kind: "skip", why: "a ddtrade memo but no Rugged Dojo piece arrived", skipped };
+  if (!Object.keys(by).length) return { kind: "skip", why: "a ddtrade memo but no plain-art Dojo piece arrived", skipped };
   return { kind: "trade", at, by, skipped };
 }
 async function applyTrade(sig, d) {

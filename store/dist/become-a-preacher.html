@@ -8,20 +8,20 @@
 <meta name="description" content="Spread the Degen Dojo and earn 28%, 36% or 44% (by fighters held) of every game-coin purchase you refer — your link lasts 30 days." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500;600&family=Noto+Serif+JP:wght@400;700;900&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+JP:wght@400;700;900&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --ink:#0a0a0f; --panel:#16161f; --border:rgba(255,255,255,.08);
-  --gold:#c9973a; --gold-l:#e8b84b; --red:#c0392b; --red2:#8b1a10; --text:#e8e0d0; --muted:#8a7f6f;
+  --ink:var(--wk-16110e,#16110e); --panel:var(--wk-1e1814,#1e1814); --border:rgba(var(--wk-255-255-255,255,255,255),.08);
+  --gold:var(--wk-c9973a,#c9973a); --gold-l:var(--wk-e8b84b,#e8b84b); --red:#c0392b; --red2:#8b1a10; --text:var(--wk-e8e0d0,#e8e0d0); --muted:var(--wk-8a7f6f,#8a7f6f);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--ink);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;
   background-image:radial-gradient(900px 500px at 50% -8%, rgba(192,57,43,.2), transparent 62%),
-    radial-gradient(700px 400px at 85% 12%, rgba(201,151,58,.1), transparent 60%),linear-gradient(#0d0b12,#0a0a0f 60%);}
+    radial-gradient(700px 400px at 85% 12%, rgba(var(--wk-201-151-58,201,151,58),.1), transparent 60%),linear-gradient(var(--wk-0d0b12,#0d0b12),var(--wk-16110e,#16110e) 60%);}
 a{color:inherit;}
 .top{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--border);
-  background:rgba(10,10,15,.7);backdrop-filter:blur(10px);position:sticky;top:0;z-index:40;}
-.mk{width:40px;height:40px;border-radius:9px;object-fit:cover;box-shadow:0 0 0 1px rgba(201,151,58,.35);}
+  background:rgba(var(--wk-22-17-14,22,17,14),.7);backdrop-filter:blur(10px);position:sticky;top:0;z-index:40;}
+.mk{width:40px;height:40px;border-radius:9px;object-fit:cover;box-shadow:0 0 0 1px rgba(var(--wk-201-151-58,201,151,58),.35);}
 .brand b{font-family:'Cinzel',serif;font-size:15px;letter-spacing:.16em;display:block;}
 .brand small{font-size:9px;letter-spacing:.26em;color:var(--muted);}
 .back{margin-left:auto;font-family:'Teko',sans-serif;font-size:14px;letter-spacing:.08em;color:var(--muted);text-decoration:none;}
@@ -30,8 +30,8 @@ a{color:inherit;}
 .wrap{max-width:840px;margin:0 auto;padding:40px 22px 90px;}
 .eyebrow{text-align:center;font-family:'Teko',sans-serif;font-size:14px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);}
 h1{text-align:center;font-family:'Cinzel',serif;font-size:clamp(28px,5vw,44px);font-weight:900;letter-spacing:.02em;margin:6px 0 12px;
-  background:linear-gradient(180deg,#f4e2b4,#e8b84b 45%,#8b6020);-webkit-background-clip:text;background-clip:text;color:transparent;}
-.lede{text-align:center;color:#9c8f7d;font-size:15.5px;line-height:1.65;max-width:640px;margin:0 auto;}
+  background:linear-gradient(180deg,var(--wk-f4e2b4,#f4e2b4),var(--wk-e8b84b,#e8b84b) 45%,#8b6020);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.lede{text-align:center;color:var(--wk-9c8f7d,#9c8f7d);font-size:15.5px;line-height:1.65;max-width:640px;margin:0 auto;}
 .lede .jp{font-family:'Noto Serif JP',serif;color:var(--gold);}
 .lede b{color:var(--gold-l);}
 .sect{font-family:'Teko',sans-serif;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-align:center;margin:38px 0 4px;}
@@ -40,7 +40,7 @@ h1{text-align:center;font-family:'Cinzel',serif;font-size:clamp(28px,5vw,44px);f
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
 @media(max-width:640px){.tiers{grid-template-columns:1fr;}}
 .tier{border:1px solid var(--border);border-radius:14px;padding:18px;background:var(--panel);}
-.tier.g5{border-color:rgba(201,151,58,.5);background:linear-gradient(160deg,rgba(201,151,58,.12),var(--panel));}
+.tier.g5{border-color:rgba(var(--wk-201-151-58,201,151,58),.5);background:linear-gradient(160deg,rgba(var(--wk-201-151-58,201,151,58),.12),var(--panel));}
 .tier .tlabel{font-family:'Teko',sans-serif;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
 .tier .tpct{font-family:'Cinzel',serif;font-weight:900;font-size:38px;line-height:1;margin:5px 0 3px;color:var(--gold-l);}
 .tier.g0 .tpct{color:#cdb98a;}
@@ -48,40 +48,40 @@ h1{text-align:center;font-family:'Cinzel',serif;font-size:clamp(28px,5vw,44px);f
 .tier .thold{margin-top:12px;font-family:'Teko',sans-serif;font-size:14.5px;color:var(--text);display:flex;gap:6px;align-items:center;}
 .tier .thold b{color:var(--gold-l);}
 .tier .pot{margin-top:9px;font-family:'Teko',sans-serif;font-size:13px;}
-.tier .pot.yes{color:#7fd8a0;} .tier .pot.no{color:#6a6152;}
+.tier .pot.yes{color:var(--wk-7fd8a0,#7fd8a0);} .tier .pot.no{color:#6a6152;}
 .egg{margin:16px 0 0;border:1px dashed var(--border);border-radius:12px;padding:13px 16px;font-family:'Teko',sans-serif;
-  font-size:15px;color:#b3a892;line-height:1.5;text-align:center;}
+  font-size:15px;color:var(--wk-b3a892,#b3a892);line-height:1.5;text-align:center;}
 .egg b{color:var(--gold-l);}
 
 /* connect / dashboard */
-.claim{margin:24px 0 0;border:1px solid rgba(201,151,58,.3);border-radius:16px;padding:26px 24px;text-align:center;
-  background:linear-gradient(180deg,rgba(192,57,43,.08),rgba(10,10,15,.2));}
+.claim{margin:24px 0 0;border:1px solid rgba(var(--wk-201-151-58,201,151,58),.3);border-radius:16px;padding:26px 24px;text-align:center;
+  background:linear-gradient(180deg,rgba(192,57,43,.08),rgba(var(--wk-22-17-14,22,17,14),.2));}
 .claim h2{font-family:'Cinzel',serif;font-size:20px;font-weight:900;margin-bottom:6px;}
 .claim p{color:var(--muted);font-size:13.5px;line-height:1.55;max-width:500px;margin:0 auto 18px;}
-.bigbtn{background:linear-gradient(135deg,#c8962a,#8b6018);border:none;color:#0a0814;font-family:'Cinzel',serif;
+.bigbtn{background:linear-gradient(135deg,var(--wk-c8962a,#c8962a),#8b6018);border:none;color:var(--wk-16110e,#16110e);font-family:'Cinzel',serif;
   font-size:14px;font-weight:700;letter-spacing:.09em;padding:15px 34px;border-radius:11px;cursor:pointer;}
 .bigbtn:hover{filter:brightness(1.08);} .bigbtn:disabled{opacity:.6;cursor:default;}
-.err{color:#e0846f;font-family:'Teko',sans-serif;font-size:14px;letter-spacing:.03em;margin-top:12px;min-height:16px;}
+.err{color:var(--wk-e0846f,#e0846f);font-family:'Teko',sans-serif;font-size:14px;letter-spacing:.03em;margin-top:12px;min-height:16px;}
 
 .dash{display:none;} .dash.show{display:block;}
 .rstat{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;}
-.rstat .dot{width:9px;height:9px;border-radius:50%;background:#4ad07a;box-shadow:0 0 10px #4ad07a;}
+.rstat .dot{width:9px;height:9px;border-radius:50%;background:var(--wk-4ad07a,#4ad07a);box-shadow:0 0 10px var(--wk-4ad07a,#4ad07a);}
 .rstat .rt{font-family:'Teko',sans-serif;font-size:16px;letter-spacing:.05em;color:#bfe8cf;}
 .rtier{font-family:'Cinzel',serif;font-weight:900;font-size:24px;color:var(--gold-l);margin:8px 0 2px;}
 .rsub{font-family:'Teko',sans-serif;font-size:14px;color:var(--muted);margin-bottom:18px;}
 .linkbox{display:flex;gap:8px;max-width:520px;margin:0 auto 10px;}
-.linkbox input{flex:1;background:#0e0c18;border:1px solid rgba(201,151,58,.35);color:#e8d5b4;border-radius:10px;
+.linkbox input{flex:1;background:var(--wk-0e0c18,#0e0c18);border:1px solid rgba(var(--wk-201-151-58,201,151,58),.35);color:var(--wk-e8d5b4,#e8d5b4);border-radius:10px;
   font-family:'Teko',sans-serif;font-size:16px;padding:12px 15px;}
-.linkbox button{background:#1b1524;border:1px solid rgba(201,151,58,.4);color:var(--gold-l);font-family:'Cinzel',serif;
+.linkbox button{background:#1b1524;border:1px solid rgba(var(--wk-201-151-58,201,151,58),.4);color:var(--gold-l);font-family:'Cinzel',serif;
   font-size:11px;font-weight:700;letter-spacing:.06em;padding:0 18px;border-radius:10px;cursor:pointer;}
-.linkbox button:hover{background:rgba(201,151,58,.14);}
-.codeedit{display:flex;align-items:stretch;gap:0;max-width:520px;margin:2px auto 0;border:1px solid rgba(201,151,58,.35);
-  border-radius:10px;overflow:hidden;background:#0e0c18;}
+.linkbox button:hover{background:rgba(var(--wk-201-151-58,201,151,58),.14);}
+.codeedit{display:flex;align-items:stretch;gap:0;max-width:520px;margin:2px auto 0;border:1px solid rgba(var(--wk-201-151-58,201,151,58),.35);
+  border-radius:10px;overflow:hidden;background:var(--wk-0e0c18,#0e0c18);}
 .codeedit .cetag{display:flex;align-items:center;padding:0 4px 0 12px;font-family:'Teko',sans-serif;font-size:15px;color:var(--muted);white-space:nowrap;}
 .codeedit input{flex:1;min-width:60px;background:transparent;border:none;color:var(--gold-l);font-family:'Teko',sans-serif;
   font-size:16px;letter-spacing:.02em;padding:11px 6px;}
 .codeedit input:focus{outline:none;}
-.codeedit button{background:linear-gradient(135deg,#c8962a,#8b6018);border:none;color:#0a0814;font-family:'Cinzel',serif;
+.codeedit button{background:linear-gradient(135deg,var(--wk-c8962a,#c8962a),#8b6018);border:none;color:var(--wk-16110e,#16110e);font-family:'Cinzel',serif;
   font-size:11px;font-weight:700;letter-spacing:.06em;padding:0 16px;cursor:pointer;}
 .codeedit button:hover{filter:brightness(1.08);}
 .cemsg{text-align:center;font-family:'Teko',sans-serif;font-size:13px;letter-spacing:.02em;color:var(--muted);margin:7px 0 2px;min-height:16px;}
@@ -94,18 +94,18 @@ h1{text-align:center;font-family:'Cinzel',serif;font-size:clamp(28px,5vw,44px);f
 .mc .s{font-family:'Teko',sans-serif;font-size:12px;color:var(--muted);margin-top:2px;}
 .tok{width:14px;height:14px;border-radius:50%;}
 
-.potbox{margin:16px 0 0;border:1px solid rgba(201,151,58,.35);border-radius:16px;overflow:hidden;
-  background:linear-gradient(120deg,rgba(192,57,43,.14),rgba(201,151,58,.06));}
+.potbox{margin:16px 0 0;border:1px solid rgba(var(--wk-201-151-58,201,151,58),.35);border-radius:16px;overflow:hidden;
+  background:linear-gradient(120deg,rgba(192,57,43,.14),rgba(var(--wk-201-151-58,201,151,58),.06));}
 .potbox .ph{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);}
 .potbox .torii{font-size:26px;}
 .potbox .pt{font-family:'Teko',sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);}
 .potbox .pa{font-family:'Cinzel',serif;font-weight:900;font-size:21px;color:var(--gold-l);line-height:1;}
 .potbox .pcta{margin-left:auto;}
-.optbtn{background:linear-gradient(135deg,#c8962a,#8b6018);border:none;color:#0a0814;font-family:'Cinzel',serif;
+.optbtn{background:linear-gradient(135deg,var(--wk-c8962a,#c8962a),#8b6018);border:none;color:var(--wk-16110e,#16110e);font-family:'Cinzel',serif;
   font-size:12px;font-weight:700;letter-spacing:.06em;padding:11px 18px;border-radius:9px;cursor:pointer;white-space:nowrap;}
-.optbtn.in{background:#12281a;color:#7fd8a0;border:1px solid rgba(127,216,160,.4);cursor:default;}
+.optbtn.in{background:#12281a;color:var(--wk-7fd8a0,#7fd8a0);border:1px solid rgba(var(--wk-127-216-160,127,216,160),.4);cursor:default;}
 .potbody{padding:14px 20px 18px;}
-.potbody .prize{font-size:13.5px;line-height:1.5;color:#cbbfa9;background:rgba(201,151,58,.08);border:1px solid rgba(201,151,58,.25);
+.potbody .prize{font-size:13.5px;line-height:1.5;color:#cbbfa9;background:rgba(var(--wk-201-151-58,201,151,58),.08);border:1px solid rgba(var(--wk-201-151-58,201,151,58),.25);
   border-radius:10px;padding:11px 13px;margin-bottom:12px;}
 .potbody .prize b{color:var(--gold-l);}
 .potbody .pl{font-family:'Teko',sans-serif;font-size:13px;color:var(--muted);}
@@ -115,13 +115,13 @@ h1{text-align:center;font-family:'Cinzel',serif;font-size:clamp(28px,5vw,44px);f
 
 .feed{margin:16px 0 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
 .feed .fh{font-family:'Teko',sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:11px 15px;border-bottom:1px solid var(--border);background:var(--panel);}
-.frow{display:flex;align-items:center;gap:10px;padding:10px 15px;border-top:1px solid rgba(255,255,255,.04);font-size:13px;}
+.frow{display:flex;align-items:center;gap:10px;padding:10px 15px;border-top:1px solid rgba(var(--wk-255-255-255,255,255,255),.04);font-size:13px;}
 .frow:first-child{border-top:none;}
 .frow .fm{font-family:'Cinzel',serif;font-weight:700;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 .frow .fa{font-family:'Cinzel',serif;font-weight:900;color:var(--gold-l);white-space:nowrap;}
 .frow .ft{font-family:'Teko',sans-serif;font-size:12px;color:var(--muted);white-space:nowrap;}
 .frow .fp{font-family:'Teko',sans-serif;font-size:11px;letter-spacing:.05em;padding:1px 7px;border-radius:5px;white-space:nowrap;}
-.frow .fp.pend{color:#d9b25a;background:rgba(201,151,58,.12);} .frow .fp.paid{color:#7fd8a0;background:rgba(127,216,160,.12);}
+.frow .fp.pend{color:#d9b25a;background:rgba(var(--wk-201-151-58,201,151,58),.12);} .frow .fp.paid{color:var(--wk-7fd8a0,#7fd8a0);background:rgba(var(--wk-127-216-160,127,216,160),.12);}
 .empty{padding:20px 15px;text-align:center;color:var(--muted);font-family:'Teko',sans-serif;font-size:14px;}
 
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
@@ -131,17 +131,41 @@ h1{text-align:center;font-family:'Cinzel',serif;font-size:clamp(28px,5vw,44px);f
 .step .st{font-family:'Cinzel',serif;font-weight:700;font-size:14px;margin:6px 0 5px;}
 .step .sd{font-size:12.5px;color:var(--muted);line-height:1.5;}
 .fine{margin:26px auto 0;max-width:640px;font-size:11.5px;color:var(--muted);line-height:1.6;text-align:center;}
-.fine b{color:#b3a892;}
+.fine b{color:var(--wk-b3a892,#b3a892);}
 </style>
-</head>
+<!--dd-skin-v2--><!--dd-light--><script>/*dd-wl*/document.documentElement.classList.add("wl");document.documentElement.setAttribute("data-theme","dark")/*enamel*/</script><link rel="stylesheet" href="/washi-store.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/dd-skin-nav.css"><link rel="stylesheet" href="/dd-skin.css"></head>
 <body>
-<style>.dn-ham{display:none}.dn-connect{display:none}.dn-home{display:none}.dn-extra{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}@media(max-width:640px){.dn-bar{gap:10px!important;padding:10px 14px!important;}.dn-extra{display:none!important;}.dn-connect{display:block!important;}.dn-home{display:block!important;}.dn-ham{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;cursor:pointer;background:rgba(201,151,58,.12);border:1px solid rgba(201,151,58,.45);color:#e8b84b;font-size:22px;line-height:1;margin-left:auto;flex:0 0 auto;}.dn-links{position:absolute!important;top:calc(100% - 2px);right:10px;min-width:214px;flex-direction:column!important;align-items:stretch;gap:5px!important;background:rgba(12,10,18,.98);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(201,151,58,.4);border-radius:12px;padding:9px;box-shadow:0 16px 36px rgba(0,0,0,.6);display:none!important;z-index:80;}.dn-links.dn-open{display:flex!important;}.dn-links a{text-align:left;font-size:13px!important;padding:11px 13px!important;}}</style><div class="dn-bar" style="position:sticky;top:0;z-index:72;background:rgba(10,10,15,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,151,58,.18);display:flex;align-items:center;gap:16px;padding:11px 20px;flex-wrap:wrap;font-family:'Cinzel',serif;"><a href="https://degendojo.xyz/" title="Degen Dojo home" style="display:flex;align-items:center;gap:11px;text-decoration:none;color:#efe6d2;"><img src="/dd-mark.jpg" alt="Degen Dojo" style="width:40px;height:40px;border-radius:9px;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(201,151,58,.35);" onerror="this.style.display='none'"/><div style="text-align:left;"><b style="font-family:'Cinzel',serif;font-size:15px;letter-spacing:.16em;display:block;color:#efe6d2;">DEGEN DOJO</b><small style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.26em;color:#a99a7e;">PREACHER</small></div></a><nav class="dn-links" style="display:flex;gap:8px;flex-wrap:wrap;"><a href="https://degendojo.xyz/" class="dn-home" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">⛩ Home</a><a href="#" class="dn-connect" onclick="var b=this.closest('.dn-bar').querySelector('.dn-extra button');if(b)b.click();return false;" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#e8b84b;border:1px solid rgba(201,151,58,.5);background:rgba(201,151,58,.12);">🔑 Connect</a><a href="/" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">🏯 Pagoda</a><a href="/market" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">🛒 Market</a><a href="/list" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">🏷 List</a><a href="/jpeg-dojo/" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">🖼 JPEG Dojo</a><a href="/play" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">▶ Play</a><a href="/mine" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">⛏ Mine</a><a href="/sweep" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">💰 Claim</a><a href="/launch" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">🚀 Launch</a><a href="/pot" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#efe6d2;border:1px solid rgba(201,151,58,.32);">🏆 Pot</a><a href="/become-a-preacher" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:8px;padding:9px 14px;text-decoration:none;white-space:nowrap;color:#e8b84b;border:1px solid rgba(201,151,58,.6);background:rgba(201,151,58,.14);">📣 Preacher</a></nav><span class="dn-extra"><button id="preachNavWallet" onclick="navWalletClick()" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:#0a0814;background:linear-gradient(135deg,#c8962a,#8b6018);border:none;padding:9px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;margin-left:auto;">Connect wallet</button></span><button class="dn-ham" type="button" aria-label="Menu" onclick="var n=this.closest('.dn-bar').querySelector('.dn-links');if(n)n.classList.toggle('dn-open');">☰</button></div>
+<header class="v2n v2n-six" data-v2n><div class="v2n-w"><a class="v2n-logo" href="https://degendojo.xyz/" aria-label="Degen Dojo home"><img src="/dd-logo-v2.png" alt="Degen Dojo" width="60" height="40"></a><nav class="v2n-L" aria-label="Main"><a class="v2n-l v2n-sec v2n-cat" data-k="fighters" href="https://degendojo.xyz/traits">Fighters</a><a class="v2n-l v2n-sec v2n-cat" data-k="cards" href="https://degendojo.xyz/cards/playing-cards/">Cards</a><a class="v2n-l v2n-sec v2n-cat" data-k="games" href="https://degendojo.xyz/lab/#play">Games</a><a class="v2n-l v2n-sec v2n-cat" data-k="market" href="/market">Marketplace</a><a class="v2n-l v2n-sec v2n-cat v2n-gold" data-k="ore" href="https://oredojo.com/">ORE DOJO</a><a class="v2n-l v2n-sec v2n-cat" data-k="about" href="https://degendojo.xyz/about/">About</a></nav><div class="v2n-R"><span class="v2n-order soon" aria-disabled="true" title="Orders open soon">Order<i>Soon</i></span><button class="v2n-l v2n-lab" type="button" aria-expanded="false" onclick="var h=this.closest('.v2n'),o=!h.classList.contains('open');h.classList.toggle('open',o);this.setAttribute('aria-expanded',o)">Menu<span class="v2n-car">▼</span></button><span class="dn-extra v2n-extra"><button id="preachNavWallet" onclick="navWalletClick()" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--wk-16110e,#16110e);background:linear-gradient(135deg,var(--wk-c8962a,#c8962a),#8b6018);border:none;padding:9px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;margin-left:auto;">Connect wallet</button></span></div></div><div class="v2n-mega"><div class="v2n-mw"><div data-k="fighters"><h4>FIGHTERS</h4><a class="v2n-it" href="https://degendojo.xyz/traits"><b>Trait Explorer</b></a><a class="v2n-it" href="https://degendojo.xyz/rank/"><b>Ranking</b></a><a class="v2n-it" href="https://degendojo.xyz/tower/"><b>Dojo Tower</b></a><a class="v2n-it" href="https://degendojo.xyz/my-degens"><b>My Degens</b></a></div><div data-k="cards"><h4>CARDS</h4><a class="v2n-it" href="https://degendojo.xyz/cards/playing-cards/"><b>Playing Cards</b></a><a class="v2n-it" href="https://degendojo.xyz/cards/stat-game/"><b>Stat Game</b></a></div><div data-k="games"><h4>GAMES</h4><a class="v2n-it" href="https://degendojo.xyz/dojo-flip/"><b>Dojo Flip</b></a><a class="v2n-it" href="https://degendojo.xyz/play/degen-duel"><b>Degen Duel</b></a><a class="v2n-it" href="/play/teto-wars/"><b>Teto Wars</b></a></div><div data-k="market"><h4>MARKETPLACE</h4><a class="v2n-it" href="/market"><b>Browse</b></a><a class="v2n-it" href="/list/"><b>List an NFT</b></a><a class="v2n-it" href="/jpeg-dojo/"><b>JPEG Dojo</b></a><a class="v2n-it" href="/sweep"><b>Burn &amp; Claim</b></a></div><div data-k="ore"><h4>ORE DOJO</h4><a class="v2n-it" href="https://oredojo.com/"><b>Mine ORE</b></a><a class="v2n-it" href="https://oredojo.com/stats/"><b>Stats</b></a><a class="v2n-it" href="/reserve"><b>Reserve</b></a></div><div data-k="about"><h4>ABOUT</h4><a class="v2n-it" href="https://degendojo.xyz/about/"><b>Our story</b></a><a class="v2n-it" href="https://degendojo.xyz/license/"><b>License</b></a><a class="v2n-it" href="https://degendojo.xyz/lab/"><b>Every tool</b></a></div></div></div></header><script>(function(){var h=document.currentScript.previousElementSibling;document.addEventListener('click',function(e){if(!h.contains(e.target)){h.classList.remove('open');var b=h.querySelector('.v2n-lab');if(b)b.setAttribute('aria-expanded','false')}});if(/^(localhost|127.0.0.1)$/.test(location.hostname))h.querySelectorAll('a[href^="https://degendojo.xyz"]').forEach(function(a){a.href='http://localhost:4410'+a.getAttribute('href').slice(21)});var L="<span style=\"display:grid;place-items:center;flex:none\"><svg viewBox=\"190 345 820 515\" width=\"46\" height=\"29\" aria-hidden=\"true\"><g fill=\"#c9a25a\" stroke=\"#c9a25a\" stroke-width=\"64\" stroke-linejoin=\"round\"><path d=\"M232 385 Q600 438 968 385 L966 402 Q958 430 932 445 L268 445 Q242 430 234 402 Z\"/><rect x=\"284\" y=\"430\" width=\"631\" height=\"43\"/><rect x=\"318\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"564\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"810\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"229\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"475\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"721\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/></g><g fill=\"#111\" stroke=\"#111\" stroke-width=\"20\" stroke-linejoin=\"round\"><path d=\"M232 385 Q600 438 968 385 L966 402 Q958 430 932 445 L268 445 Q242 430 234 402 Z\"/><rect x=\"284\" y=\"430\" width=\"631\" height=\"43\"/><rect x=\"318\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"564\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"810\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"229\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"475\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"721\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/></g><g fill=\"#d0141f\"><path d=\"M232 385 Q600 438 968 385 L966 402 Q958 430 932 445 L268 445 Q242 430 234 402 Z\"/><rect x=\"284\" y=\"430\" width=\"631\" height=\"43\"/><rect x=\"318\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"564\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"810\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"229\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"475\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"721\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/></g><rect x=\"273\" y=\"616\" width=\"162\" height=\"161\" rx=\"28\" fill=\"#16110e\"/><rect x=\"519\" y=\"616\" width=\"162\" height=\"161\" rx=\"28\" fill=\"#16110e\"/><rect x=\"765\" y=\"616\" width=\"162\" height=\"161\" rx=\"28\" fill=\"#16110e\"/></svg></span>",FC="@font-face{font-family:'OREDOJO Orbitron';font-style:normal;font-weight:900;font-display:swap;src:url(https://fonts.gstatic.com/s/orbitron/v35/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nysimBoWgz.woff2) format('woff2')}html[data-site=ore] .orebar summary::-webkit-details-marker{display:none}html[data-site=ore] .orebar .ore-dd a:hover{background:#221b19}html[data-site=ore] .orebar #dojoNavWallet{background:#fbbf24!important;color:#0c0a0a!important;border:none!important;border-radius:999px!important;font:700 12px Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;padding:8px 16px!important}html[data-site=ore] .orebar #dojoNavWallet:hover{background:#fcd34d!important}@media(max-width:480px){html[data-site=ore] .orebar #dojoNavWallet{padding:7px 11px!important;font-size:11px!important;letter-spacing:.02em!important}}@media(max-width:350px){html[data-site=ore] .orebar .ore-wm{display:none}}",lh=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);if(/(^|\.)oredojo\.com$/.test(location.hostname)||(lh&&/[?&]site=ore\b/.test(location.search))){document.documentElement.dataset.site='ore';document.querySelectorAll('link[rel~=icon]').forEach(function(l){l.href='/ore-icons/oredojo-48.png'});if(!document.getElementById('oredojo-font')){var st=document.createElement('style');st.id='oredojo-font';st.textContent=FC;document.head.appendChild(st)}var T=[["Mine","/"],["Full board","/mine"],["Vault","/mine/vault"],["Lock ORE","/mine/lock"]],I=[["ORE Wizard","/orewizard/","Try mining settings on real rounds"],["Stats","/stats/","Solos and splits, wallet by wallet"]],X=[["All tools","/tools/","Other ORE tools side by side"],["ORE Party","/tools/ore-party/","Group mining parties + our calculator"],["Orestack","/tools/orestack/","Autominer with lots of settings"],["RubyPool","/tools/rubypool/","Mining pool"],["refinORE","/tools/refinore/","Autominer with a built-in wallet"],["Cross ORE","/tools/nabla/","Mine from an EVM wallet"],["JustMine ORE","/tools/justmineore/","One-button miner"],["Hawg.Win","/tools/hawg/","Live mining dashboard"],["ORE.WTF","/tools/ore-wtf/","ORE explorer"]],q=lh?'?site=ore':'',p=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';if(p==='/mine/easy')p='/';function A(t){var u=t[1]==='/'&&lh?'/mine/easy.html':t[1],on=(t[1].replace(/\/$/,'')||'/')===p;return '<a href="'+u+q+'" style="text-decoration:none;color:'+(on?'#fbbf24':'#d6d3d1')+'">'+t[0]+'</a>'}function D(lb,list,ext){var on=!ext&&list.some(function(t){return t[1].replace(/\/$/,'')===p});return '<details class="ore-dd" style="position:relative"><summary style="list-style:none;cursor:pointer;color:'+(on?'#fbbf24':'#d6d3d1')+'">'+lb+' \u25BE</summary><div style="position:absolute;left:0;top:calc(100% + 10px);min-width:230px;background:#151111;border:1px solid #2f2624;border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(var(--wk-0-0-0,0,0,0),.55);z-index:80">'+list.map(function(t){var o=!ext&&t[1].replace(/\/$/,'')===p;return '<a href="'+(ext?t[1]:t[1]+q)+'"'+(ext?' target="_blank" rel="noopener"':'')+' style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;color:'+(o?'#fbbf24':'#f5f5f4')+'">'+t[0]+(ext?' \u2197':'')+'<span style="display:block;font:500 11.5px Inter,system-ui,sans-serif;color:#a8a29e;margin-top:2px">'+t[2]+'</span></a>'}).join('')+'</div></details>'}var x=h.querySelector('.dn-extra'),n=document.createElement('header');n.className='orebar';n.setAttribute('data-orebar','');n.style.cssText='position:sticky;top:0;z-index:72;background:#0c0a0a;border-bottom:1px solid #2a2321';n.innerHTML='<div style="max-width:1100px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;justify-content:space-between"><a href="'+(lh?'/mine/easy.html'+q:'/')+'" style="display:flex;align-items:center;gap:8px;text-decoration:none;font:400 19px \'Dela Gothic One\',\'DD Display\',system-ui,sans-serif;letter-spacing:.04em">'+L+'<span class="ore-wm" style="font-family:OREDOJO Orbitron,Orbitron,sans-serif;font-weight:900;font-size:17px;letter-spacing:.02em"><span style="color:#fbbf24">ORE</span> <span style="color:#e3202f">DOJO</span></span></a><span style="display:flex;align-items:center;gap:10px;margin-left:auto"><span data-ore-extra></span><span data-ore-burger></span></span></div>';if(x)n.querySelector('[data-ore-extra]').appendChild(x);h.replaceWith(n);(function oreBurger(slot, lh, q, p, L, M) {
+  var b = document.createElement("button");
+  b.type = "button"; b.setAttribute("aria-label", "Menu"); b.setAttribute("aria-expanded", "false");
+  b.style.cssText = "width:38px;height:34px;flex:none;border-radius:999px;border:1px solid #44403c;background:rgba(12,10,9,.8);display:grid;place-items:center;cursor:pointer;padding:0";
+  b.innerHTML = '<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 1h14M1 6h14M1 11h14" stroke="#e7e5e4" stroke-width="2" stroke-linecap="round"/></svg>';
+  var o = document.createElement("div");
+  o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "ORE DOJO menu"); o.hidden = true;
+  o.style.cssText = "position:fixed;inset:0;z-index:95;background:rgba(10,8,8,.97);overflow-y:auto";
+  var rows = M.map(function (t) {
+    if (!t) return '<div style="height:14px"></div>';
+    var u = t[1] === "/" && lh ? "/mine/easy.html" : t[1], on = (t[1].replace(/\/$/, "") || "/") === p;
+    return '<a href="' + u + q + '" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px solid #2a211c;text-decoration:none;color:' + (on ? "#f5c451" : "#ece6dc") + ';font:900 19px \'OREDOJO Orbitron\',Orbitron,sans-serif;letter-spacing:.03em">' + t[0] + '<small style="font:500 12px Inter,system-ui,sans-serif;color:#8f857a;letter-spacing:0">' + t[2] + "</small></a>";
+  }).join("");
+  o.innerHTML = '<div style="max-width:440px;min-height:100%;margin:0 auto;padding:max(16px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;box-sizing:border-box">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between">' + L.replace('width="46" height="29"', 'width="62" height="39"') +
+    '<button type="button" data-x aria-label="Close menu" style="width:40px;height:40px;border-radius:999px;border:1px solid #c9a25a;background:#1a1410;display:grid;place-items:center;cursor:pointer;padding:0"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#f5c451" stroke-width="2" stroke-linecap="round"/></svg></button></div>' +
+    '<nav aria-label="ORE DOJO" style="margin-top:20px">' + rows + "</nav>" +
+    '<p style="margin-top:auto;padding-top:28px;text-align:center;font:500 11.5px/1.6 Inter,system-ui,sans-serif;color:#6f675f">\u00A9 ORE DOJO \u00B7 a <a href="https://degendojo.xyz/" style="color:inherit">Degen Dojo</a> tool<br><a href="/privacy/' + q + '" style="color:inherit">Privacy</a> \u00B7 <a href="/terms/' + q + '" style="color:inherit">Terms</a></p></div>';
+  var shut = function () { o.hidden = true; b.setAttribute("aria-expanded", "false"); document.documentElement.style.overflow = ""; b.focus(); };
+  b.onclick = function () { o.hidden = false; b.setAttribute("aria-expanded", "true"); document.documentElement.style.overflow = "hidden"; o.querySelector("[data-x]").focus(); };
+  o.querySelector("[data-x]").onclick = shut;
+  o.addEventListener("click", function (e) { if (e.target === o) shut(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !o.hidden) shut(); });
+  slot.appendChild(b); document.body.appendChild(o);
+})(n.querySelector('[data-ore-burger]'),lh,q,p,L,[["Mine","/","home"],["Full board","/mine","all 25 tiles"],["Vault","/mine/vault","your uORE"],["Lock ORE","/mine/lock","ORE or stORE until a date"],0,["ORE Wizard","/orewizard/","try settings"],["Stats","/stats/","Solos, Splits, Motherlode"],0,["More","/tools/","other ORE tools ›"]]);document.addEventListener('click',function(e){n.querySelectorAll('details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open')})});}})();</script>
 
 <div class="wrap">
-  <div class="eyebrow">布教者 · The Preachers</div>
+  <div class="eyebrow">The Preachers</div>
   <h1>Spread the word. Earn the cut.</h1>
   <p class="lede">Anyone can preach the dojo — share your link, and every <b>game-coin</b> purchase that comes through it earns you a
-     cut — your referral lasts 30 days. The buyer pays nothing extra. <span class="jp">布教者</span>
+     cut — your referral lasts 30 days. The buyer pays nothing extra.
      Hold more fighters, earn a bigger cut — up to <b>44%</b>. Holding <b>5+</b> fighters also doubles your chances in the Dojo Pot when you play.</p>
 
   <div class="sect">The cut you earn</div>
@@ -406,5 +430,5 @@ if(new URLSearchParams(location.search).get('demo')){
     ]});
 }
 </script>
-</body>
+<script src="/dd-v.js" defer></script></body>
 </html>

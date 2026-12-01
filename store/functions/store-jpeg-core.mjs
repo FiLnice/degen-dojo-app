@@ -1,14 +1,16 @@
 // JPEG DOJO — the pure rules of a "bring this JPEG into Degen Dojo" payment (owner idea 2026-11-04, built 2026-11-05).
 // The page (/jpeg-dojo/) sends ONE ORE transferChecked to the Treasury + a memo per order:
-//     ddjpeg:<design>:<vessel>      design = degen_NNNN | demon_NNNN (a JPEG on the wall), vessel = a Rugged Dojo NFT the payer holds
+//     ddjpeg:<design>:<vessel>      design = degen_NNNN | demon_NNNN (a JPEG on the wall), vessel = a PLAIN-ART Degen Dojo piece the payer holds
+//     (11-19: Rugged Dojo moved back into Degen Dojo as plain art with no stats; a JPEG turns one of those into a card. Before, the body was a Rugged Dojo NFT.)
 // The Keeper (store-keeper-core decideTx → decideJpeg, apply → applyJpeg) decides it once:
 //   · the design must be on the wall (jpeg-pool.json, baked from scripts/jpeg-dojo.json) and not already taken
-//   · the vessel must be a live Rugged Dojo NFT held by the payer in their own wallet (not listed / delegated / frozen)
+//   · the vessel must be a live plain-art Degen Dojo piece (not a card yet) held by the payer in their own wallet (not listed / delegated / frozen)
 //   · the ORE must cover the design's price (HOLDER_OFF % less when the payer holds a Degen Dojo card); a free seat (1,080)
 // Anything that fails becomes a refund (refund:<sig>, kind "jpeg", paid at the weekly payout like a capped repair).
-// What happens next is the owner's: scripts/keeper-apply-jpeg.mjs writes the White card to S3 and puts the vessel on the
-// "Back to Degen Dojo" list (Bulkitor, DfaGo3 signs daily). No key here moves anything.
+// What happens next is the owner's: scripts/keeper-apply-jpeg.mjs writes the new card (Degen red / Demon green frame) + JSON to S3 and
+// lists it for Bulkitor Bulk Re-point + Bulk Rename (DfaGo3 signs). No key here moves anything.
 import POOL from "./jpeg-pool.json" with { type: "json" };
+import { frameOf } from "./frames.mjs";   // a card = has a frame; null = plain art (11-19)
 
 export const JPEG_MEMO = "ddjpeg:";
 export const RD_COLL = "dgd6We3oS4M5LSVzT6Ep39wwVpjLC336tCpyPZkLAHx";   // RUGGED DOJO
@@ -26,7 +28,7 @@ export const REPEAT_STEP = 5, MAX_OFF = 40;
 export const offFor = (holder, brought = 0) => (holder ? Math.min(MAX_OFF, HOLDER_OFF + REPEAT_STEP * Math.max(0, Math.floor(+brought) || 0)) : 0);
 const pctOf = (h) => (h === true ? HOLDER_OFF : Math.max(0, Math.min(MAX_OFF, Math.floor(+h) || 0)));
 
-// Trade-ins (owner 2026-11-05): a buyer can send Rugged Dojo pieces to the Treasury (memo TRADE_MEMO, one or more
+// Trade-ins (owner 2026-11-05): a buyer can send plain-art Degen Dojo pieces (Rugged Dojo ones until 11-19) to the Treasury (memo TRADE_MEMO, one or more
 // transactions, dojo-gift.js packs them). Each piece = one credit on their wallet = TRADE_CREDIT off a bounty. Every
 // JPEG pays at least half its bounty in ORE (less the holder 25%), never under MIN_PAY (that ORE goes to the Reserve). The pieces stay in the Treasury as
 // the Dojo's stock. Credits never expire and are never paid out; an order that fails gives its credits back.
@@ -57,16 +59,23 @@ export const jpegPriceRaw = (design) => (Object.prototype.hasOwnProperty.call(PO
 export const onWall = (design) => jpegPriceRaw(design) != null;
 export const wallSize = () => Object.keys(POOL).length;
 
+/** a live Degen Dojo piece that is NOT a card (plain art, no stats) — the only kind of body a JPEG can take (11-19) */
+export const isPlainDD = (a) => !!a && !a.burnt && (a.grouping || []).some((g) => g.group_key === "collection" && g.verified !== false && g.group_value === DD_COLL)
+  && frameOf(a.content?.metadata?.attributes || [], a.id) === null;
+/** a live Degen Dojo CARD (has a frame) — the holder price and the seats count these (11-19) */
+export const isDDCard = (a) => !!a && !a.burnt && (a.grouping || []).some((g) => g.group_key === "collection" && g.verified !== false && g.group_value === DD_COLL)
+  && frameOf(a.content?.metadata?.attributes || [], a.id) !== null;
 /** Why this NFT can't carry a JPEG for `payer` (null = it can). `a` = a DAS asset. */
 export function vesselProblem(a, payer) {
   if (!a) return "that NFT wasn't found";
   if (a.burnt) return "that NFT is burned";
   const g = (a.grouping || []).find((x) => x.group_key === "collection" && x.verified !== false);
-  if (!g || g.group_value !== RD_COLL) return "only a Rugged Dojo NFT can carry a JPEG into Degen Dojo";
-  if (a.ownership?.owner !== payer) return "the paying wallet doesn't hold that Rugged Dojo NFT in its own wallet (listed or staked pieces can't carry a JPEG)";
-  // a programmable NFT (every Rugged Dojo piece) is ALWAYS "frozen" at the token level — that is how pNFTs work; listed or
+  if (!g || g.group_value !== DD_COLL) return "only a plain-art Degen Dojo piece can carry a JPEG";
+  if (!isPlainDD(a)) return "that piece is already a card — pick a plain-art Degen Dojo piece";
+  if (a.ownership?.owner !== payer) return "the paying wallet doesn't hold that piece in its own wallet (listed or staked pieces can't carry a JPEG)";
+  // a programmable NFT (every Dojo piece) is ALWAYS "frozen" at the token level — that is how pNFTs work; listed or
   // staked shows as a delegate. Only a plain NFT that is frozen is really locked.
-  if (a.ownership?.delegated || (a.ownership?.frozen && a.interface !== "ProgrammableNFT")) return "that Rugged Dojo NFT is listed or locked — unlist it first";
+  if (a.ownership?.delegated || (a.ownership?.frozen && a.interface !== "ProgrammableNFT")) return "that piece is listed or locked — unlist it first";
   return null;
 }
 
@@ -90,10 +99,10 @@ export async function decideJpegOrders({ ore, memos, payer, assetOf, holder = fa
     const no = (reason) => refused.push({ design, vessel, reason, raw: "0" });
     if (price == null) { no("that JPEG isn't on the wall (taken, or not a JPEG DOJO fighter)"); continue; }
     if (seenD.has(design)) { no("the same JPEG twice in one payment"); continue; }
-    if (seenV.has(vessel)) { no("the same Rugged Dojo NFT twice in one payment"); continue; }
+    if (seenV.has(vessel)) { no("the same piece twice in one payment"); continue; }
     const why = vesselProblem(await assetOf(vessel), payer);
     if (why) { no(why); continue; }
-    if (trade > cr) { no("not enough trade-in credit on this wallet (send the Rugged Dojo pieces first)"); continue; }
+    if (trade > cr) { no("not enough trade-in credit on this wallet (send the trade-in pieces first)"); continue; }
     if (left < price) { no(holder ? "the payment didn't cover this JPEG" : "the payment didn't cover this JPEG (the holder price needs a Degen Dojo card in the paying wallet)"); continue; }
     left -= price; cr -= trade; seenD.add(design); seenV.add(vessel);
     orders.push({ design, vessel, price: price.toString(), ...(pct || trade ? { full: full.toString() } : {}), ...(trade ? { trade } : {}) });

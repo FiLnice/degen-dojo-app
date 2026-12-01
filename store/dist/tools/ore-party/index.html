@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORE Party: info and the ORE Parties calculator | ORE DOJO</title><link rel="icon" type="image/png" sizes="32x32" href="/ore-icons/oredojo-32.png"><link rel="icon" type="image/png" sizes="48x48" href="/ore-icons/oredojo-48.png"><link rel="apple-touch-icon" href="/ore-icons/oredojo-180.png">
+<link rel="canonical" href="https://oredojo.com/tools/ore-party/"><meta property="og:type" content="website"><meta property="og:site_name" content="ORE DOJO"><meta name="theme-color" content="#d0141f"><meta property="og:title" content="ORE Party: info and the ORE Parties calculator | ORE DOJO"><meta property="og:description" content="ORE Party (ore.party): mint a share of a mining party and mine as one. How it works, its fees, and our ORE Parties calculator: parties minting now, a leaderboard of every party and a designer to try your own."><meta property="og:url" content="https://oredojo.com/tools/ore-party/"><meta property="og:image" content="https://oredojo.com/og/ore-party.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ORE Party: info and the ORE Parties calculator | ORE DOJO"><meta name="twitter:description" content="ORE Party (ore.party): mint a share of a mining party and mine as one. How it works, its fees, and our ORE Parties calculator: parties minting now, a leaderboard of every party and a designer to try your own."><meta name="twitter:image" content="https://oredojo.com/og/ore-party.jpg">
+<meta name="description" content="ORE Party (ore.party): mint a share of a mining party and mine as one. How it works, its fees, and our ORE Parties calculator: parties minting now, a leaderboard of every party and a designer to try your own.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ore-tools.css">
+<style>
+/* the leaderboard scrolls inside its own box: keep its column titles in view (owner 11-14) */
+#boardTable thead th{position:sticky;top:0;z-index:2;background:var(--panel);box-shadow:inset 0 -1px 0 var(--line)}
+</style>
+<style>
+.sol-group{font-size:24px;margin:22px 0 4px}
+.sol-gsub{margin:0 0 12px}
+.sol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.sol-grid{grid-template-columns:1fr}}
+.sol-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.sol-card:hover{border-color:rgba(217,180,90,.6);transform:translateY(-2px)}
+.sol-shot{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;background:#000;border-bottom:1px solid var(--line)}
+.sol-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.sol-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sol-top h2{font-size:22px}
+.sol-kind{font:600 11px var(--body);text-transform:uppercase;letter-spacing:.8px;color:var(--gold)}
+.sol-body p{margin:0;color:var(--muted);font-size:14px}
+.sol-more{margin-top:auto;padding-top:6px;display:flex;gap:14px;font-weight:600;font-size:13.5px;color:var(--gold)}
+.sol-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.sol-hero{grid-template-columns:1fr}}
+.sol-hero img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.sol-facts{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:14px}
+.sol-facts dt{color:var(--muted)}.sol-facts dd{margin:0}
+.sol-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.sol-others{display:flex;flex-wrap:wrap;gap:10px}
+.sol-others a{padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+.sol-others a:hover{border-color:var(--gold)}
+.sol-note{color:var(--muted);font-size:12.5px;margin:0}
+.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+</style>
+<!--dd-skin-v2--><!--dd-light--><script>/*dd-wl*/document.documentElement.classList.add("wl");document.documentElement.setAttribute("data-theme","dark")/*enamel*/</script><link rel="stylesheet" href="/washi-store.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/dd-skin-nav.css"><link rel="stylesheet" href="/dd-skin.css"></head>
+<body>
+<header class="v2n v2n-six" data-v2n><div class="v2n-w"><a class="v2n-logo" href="https://degendojo.xyz/" aria-label="Degen Dojo home"><img src="/dd-logo-v2.png" alt="Degen Dojo" width="60" height="40"></a><nav class="v2n-L" aria-label="Main"><a class="v2n-l v2n-sec v2n-cat" data-k="fighters" href="https://degendojo.xyz/traits">Fighters</a><a class="v2n-l v2n-sec v2n-cat" data-k="cards" href="https://degendojo.xyz/cards/playing-cards/">Cards</a><a class="v2n-l v2n-sec v2n-cat" data-k="games" href="https://degendojo.xyz/lab/#play">Games</a><a class="v2n-l v2n-sec v2n-cat" data-k="market" href="/market">Marketplace</a><a class="v2n-l v2n-sec v2n-cat v2n-gold" data-k="ore" href="https://oredojo.com/">ORE DOJO</a><a class="v2n-l v2n-sec v2n-cat" data-k="about" href="https://degendojo.xyz/about/">About</a></nav><div class="v2n-R"><span class="v2n-order soon" aria-disabled="true" title="Orders open soon">Order<i>Soon</i></span><button class="v2n-l v2n-lab" type="button" aria-expanded="false" onclick="var h=this.closest('.v2n'),o=!h.classList.contains('open');h.classList.toggle('open',o);this.setAttribute('aria-expanded',o)">Menu<span class="v2n-car">▼</span></button><span class="dn-extra v2n-extra"><button id="dojoNavWallet" style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--wk-16110e,#16110e);background:linear-gradient(135deg,var(--wk-c8962a,#c8962a),#8b6018);border:none;padding:9px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;margin-left:auto;">Connect wallet</button></span></div></div><div class="v2n-mega"><div class="v2n-mw"><div data-k="fighters"><h4>FIGHTERS</h4><a class="v2n-it" href="https://degendojo.xyz/traits"><b>Trait Explorer</b></a><a class="v2n-it" href="https://degendojo.xyz/rank/"><b>Ranking</b></a><a class="v2n-it" href="https://degendojo.xyz/tower/"><b>Dojo Tower</b></a><a class="v2n-it" href="https://degendojo.xyz/my-degens"><b>My Degens</b></a></div><div data-k="cards"><h4>CARDS</h4><a class="v2n-it" href="https://degendojo.xyz/cards/playing-cards/"><b>Playing Cards</b></a><a class="v2n-it" href="https://degendojo.xyz/cards/stat-game/"><b>Stat Game</b></a></div><div data-k="games"><h4>GAMES</h4><a class="v2n-it" href="https://degendojo.xyz/dojo-flip/"><b>Dojo Flip</b></a><a class="v2n-it" href="https://degendojo.xyz/play/degen-duel"><b>Degen Duel</b></a><a class="v2n-it" href="/play/teto-wars/"><b>Teto Wars</b></a></div><div data-k="market"><h4>MARKETPLACE</h4><a class="v2n-it" href="/market"><b>Browse</b></a><a class="v2n-it" href="/list/"><b>List an NFT</b></a><a class="v2n-it" href="/jpeg-dojo/"><b>JPEG Dojo</b></a><a class="v2n-it" href="/sweep"><b>Burn &amp; Claim</b></a></div><div data-k="ore"><h4>ORE DOJO</h4><a class="v2n-it" href="https://oredojo.com/"><b>Mine ORE</b></a><a class="v2n-it" href="https://oredojo.com/stats/"><b>Stats</b></a><a class="v2n-it" href="/reserve"><b>Reserve</b></a></div><div data-k="about"><h4>ABOUT</h4><a class="v2n-it" href="https://degendojo.xyz/about/"><b>Our story</b></a><a class="v2n-it" href="https://degendojo.xyz/license/"><b>License</b></a><a class="v2n-it" href="https://degendojo.xyz/lab/"><b>Every tool</b></a></div></div></div></header><script>(function(){var h=document.currentScript.previousElementSibling;document.addEventListener('click',function(e){if(!h.contains(e.target)){h.classList.remove('open');var b=h.querySelector('.v2n-lab');if(b)b.setAttribute('aria-expanded','false')}});if(/^(localhost|127.0.0.1)$/.test(location.hostname))h.querySelectorAll('a[href^="https://degendojo.xyz"]').forEach(function(a){a.href='http://localhost:4410'+a.getAttribute('href').slice(21)});var L="<span style=\"display:grid;place-items:center;flex:none\"><svg viewBox=\"190 345 820 515\" width=\"46\" height=\"29\" aria-hidden=\"true\"><g fill=\"#c9a25a\" stroke=\"#c9a25a\" stroke-width=\"64\" stroke-linejoin=\"round\"><path d=\"M232 385 Q600 438 968 385 L966 402 Q958 430 932 445 L268 445 Q242 430 234 402 Z\"/><rect x=\"284\" y=\"430\" width=\"631\" height=\"43\"/><rect x=\"318\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"564\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"810\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"229\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"475\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"721\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/></g><g fill=\"#111\" stroke=\"#111\" stroke-width=\"20\" stroke-linejoin=\"round\"><path d=\"M232 385 Q600 438 968 385 L966 402 Q958 430 932 445 L268 445 Q242 430 234 402 Z\"/><rect x=\"284\" y=\"430\" width=\"631\" height=\"43\"/><rect x=\"318\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"564\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"810\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"229\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"475\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"721\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/></g><g fill=\"#d0141f\"><path d=\"M232 385 Q600 438 968 385 L966 402 Q958 430 932 445 L268 445 Q242 430 234 402 Z\"/><rect x=\"284\" y=\"430\" width=\"631\" height=\"43\"/><rect x=\"318\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"564\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"810\" y=\"460\" width=\"72\" height=\"130\"/><rect x=\"229\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"475\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/><rect x=\"721\" y=\"572\" width=\"249\" height=\"249\" rx=\"60\"/></g><rect x=\"273\" y=\"616\" width=\"162\" height=\"161\" rx=\"28\" fill=\"#16110e\"/><rect x=\"519\" y=\"616\" width=\"162\" height=\"161\" rx=\"28\" fill=\"#16110e\"/><rect x=\"765\" y=\"616\" width=\"162\" height=\"161\" rx=\"28\" fill=\"#16110e\"/></svg></span>",FC="@font-face{font-family:'OREDOJO Orbitron';font-style:normal;font-weight:900;font-display:swap;src:url(https://fonts.gstatic.com/s/orbitron/v35/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nysimBoWgz.woff2) format('woff2')}html[data-site=ore] .orebar summary::-webkit-details-marker{display:none}html[data-site=ore] .orebar .ore-dd a:hover{background:#221b19}html[data-site=ore] .orebar #dojoNavWallet{background:#fbbf24!important;color:#0c0a0a!important;border:none!important;border-radius:999px!important;font:700 12px Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;padding:8px 16px!important}html[data-site=ore] .orebar #dojoNavWallet:hover{background:#fcd34d!important}@media(max-width:480px){html[data-site=ore] .orebar #dojoNavWallet{padding:7px 11px!important;font-size:11px!important;letter-spacing:.02em!important}}@media(max-width:350px){html[data-site=ore] .orebar .ore-wm{display:none}}",lh=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);if(/(^|\.)oredojo\.com$/.test(location.hostname)||(lh&&/[?&]site=ore\b/.test(location.search))){document.documentElement.dataset.site='ore';document.querySelectorAll('link[rel~=icon]').forEach(function(l){l.href='/ore-icons/oredojo-48.png'});if(!document.getElementById('oredojo-font')){var st=document.createElement('style');st.id='oredojo-font';st.textContent=FC;document.head.appendChild(st)}var T=[["Mine","/"],["Full board","/mine"],["Vault","/mine/vault"],["Lock ORE","/mine/lock"]],I=[["ORE Wizard","/orewizard/","Try mining settings on real rounds"],["Stats","/stats/","Solos and splits, wallet by wallet"]],X=[["All tools","/tools/","Other ORE tools side by side"],["ORE Party","/tools/ore-party/","Group mining parties + our calculator"],["Orestack","/tools/orestack/","Autominer with lots of settings"],["RubyPool","/tools/rubypool/","Mining pool"],["refinORE","/tools/refinore/","Autominer with a built-in wallet"],["Cross ORE","/tools/nabla/","Mine from an EVM wallet"],["JustMine ORE","/tools/justmineore/","One-button miner"],["Hawg.Win","/tools/hawg/","Live mining dashboard"],["ORE.WTF","/tools/ore-wtf/","ORE explorer"]],q=lh?'?site=ore':'',p=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';if(p==='/mine/easy')p='/';function A(t){var u=t[1]==='/'&&lh?'/mine/easy.html':t[1],on=(t[1].replace(/\/$/,'')||'/')===p;return '<a href="'+u+q+'" style="text-decoration:none;color:'+(on?'#fbbf24':'#d6d3d1')+'">'+t[0]+'</a>'}function D(lb,list,ext){var on=!ext&&list.some(function(t){return t[1].replace(/\/$/,'')===p});return '<details class="ore-dd" style="position:relative"><summary style="list-style:none;cursor:pointer;color:'+(on?'#fbbf24':'#d6d3d1')+'">'+lb+' \u25BE</summary><div style="position:absolute;left:0;top:calc(100% + 10px);min-width:230px;background:#151111;border:1px solid #2f2624;border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(var(--wk-0-0-0,0,0,0),.55);z-index:80">'+list.map(function(t){var o=!ext&&t[1].replace(/\/$/,'')===p;return '<a href="'+(ext?t[1]:t[1]+q)+'"'+(ext?' target="_blank" rel="noopener"':'')+' style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;color:'+(o?'#fbbf24':'#f5f5f4')+'">'+t[0]+(ext?' \u2197':'')+'<span style="display:block;font:500 11.5px Inter,system-ui,sans-serif;color:#a8a29e;margin-top:2px">'+t[2]+'</span></a>'}).join('')+'</div></details>'}var x=h.querySelector('.dn-extra'),n=document.createElement('header');n.className='orebar';n.setAttribute('data-orebar','');n.style.cssText='position:sticky;top:0;z-index:72;background:#0c0a0a;border-bottom:1px solid #2a2321';n.innerHTML='<div style="max-width:1100px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;justify-content:space-between"><a href="'+(lh?'/mine/easy.html'+q:'/')+'" style="display:flex;align-items:center;gap:8px;text-decoration:none;font:400 19px \'Dela Gothic One\',\'DD Display\',system-ui,sans-serif;letter-spacing:.04em">'+L+'<span class="ore-wm" style="font-family:OREDOJO Orbitron,Orbitron,sans-serif;font-weight:900;font-size:17px;letter-spacing:.02em"><span style="color:#fbbf24">ORE</span> <span style="color:#e3202f">DOJO</span></span></a><span style="display:flex;align-items:center;gap:10px;margin-left:auto"><span data-ore-extra></span><span data-ore-burger></span></span></div>';if(x)n.querySelector('[data-ore-extra]').appendChild(x);h.replaceWith(n);(function oreBurger(slot, lh, q, p, L, M) {
+  var b = document.createElement("button");
+  b.type = "button"; b.setAttribute("aria-label", "Menu"); b.setAttribute("aria-expanded", "false");
+  b.style.cssText = "width:38px;height:34px;flex:none;border-radius:999px;border:1px solid #44403c;background:rgba(12,10,9,.8);display:grid;place-items:center;cursor:pointer;padding:0";
+  b.innerHTML = '<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 1h14M1 6h14M1 11h14" stroke="#e7e5e4" stroke-width="2" stroke-linecap="round"/></svg>';
+  var o = document.createElement("div");
+  o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "ORE DOJO menu"); o.hidden = true;
+  o.style.cssText = "position:fixed;inset:0;z-index:95;background:rgba(10,8,8,.97);overflow-y:auto";
+  var rows = M.map(function (t) {
+    if (!t) return '<div style="height:14px"></div>';
+    var u = t[1] === "/" && lh ? "/mine/easy.html" : t[1], on = (t[1].replace(/\/$/, "") || "/") === p;
+    return '<a href="' + u + q + '" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px solid #2a211c;text-decoration:none;color:' + (on ? "#f5c451" : "#ece6dc") + ';font:900 19px \'OREDOJO Orbitron\',Orbitron,sans-serif;letter-spacing:.03em">' + t[0] + '<small style="font:500 12px Inter,system-ui,sans-serif;color:#8f857a;letter-spacing:0">' + t[2] + "</small></a>";
+  }).join("");
+  o.innerHTML = '<div style="max-width:440px;min-height:100%;margin:0 auto;padding:max(16px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;box-sizing:border-box">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between">' + L.replace('width="46" height="29"', 'width="62" height="39"') +
+    '<button type="button" data-x aria-label="Close menu" style="width:40px;height:40px;border-radius:999px;border:1px solid #c9a25a;background:#1a1410;display:grid;place-items:center;cursor:pointer;padding:0"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#f5c451" stroke-width="2" stroke-linecap="round"/></svg></button></div>' +
+    '<nav aria-label="ORE DOJO" style="margin-top:20px">' + rows + "</nav>" +
+    '<p style="margin-top:auto;padding-top:28px;text-align:center;font:500 11.5px/1.6 Inter,system-ui,sans-serif;color:#6f675f">\u00A9 ORE DOJO \u00B7 a <a href="https://degendojo.xyz/" style="color:inherit">Degen Dojo</a> tool<br><a href="/privacy/' + q + '" style="color:inherit">Privacy</a> \u00B7 <a href="/terms/' + q + '" style="color:inherit">Terms</a></p></div>';
+  var shut = function () { o.hidden = true; b.setAttribute("aria-expanded", "false"); document.documentElement.style.overflow = ""; b.focus(); };
+  b.onclick = function () { o.hidden = false; b.setAttribute("aria-expanded", "true"); document.documentElement.style.overflow = "hidden"; o.querySelector("[data-x]").focus(); };
+  o.querySelector("[data-x]").onclick = shut;
+  o.addEventListener("click", function (e) { if (e.target === o) shut(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !o.hidden) shut(); });
+  slot.appendChild(b); document.body.appendChild(o);
+})(n.querySelector('[data-ore-burger]'),lh,q,p,L,[["Mine","/","home"],["Full board","/mine","all 25 tiles"],["Vault","/mine/vault","your uORE"],["Lock ORE","/mine/lock","ORE or stORE until a date"],0,["ORE Wizard","/orewizard/","try settings"],["Stats","/stats/","Solos, Splits, Motherlode"],0,["More","/tools/","other ORE tools ›"]]);document.addEventListener('click',function(e){n.querySelectorAll('details[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open')})});}})();</script>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ORE <span>Party</span></h1><p class="sub">Mint a share of a mining party and mine as one. Below it, our ORE Parties calculator.</p>
+    </div>
+    <div class="hdr-r"><div class="status" id="liveStatus"><span class="dot"></span><span id="liveText">Loading live data…</span></div><a class="btn ghost" data-in href="/tools/">All tools</a><a class="btn" href="https://ore.party/" target="_blank" rel="noopener">Open ore.party</a></div>
+  </header>
+  <div class="panel sol-hero">
+    <a href="https://ore.party/" target="_blank" rel="noopener"><img src="/ore-partners/ore-party.jpg" alt="ORE Party home page" width="1280" height="800" loading="lazy"></a>
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div class="sol-kind">Group mining parties</div>
+      <p style="margin:0">Each party is a small NFT collection. Minting one NFT buys an equal share of a party that mines ORE on its own, with the tiles, budget and Motherlode range its founder picked. Burn the NFT to claim your share of what the party mined.</p>
+      <h3>How it works</h3>
+      <ol class="sol-steps"><li>Pick a party that is still minting, or start your own</li><li>Mint one NFT or more: each is an equal share</li><li>The party mines every round on the founder's settings</li><li>Burn your NFT any time to claim your share</li></ol>
+      <dl class="sol-facts">
+        <dt>Good for</dt><dd>Mining with a group, with someone else's setup</dd>
+        <dt>Fees</dt><dd>0.5% on mints, burns and market sales, 2.5% on collection sales (their docs).</dd>
+        <dt>Embed</dt><dd>No. ore.party does not allow being shown inside another site.</dd>
+      </dl>
+      <div><a class="btn" href="https://ore.party/" target="_blank" rel="noopener">Open ore.party ↗</a></div>
+    </div>
+  </div>
+  <div><h2 style="font-size:26px">ORE Parties <span style="color:var(--gold)">calculator</span></h2><p class="sub">Parties minting now, a leaderboard of every party, what their settings actually did, and a designer to try your own.</p></div>
+
+  <div class="panel" id="marketPanel">
+    <h2>Market right now</h2>
+    <p class="note" id="marketNote">The gold numbers are live and update on their own.</p>
+    <div class="mkt">
+      <div class="field"><label for="tilePot">Others' SOL per tile</label><input type="number" id="tilePot" step="0.01" min="0" value="0.57" readonly tabindex="-1"></div>
+      <div class="field"><label for="mlPool">Motherlode now (ORE)</label><input type="number" id="mlPool" step="1" min="0" value="60" readonly tabindex="-1"></div>
+      <div class="field"><label for="orePrice">ORE price (SOL)</label><input type="number" id="orePrice" step="0.01" min="0" value="1.57" readonly tabindex="-1"></div>
+      <div class="field"><label for="prodCost">ORE's production cost (SOL)</label><input type="number" id="prodCost" step="0.01" min="0" value="1.12" readonly tabindex="-1"></div>
+      <div class="field"><label for="roundSec">Seconds per round</label><input type="number" id="roundSec" step="1" min="0" value="77" readonly tabindex="-1"></div>
+      <div class="field"><label for="autoFee">Autominer fee per round (SOL)</label><input type="number" id="autoFee" step="0.000001" min="0" value="0.000007" readonly tabindex="-1"></div>
+    </div>
+    <p class="msg" id="liveMsg" aria-live="polite"></p>
+  </div>
+
+  <div class="panel" id="partiesPanel">
+    <h2>ORE Parties minting now</h2>
+    <p class="note" id="partySrc">—</p>
+    <div class="recs" id="partyTop"></div>
+    <h3 style="margin-top:6px">Review a party</h3>
+    <form id="reviewForm" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input type="text" id="partyUrl" placeholder="https://ore.party/party-name" style="flex:1 1 240px" aria-label="ORE Party link">
+      <button class="btn" type="submit">Review</button>
+      <button class="btn ghost" type="button" id="refreshParties">Refresh</button>
+    </form>
+    <div id="reviewOut"></div>
+    <p class="note" style="margin:10px 0 0">Real edge is the least a mined round beats the ORE price by, after the 1% admin fee. SOL that lands after the bot's check can cut it. Run times count how many of the last 100 rounds would have passed the filter at today's prices.</p>
+  </div>
+
+  <div class="panel" id="boardPanel">
+    <h2>Party leaderboard</h2>
+    <div class="seg" role="tablist" aria-label="Party status" id="boardTabs" style="grid-template-columns:repeat(3,1fr)">
+      <button type="button" data-tab="complete" aria-pressed="true">Ended</button>
+      <button type="button" data-tab="mining" aria-pressed="false">Mining</button>
+      <button type="button" data-tab="minting" aria-pressed="false">Minting</button>
+    </div>
+    <p class="note" id="boardNote"></p>
+    <details id="luckInfo">
+      <summary>How Expected Solo and Risk / Reward work</summary>
+      <p class="note" style="margin:8px 0 0">Expected Solo is how many solos a party's stake share should have won on average over its rounds. Compare it with Solo Won: 5 won against 1.5 expected is a lucky run. Solo-only parties show — because they have no split wins to read a share from.</p>
+      <p class="note" style="margin:8px 0 0">Risk / Reward is the party's variance: how far luck can move its ORE from its average, worked out from its tiles, stake share, rounds and Motherlode range. Higher ±31% means about 2 runs in 3 land within 31% of average, and the rest land further out. Expected ORE per SOL shows that as a range, so 0.47–0.90 means about 2 runs in 3 land there. It isn't a rating: lower is steadier, higher can win more and can fall short more. Under ±15% is Lower, under ±30% Medium, the rest Higher. Parties still minting are worked out at today's market as if they fill. Across 67 real parties, 69% landed inside their range and 96% inside double it. Solos drive most of it.</p>
+      <p class="note" style="margin:8px 0 0">What 67 parties showed, 23 Sep to 1 Nov:</p>
+      <ul>
+        <li><b>Luck:</b> about 9 parts in 10 of the gap in Value per SOL. A few solos above the expected number decide most of the top of this table.</li>
+        <li><b>When it ran:</b> about 1 part in 10. SOL deployed a round roughly doubled to about 16 as ORE went from about $80 to $150, moving with the price, so a plain miner stayed near 1.1–1.2 per SOL through October.</li>
+        <li><b>Settings:</b> price filter, deploy timing, tile mix and round size showed no clear gain once luck was taken out. 39 of 48 parties with a filter still played 90%+ of their rounds.</li>
+        <li><b>One hint:</b> waiting for a 100+ Motherlode came out about 7% better, from only 7 parties.</li>
+      </ul>
+      <p class="note" style="margin:8px 0 0">Party grades are gone: with luck taken out, they didn't predict results.</p>
+    </details>
+    <div class="tw" style="max-height:440px;overflow:auto"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="panel" id="cmpPanel">
+    <h2>What settings actually did</h2>
+    <p class="note">Ended and mining parties grouped by one setting at a time, showing the median party in each group so one big party can't decide a row. Value per SOL prices the ORE at the time it was mined, which takes ORE's price rise out of the comparison. Without luck is the same median with each party's solos and Motherlodes at their average, so it's the column to compare.</p>
+    <div class="tw"><table id="cmpTable"><thead><tr><th>Setting</th><th>Group</th><th>Parties</th><th>SOL used</th><th>ORE per SOL</th><th>Value per SOL</th><th>Without luck</th></tr></thead><tbody></tbody></table></div>
+    <ul class="caveats" id="cmpTake" style="margin:0;padding-left:18px;font-size:13px;color:var(--muted)"></ul>
+  </div>
+
+  <div class="panel" id="designPanel">
+    <h2>Design a party</h2>
+    <p class="note">Try settings before you launch, projected with the live market numbers.</p>
+    <div class="recs" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))">
+      <div class="field"><label for="dPrice">Mint price (SOL)</label><input type="number" id="dPrice" step="0.01" min="0" value="0.05"></div>
+      <div class="field"><label for="dSupply">Supply</label><input type="number" id="dSupply" step="1" min="2" value="200"></div>
+      <div class="field"><label for="dSolo">Solo tiles</label><input type="number" id="dSolo" min="0" max="10" value="10"></div>
+      <div class="field"><label for="dSplit">Split tiles</label><input type="number" id="dSplit" min="0" max="15" value="15"></div>
+      <div class="field"><label for="dRounds">Rounds setting</label><input type="number" id="dRounds" min="100" max="10000" value="320"></div>
+      <div class="field"><label for="dMin">Min Motherlode</label><input type="number" id="dMin" min="0" value="0"></div>
+      <div class="field"><label for="dMax">Max Motherlode (0 = none)</label><input type="number" id="dMax" min="0" value="140"></div>
+      <div class="field"><label for="dDisc">Min discount % (0 = off)</label><input type="number" id="dDisc" min="0" max="90" value="20"></div>
+      <div class="field"><label for="dCount">Count Motherlode</label><select id="dCount"><option value="1">On</option><option value="0">Off</option></select></div>
+      <div class="field"><label for="dSecs">Deploy window (s)</label><input type="number" id="dSecs" min="0" step="0.1" value="0.6"></div>
+    </div>
+    <p class="note" id="dSummary"></p>
+    <div id="designOut"></div>
+  </div>
+
+  <p class="legal">ORE Parties are run by other people on ore.party. Projections are estimates and luck decides any single party. Not financial advice.</p>
+</div>
+
+<script src="/ore-tools.js"></script>
+<script>
+(function(){
+  const {$,capRun,pct,ore,sol,dur,readMarket:read,startMarket} = OreTools;
+  // ---------- ORE Parties minting, leaderboard, comparisons, designer ----------
+  let PARTIES = [], BOARDS = [], partiesOk = null, boardState = "loading", boardTab = "complete";
+  const hasRecord = q => q.status!=="minting" && q.rounds>=500 && q.spent>=1;
+  const oreSol = q => q.spent>0 ? q.oreWon/q.spent : 0;
+  const worth = q => q.px ? oreSol(q)*q.px : null;   // the ORE won, priced at the average ORE price while the party ran, per SOL used
+  const setStr = q => `${q.solo}+${q.split} · ${q.perTile.toPrecision(2)} · ML ${q.minML}–${q.maxML==null?"∞":q.maxML} · ${q.pro?(q.disc?q.disc+"%":"no filter"):"Lite"}`;
+
+  // Average Motherlode inside a range: it grows 0.2 ORE a round and pays 1 round in 500, so sizes fall off exponentially around 100 ORE.
+  function meanPool(lo, hi){ if(hi>1e8) return lo+100; const s=hi-lo, e=Math.exp(-s/100); return e<1 ? lo+100-s*e/(1-e) : lo; }
+  // What its stake share should have won. A split win pays its share of 1 ORE and a Motherlode its share of the pool, so the record gives
+  // the share; a tile wins 1 round in 25 and a Motherlode 1 in 500, so the share gives the average. Solo-only parties have no split wins to read.
+  function luckOf(q){
+    const splits=(q.wins||0)-q.solos;
+    if(!hasRecord(q)||!q.split||splits<50) return null;
+    const pool=meanPool(q.minML,q.maxML==null||q.maxML===0?1e9:q.maxML), paid=q.mls?(pool*(q.mls-1)+(q.lastML||pool))/q.mls:pool;
+    const share=(q.oreWon-q.solos)/(splits+q.mls*paid); if(share<=0) return null;
+    const ev=q.rounds*share*(q.solo+q.split)/25*(1+pool/500);
+    return {share, fair:q.px?ev*q.px/q.spent:null, expSolos:q.rounds*share*q.solo/25};
+  }
+  // How far luck can move a party's ORE from its average, as a fraction of it. 69% of 67 real parties landed inside this and 96% inside double.
+  // Each round a split tile pays the share of 1 ORE, a solo tile 1 ORE at a chance equal to the share, and a Motherlode the share of the pool.
+  function swingOf(q,p){
+    const k=q.solo+q.split, cap=q.maxML==null||q.maxML===0?1e9:q.maxML; if(!k) return null;
+    const pool=meanPool(q.minML,cap), sd=Math.min(100,(cap-q.minML)/3.46);
+    let R=q.rounds, share=luckOf(q)?.share, mid;
+    if(!hasRecord(q)){   // not run yet: what it would do with its SOL, a minting party as if it fills (after the 3.75% mint fee)
+      const r=capRun({...filtered(q,p),budget:Math.max(q.status==="minting"&&q.supply&&q.price?q.supply*q.price*0.9625:q.sol,0)},q.perTile,q.solo,q.split,cap,q.minML);
+      R=r.rounds; share=R?(r.lam+r.drip)/(R*k/25):0; mid=r.sol>0?r.total/r.sol:0;
+    } else {
+      if(!share&&q.solo) share=Math.max(q.solos,1)/(R*q.solo/25);   // solo-only: its solos are the only read of its share
+      mid=R*share*k/25*(1+pool/500)/q.spent;
+    }
+    if(!(share>0)||!R) return null;
+    return {mid, cv:Math.sqrt((q.split/25+q.solo/(25*share)+k/12500*(pool*pool+sd*sd))/(R*(k/25)**2*(1+pool/500)**2))};
+  }
+  const swingText = s => s?`${s.cv<0.15?"Lower":s.cv<0.3?"Medium":"Higher"} ±${Math.round(s.cv*100)}%`:"—";
+  const rangeText = s => s?`${(s.mid*Math.max(0,1-s.cv)).toFixed(2)}–${(s.mid*(1+s.cv)).toFixed(2)}`:"—";
+  // The least a round clears the bot's rule by. Its cost leaves out the admin fee (about +10%). Count Motherlode divides by the real
+  // 1 + pool/500; without it the bot always assumes 1.2 ORE a round, so in a low range the true cost sits above what it sees.
+  function edgeOf(q){
+    if(!q.pro||!q.disc) return null;
+    return +(1 - 1.1*(1-q.disc/100)*(q.countML ? 1 : 1.2/(1+meanPool(q.minML,q.maxML==null||q.maxML===0?1e9:q.maxML)/500))).toFixed(6);   // 20% is exactly 12%, not 11.99999%
+  }
+  // Share of recent final boards that pass its rule at today's price and Motherlode, the same test ore.party's own form runs.
+  function passShare(q,p){
+    if(!q.pro||!q.disc||!BOARDS.length||!p.orePrice) return null;
+    const own=q.perTile*(q.solo+q.split), most=(1-q.disc/100)*p.orePrice, per=q.countML?1+p.mlPool/500:1.2;
+    return BOARDS.filter(b=>0.095*(b+own)/per<=most).length/BOARDS.length;
+  }
+  const passed = pass => `${Math.round(pass*BOARDS.length)} of the last ${BOARDS.length}`;
+  // A price filter only mines the rounds that pass it, and those are the LESS crowded ones (feedback 2026-11-05: "chasing more
+  // discount should be better results"). So its expected ORE uses the others' SOL per tile of the passing boards, scaled from
+  // today's live figure by (average passing board ÷ average board). No filter, no boards yet, or nothing passes → the market as is.
+  function filtered(q,p){
+    if(!q.pro||!q.disc||!BOARDS.length||!p.orePrice) return p;
+    const own=q.perTile*(q.solo+q.split), most=(1-q.disc/100)*p.orePrice, per=q.countML?1+p.mlPool/500:1.2;
+    const ok=BOARDS.filter(b=>0.095*(b+own)/per<=most); if(!ok.length) return p;
+    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, all=avg(BOARDS);
+    return all>0 ? {...p, tilePot:p.tilePot*avg(ok)/all, crowd:avg(ok)/all} : p;
+  }
+  function reviewParty(q, p){
+    const notes=[], cons=[];   // notes say what a setup does; cons are the few things the maths says can really cost a party
+    const tiles=q.solo+q.split, cap=q.maxML==null||q.maxML===0?1e9:q.maxML;
+    const realEdge = edgeOf(q);
+    if(!q.pro) notes.push("Lite mode: mines every round, with no price check.");
+    else if(!q.disc) notes.push("Minimum Discount is off, so it mines even when mining costs more than buying ORE.");
+    else notes.push(`Price filter: ${q.disc}% discount ${q.countML?"counting the Motherlode":"without Count Motherlode"} ≈ ${(Math.max(realEdge,0)*100).toFixed(0)}% real edge after the admin fee.`);
+    if(q.minML>=150) notes.push(`Only mines when the Motherlode is ${q.minML}+, so it sits idle for long stretches.`);
+    else if(q.minML>=80) notes.push(`Waits for a ${q.minML}+ Motherlode, so it runs slower.`);
+    const pf = filtered(q,p), r = capRun({...pf, budget:Math.max(q.sol,0)}, q.perTile, q.solo, q.split, cap, q.minML);
+    if(tiles===0) cons.push("No tiles set.");
+    else if(tiles===25) notes.push("All 25 tiles: steady drip plus solo shots.");
+    else if(q.split>=10) notes.push(`${q.solo} solo + ${q.split} split tiles: steady drip${q.solo?" plus solo shots":""}.`);
+    else if(q.split===0){ const pS=r.pSolo; if(pS>=0.9) notes.push(`Solo-only, with a ${pct(pS)} chance of at least one solo.`); else cons.push(`Solo-only with no drip: ${pct(1-pS)} chance it ends with no solo at all.`); }
+    if(q.pro && !(q.secs!=null && q.secs<=1.5)) notes.push(`Deploys ${q.secs}s before the round ends; others add SOL after the price check.`);
+    const perRound=q.perTile*tiles;
+    if(perRound>0 && perRound<0.002) cons.push(`Only ${sol(perRound)} SOL a round, so fixed per-round fees take a bigger cut.`);
+    if(q.bps) notes.push(`Sizes each tile at ${(q.bps/100).toFixed(2)}% of its SOL (capped at ${q.perTile.toPrecision(2)}).`);
+    const pass = q.status==="complete" ? null : passShare(q,p);
+    if(pf.crowd!=null && pf.crowd<0.995) notes.push(`It skips crowded rounds: the rounds it mines carry about ${Math.round((1-pf.crowd)*100)}% less of other miners' SOL than average, so each SOL wins a bigger share.`);
+    if(pass!=null && pass<0.5) cons.push(`Only ${passed(pass)} rounds would pass its filter at today's prices, so it runs slower.`);
+    let track=null;
+    if(q.status==="minting" && q.supply){ const fill=q.minted/q.supply;
+      (fill>=0.5?notes:cons).push(`${q.minted}/${q.supply} minted${q.closes?`, closes ${new Date(q.closes).toUTCString().slice(5,22)} UTC`:""}${fill<0.5?" (needs 50% to start mining)":""}.`); }
+    else if(hasRecord(q)){ track=oreSol(q)*(q.px||p.orePrice);
+      notes.push(`Result so far: ${ore(q.oreWon)} ORE for ${sol(q.spent)} SOL, worth ${track.toFixed(2)} per SOL at ${q.px?"the price then":"today's price"}, ${q.solos} solo${q.solos===1?"":"s"}, ${q.mls} Motherlode share${q.mls===1?"":"s"}.`); }
+    return {q,notes,cons,r,realEdge,track,pass,swing:swingOf(q,p)};
+  }
+  // PRICE FILTER vs ALWAYS IN (owner 2026-11-06, from an ore.party feature spec): the same party and the same SOL, worked out both
+  // ways at today's market and the last 100 final boards. A party only pays (fees + 10% of losing tiles) on the rounds it mines, so
+  // skipping a round doesn't use its SOL: both play about the same number of rounds; the filter plays the cheaper ones and takes
+  // longer, always-in finishes sooner and never sits a round out. A party with no filter is compared with a 20% one (Count Motherlode on).
+  function compareModes(q,p){
+    if(q.status==="complete"||!BOARDS.length||!p.orePrice||!(q.solo+q.split)) return null;
+    const cap=q.maxML==null||q.maxML===0?1e9:q.maxML;
+    const budget=Math.max(q.status==="minting"&&q.supply&&q.price?q.supply*q.price*0.9625:q.sol,0); if(!(budget>0)) return null;
+    const hasF=q.pro&&q.disc, fq=hasF?q:{...q,pro:true,disc:20,countML:true}, aq={...q,pro:true,disc:null};
+    const run=(qq)=>{ const pf=filtered(qq,p), r=capRun({...pf,budget},qq.perTile,qq.solo,qq.split,cap,qq.minML), pass=passShare(qq,p);
+      return {r, pass, days: pass==null?r.days:pass>0?r.days/pass:Infinity}; };
+    return {hasF, disc:fq.disc, countML:fq.countML, f:run(fq), a:run(aq)};
+  }
+  function compareEl(c){
+    const box=document.createElement("div"); box.style.cssText="border-top:1px solid var(--line);padding-top:10px";
+    const h=document.createElement("div"); h.style.cssText="font:700 13px var(--display);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px";
+    h.textContent=c.hasF?"Its price filter vs always in":"No filter vs a 20% price filter"; box.append(h);
+    const cols=c.hasF?[[`${c.disc}% filter`,c.f],["Always in",c.a]]:[["As set (always in)",c.a],["With a 20% filter",c.f]];
+    const tbl=document.createElement("table"); tbl.style.cssText="width:100%;font-size:13px;border-collapse:collapse";
+    const tr=(cells,head)=>{const r=document.createElement("tr");cells.forEach((x,i)=>{const td=document.createElement(head?"th":"td");td.textContent=x;td.style.cssText=`padding:3px 6px;text-align:${i?"right":"left"};${head?"color:var(--muted);font-weight:500":""}${i?";font-family:var(--mono)":""}`;r.append(td);});tbl.append(r);};
+    tr(["",...cols.map(x=>x[0])],true);
+    tr(["Rounds of the last 100 it mines",...cols.map(([,m])=>m.pass==null?"100 of 100":passed(m.pass))]);
+    tr(["Rounds its SOL lasts",...cols.map(([,m])=>String(m.r.rounds))]);
+    tr(["Runs for",...cols.map(([,m])=>Number.isFinite(m.days)?"~"+dur(m.days):"Waits for cheaper rounds")]);
+    tr(["Expected ORE",...cols.map(([,m])=>ore(m.r.total))]);
+    tr(["Motherlode chance",...cols.map(([,m])=>pct(m.r.mlOnYou))]);
+    box.append(tbl);
+    const fx=c.f.r.total, ax=c.a.r.total, n=document.createElement("p"); n.className="note"; n.style.margin="6px 0 0";
+    const gain=ax>0?Math.round((fx/ax-1)*100):0;
+    n.textContent=`Same SOL either way: a party only pays on the rounds it mines, so skipping one doesn't use its SOL. The filter mines about as many rounds, only the less crowded ones, so it should win ${gain>0?`about ${gain}% more ORE`:"about the same ORE"} and take longer. Always in finishes sooner and never sits out a round, big Motherlode rounds included${c.countML?"":" (a filter without Count Motherlode skips more of those, because big Motherlodes draw crowds)"}. Averages only: luck decides any single party.`;
+    box.append(n); return box;
+  }
+  function byFounder(q){ const b=document.createElement("span"), a=document.createElement("a"); a.href="https://ore.party/u/"+encodeURIComponent(q.founder); a.target="_blank"; a.rel="noopener"; a.textContent=q.founder; a.style.color="inherit"; b.append("By ",a); b.style.cssText="margin-left:6px;font-size:12px;color:var(--muted);white-space:nowrap"; return b; }
+  function reviewCard(rv, compact){
+    const q=rv.q, r=rv.r, d=document.createElement("div"); d.className=compact?"rec":"rev";
+    const t=document.createElement("div");
+    const a=document.createElement("a"); a.href=q.slug?"https://ore.party/"+q.slug:"#"; if(q.slug){a.target="_blank";a.rel="noopener";} a.textContent=q.name; a.style.cssText="font:700 19px/1.1 var(--display);text-transform:uppercase;color:var(--ink)";
+    const s=document.createElement("div"); s.className="note"; s.textContent=`${q.status==="complete"?"ended":q.status}${q.price?` · mint ${q.price} SOL`:""}`;
+    t.append(a); if(q.founder) t.append(byFounder(q)); t.append(s);
+    const set=document.createElement("div"); set.style.cssText="display:flex;flex-wrap:wrap;gap:6px";
+    [`${q.perTile.toPrecision(2)} SOL/tile`, `${q.solo} solo + ${q.split} split`, `ML ${q.minML}–${q.maxML==null||q.maxML===0?"∞":q.maxML}`, q.pro?(q.disc?`${q.disc}% discount`:"no price filter"):"Lite"].forEach(x=>{const sp=document.createElement("span");sp.textContent=x;sp.style.cssText="font:500 12px var(--mono);padding:2px 7px;border-radius:4px;background:var(--gold-soft)";set.append(sp);});
+    const dl=document.createElement("dl"); dl.style.cssText="display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;font-size:13px";
+    const rowsD = [];
+    if(hasRecord(q)){ rowsD.push(["Result so far", `${ore(q.oreWon)} ORE · ${oreSol(q).toFixed(2)} per SOL`]); if(worth(q)!=null) rowsD.push(["Value per SOL", worth(q).toFixed(2)]);
+      if(q.solo){ const l=luckOf(q); rowsD.push(["Solo won", String(q.solos)],["Expected solo", l?l.expSolos.toFixed(1):"—"]); } }
+    if(rv.swing) rowsD.push(["Risk / Reward", swingText(rv.swing)],["Expected ORE per SOL", rangeText(rv.swing)]);
+    if(q.status!=="complete"){
+      if(r.rounds){
+        const days = rv.pass==null ? r.days : rv.pass>0 ? r.days/rv.pass : Infinity;
+        rowsD.push(["SOL to mine", sol(q.sol)],["Drip (no luck)", ore(r.drip)+" uORE"],["Solo chance", pct(r.pSolo)],["Average with lucky hits", ore(r.total)+" uORE"]);
+        if(rv.pass!=null) rowsD.push(["Rounds that would pass", passed(rv.pass)]);
+        rowsD.push(["Runs for", Number.isFinite(days)?"~"+dur(days):"Waits for cheaper rounds"]);
+      }
+      else rowsD.push(["SOL to mine", sol(q.sol)]);
+    }
+    rowsD.forEach(([k,v])=>{const dt=document.createElement("dt");dt.textContent=k;dt.style.color="var(--muted)";const dd=document.createElement("dd");dd.textContent=v;dd.style.cssText="margin:0;font:500 13px var(--mono);text-align:right";dl.append(dt,dd);});
+    const ul=document.createElement("ul"); ul.style.cssText="margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px";
+    const items = compact ? [...rv.notes.slice(0,2).map(x=>["",x]), ...rv.cons.slice(0,1).map(x=>["con",x])] : [...rv.notes.map(x=>["",x]), ...rv.cons.map(x=>["con",x])];
+    items.forEach(([c,x])=>{const li=document.createElement("li");li.className=c;li.textContent=x;ul.append(li);});
+    d.append(t,set,dl,ul);
+    if(!compact){ const c=compareModes(q,read()); if(c) d.append(compareEl(c)); }
+    return d;
+  }
+  function srcText(){ return "Live from ore.party."; }
+  const boardWait = () => boardState==="loading" ? "Loading the party history…" : "The party history couldn't load right now. Press Refresh to try again.";
+  function renderParties(p){
+    const box=$("partyTop"); if(!box) return; box.innerHTML="";
+    const minting = PARTIES.filter(q=>q.status==="minting");
+    const fillOf = q=>q.supply?q.minted/q.supply:0;
+    const ranked = minting.filter(q=>fillOf(q)<1).sort((a,b)=>fillOf(b)-fillOf(a)).slice(0,3).map(q=>reviewParty(q,p));
+    $("partySrc").textContent = partiesOk===null ? "Loading parties from ore.party…" : partiesOk ? `${srcText()} The ${ranked.length} closest to filling, of ${minting.length} minting now.` : "Parties couldn't load right now. Press Refresh to try again.";
+    if(partiesOk){ if(!ranked.length) box.textContent="No parties are minting right now."; else ranked.forEach(rv=>box.append(reviewCard(rv,true))); }
+    renderBoard(p); renderCompare(); renderDesign(p);
+  }
+  // Leaderboard
+  let boardSort={k:"value",d:-1};
+  function renderBoard(p){
+    const tb=$("boardTable"); const head=tb.querySelector("thead"), body=tb.querySelector("tbody");
+    const list = PARTIES.filter(q=>q.status===boardTab).map(q=>{const l=luckOf(q), s=swingOf(q,p);return {q,s,value:worth(q)??-1,ores:oreSol(q),ore:q.oreWon,spent:q.spent,solos:q.solos,expSolos:l?l.expSolos:-1,swing:s?s.cv:-1,mid:s?s.mid:-1,fill:q.supply?q.minted/q.supply:0,rec:hasRecord(q)};});
+    const cols = boardTab==="minting"
+      ? [["name","Party"],["swing","Risk / Reward"],["mid","Expected ORE per SOL"],["settings","Settings"],["fill","Minted"],["price","Mint"]]
+      : [["name","Party"],["value","Value per SOL"],["ores","ORE per SOL"],["mid","Expected ORE per SOL"],["ore","ORE won"],["spent","SOL used"],["solos","Solo Won"],["expSolos","Expected Solo"],["swing","Risk / Reward"],["settings","Settings"]];
+    if(!cols.some(c=>c[0]===boardSort.k)) boardSort={k:boardTab==="minting"?"fill":"value",d:-1};
+    const keyv = (x,k)=> k==="name"?x.q.name.toLowerCase(): k==="price"?x.q.price: k==="settings"?setStr(x.q): x[k];
+    const shown = boardTab==="minting"?list:list.filter(x=>x.rec);
+    shown.sort((a,b)=>{const A=keyv(a,boardSort.k),B=keyv(b,boardSort.k);return (typeof A==="string"?A.localeCompare(B):A-B)*boardSort.d;});
+    head.innerHTML=""; const hr=document.createElement("tr");
+    cols.forEach(([k,l])=>{const th=document.createElement("th");const b=document.createElement("button");b.type="button";b.textContent=l;b.style.cssText="all:unset;cursor:pointer";th.setAttribute("aria-sort",boardSort.k===k?(boardSort.d>0?"ascending":"descending"):"none");
+      b.addEventListener("click",()=>{boardSort={k,d:boardSort.k===k?-boardSort.d:(k==="name"||k==="settings"?1:-1)};renderBoard(read());});th.append(b);
+      if(k==="swing"){const i=document.createElement("button");i.type="button";i.textContent="i";i.setAttribute("aria-label","How Expected Solo and Risk / Reward work");i.style.cssText="all:unset;cursor:pointer;display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border:1px solid var(--gold);border-radius:50%;font:600 10px var(--mono);color:var(--gold);text-transform:none;vertical-align:1px";i.addEventListener("click",()=>{const g=$("luckInfo");g.open=!g.open;});th.append(i);}
+      hr.append(th);});
+    head.append(hr); body.innerHTML="";
+    shown.forEach(x=>{const tr=document.createElement("tr");
+      const cells = boardTab==="minting"
+        ? [x.q.name, swingText(x.s), rangeText(x.s), setStr(x.q), `${x.q.minted}/${x.q.supply}`, sol(x.q.price)]
+        : [x.q.name, x.value<0?"—":x.value.toFixed(2), x.ores.toFixed(2), rangeText(x.s), ore(x.ore), sol(x.spent), String(x.solos), x.expSolos<0?"—":x.q.solo?x.expSolos.toFixed(1):"0", swingText(x.s), setStr(x.q)];
+      cells.forEach((c,i)=>{const td=document.createElement("td");if(i===0){const a=document.createElement("a");a.href="https://ore.party/"+x.q.slug;a.target="_blank";a.rel="noopener";a.textContent=c;a.style.color="var(--ink)";td.append(a);if(x.q.founder)td.append(byFounder(x.q));}else td.textContent=c;tr.append(td);});
+      body.append(tr);});
+    const hidden=list.length-shown.length;
+    $("boardNote").textContent = boardTab!=="minting"&&boardState!=="ok" ? boardWait() : `${srcText()} ${shown.length} parties${hidden?` (${hidden} with under 500 rounds or 1 SOL used are left out)`:""}. Value per SOL is the ORE won, priced at ORE's average while the party ran, ÷ SOL used, before the claim fee: 1.00 means the ORE was worth the SOL it cost at the time. Expected Solo is how many solos its stake share should have won on average. Risk / Reward is how far luck can move its ORE either way, not a rating, and Expected ORE per SOL is the range that leaves it. Settings: solo+split tiles · SOL per tile · Motherlode range · price filter. Click a header to sort.`;
+  }
+  document.querySelectorAll("#boardTabs button").forEach(b=>b.addEventListener("click",()=>{boardTab=b.dataset.tab;boardSort={k:boardTab==="minting"?"fill":"value",d:-1};document.querySelectorAll("#boardTabs button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));renderBoard(read());}));
+  // Comparisons
+  const GROUPS = [
+    ["Price filter", q=>!q.pro?"Lite (none)":!q.disc?"Pro, filter off":q.disc<=10?"1–10%":q.disc<20?"11–19%":"20%+"],
+    ["Tiles", q=>q.solo+q.split===25?"All 25":q.split===0?"Solo only":q.solo===0?"Split only":"Solo + split"],
+    ["Max Motherlode", q=>q.maxML!=null&&q.maxML<=100?"100 or less":q.maxML!=null&&q.maxML<=200?"101–200":"Over 200 / none"],
+    ["Min Motherlode", q=>q.minML>=100?"100+":"Under 100"],
+    ["SOL per tile", q=>q.perTile<0.0003?"Under 0.0003":q.perTile<0.001?"0.0003–0.001":q.perTile<0.003?"0.001–0.003":"0.003+"],
+    ["Started", q=>!q.created?"Unknown":q.created<"2026-10-16"?"Before 16 Oct":"16 Oct or later"],
+  ];
+  const median = a => { const s=a.filter(x=>x!=null).sort((x,y)=>x-y); return s.length?s[Math.floor(s.length/2)]:null; };
+  const num2 = v => v==null?"—":v.toFixed(2);
+  function renderCompare(){
+    const data=PARTIES.filter(hasRecord); const tb=$("cmpTable").querySelector("tbody"); tb.innerHTML="";
+    const best={}; let top=null;
+    GROUPS.forEach(([label,fn])=>{
+      const g={}; data.forEach(q=>{(g[fn(q)]??=[]).push(q);});
+      const entries=Object.entries(g).map(([k,v])=>{
+        const ss=v.reduce((t,q)=>t+q.spent,0), big=v.reduce((a,b)=>b.spent>a.spent?b:a);
+        if(v.length>=5 && (!top||big.spent/ss>top.share)) top={name:big.name,group:k,share:big.spent/ss};
+        return {k,n:v.length,ss,ms:median(v.map(oreSol)),val:median(v.map(worth)),fair:median(v.map(q=>luckOf(q)?.fair))};
+      }).sort((a,b)=>(b.fair??b.val??b.ms)-(a.fair??a.val??a.ms));
+      best[label]=entries;
+      entries.forEach((e,i)=>{const tr=document.createElement("tr");if(i===0&&e.n>=5)tr.className="me";
+        [i===0?label:"", e.k, String(e.n), sol(e.ss), num2(e.ms), num2(e.val), num2(e.fair)].forEach(c=>{const td=document.createElement("td");td.textContent=c;tr.append(td);});tb.append(tr);});
+    });
+    const ul=$("cmpTake"); ul.innerHTML="";
+    const say=t=>{const li=document.createElement("li");li.textContent=t;ul.append(li);};
+    if(!data.length){ say(boardWait()); return; }
+    const pick=(label,k)=>(best[label]||[]).find(e=>e.k===k), val=e=>e?num2(e.val):"—", fair=e=>e?num2(e.fair):"—";
+    const f20=pick("Price filter","20%+"), fLite=pick("Price filter","Lite (none)"), fOff=pick("Price filter","Pro, filter off");
+    say(`Priced at the time, parties with a 20%+ price filter returned a median ${val(f20)} per SOL, against ${val(fLite)} in Lite mode and ${val(fOff)} with the filter off. Without luck that's ${fair(f20)}, ${fair(fLite)} and ${fair(fOff)}.`);
+    const t=[...(best["Tiles"]||[])].sort((a,b)=>(b.val??b.ms)-(a.val??a.ms)); if(t.length>1) say(`By tiles, ${t[0].k.toLowerCase()} did best (${val(t[0])}) and ${t[t.length-1].k.toLowerCase()} did worst (${val(t[t.length-1])}). Solo-only parties swing the most: one or two solos decide them.`);
+    say(`By Motherlode limit: ${val(pick("Max Motherlode","100 or less"))} at 100 or less, ${val(pick("Max Motherlode","101–200"))} at 101–200, ${val(pick("Max Motherlode","Over 200 / none"))} over 200 or with none. A range mostly changes when a party mines, so gaps this size are mainly luck.`);
+    const wait=pick("Min Motherlode","100+"); if(wait&&wait.n<10) say(`Waiting for a 100+ Motherlode shows ${val(wait)}, but that's only ${wait.n} parties, and it depends on hitting one.`);
+    const old=pick("Started","Before 16 Oct"), recent=pick("Started","16 Oct or later");
+    if(old&&recent) say(`ORE per SOL alone misleads: ORE rose from about 0.7 to 1.7 SOL, so older parties show ${num2(old.ms)} against ${num2(recent.ms)}, while value per SOL shows ${val(old)} against ${val(recent)}.`);
+    if(top&&top.share>=0.5) say(`${top.name} alone is ${Math.round(top.share*100)}% of the SOL in "${top.group}", which is why this table uses medians.`);
+    say(`${data.length} parties with 500+ rounds. Results include luck, so a setting needs many parties behind it before you trust the gap.`);
+  }
+  // Designer
+  const DI=["dPrice","dSupply","dSolo","dSplit","dRounds","dMin","dMax","dDisc","dCount","dSecs"];
+  function renderDesign(p){
+    const v=k=>parseFloat($(k).value)||0;
+    const supply=v("dSupply"), price=v("dPrice"), vault=supply*price*0.9625, rounds=Math.max(1,v("dRounds"));
+    const solo=Math.min(10,Math.round(v("dSolo"))), split=Math.min(15,Math.round(v("dSplit"))), tiles=solo+split;
+    const perRound=vault/rounds, perTile=tiles?perRound/tiles:0;
+    const q={name:"Your party",slug:"",status:"design",supply,minted:supply,price,sol:vault,pro:true,solo,split,perTile,
+      minML:v("dMin"),maxML:v("dMax")>0?v("dMax"):null,secs:v("dSecs"),bps:0,disc:v("dDisc")||null,countML:$("dCount").value==="1",rounds:0,spent:0,oreWon:0};
+    $("dSummary").textContent=`Vault after the 3.75% mint fee: ${sol(vault)} SOL · ${sol(perRound)} SOL per round · ${perTile?perTile.toPrecision(2):"—"} SOL per tile.`;
+    const out=$("designOut"); out.innerHTML=""; out.append(reviewCard(reviewParty(q,p),false));
+  }
+  DI.forEach(id=>$(id).addEventListener("input",()=>renderDesign(read())));
+  async function loadParties(){
+    let d=null, b=null;
+    try{ const r=await fetch("/api/wizard"); if(r.ok) d=await r.json(); }catch(e){}
+    partiesOk=!!(d&&d.parties);
+    if(d&&d.boards) BOARDS=d.boards;
+    PARTIES=[...((d&&d.parties)||[]), ...PARTIES.filter(q=>q.status!=="minting")];
+    renderParties(read());
+    try{ const r=await fetch("/api/wizard?board=1"); if(r.ok) b=await r.json(); }catch(e){}
+    if(b&&b.parties&&b.parties.length){ PARTIES=[...PARTIES.filter(q=>q.status==="minting"), ...b.parties]; boardState="ok"; }
+    else if(boardState==="loading") boardState="failed";
+    renderParties(read());
+  }
+  async function reviewByLink(ev){
+    ev.preventDefault();
+    const raw=$("partyUrl").value.trim(), out=$("reviewOut"); out.innerHTML="";
+    const say=t=>{const pp=document.createElement("p");pp.className="msg";pp.textContent=t;out.append(pp);};
+    const slug=(raw.match(/ore\.party\/([^/?#\s]+)/)||[null,raw.replace(/^\/+|\/+$/g,"")])[1].toLowerCase();
+    if(!slug){ say("Paste a party link like https://ore.party/party-name."); return; }
+    let q=PARTIES.find(x=>x.slug===slug)||null, failed=false;
+    if(!q){ try{ const d=await fetch("/api/wizard?party="+encodeURIComponent(slug)).then(r=>r.json()); q=d.party; failed=!!d.failed; }catch(e){ failed=true; } }
+    if(!q){ say(failed?"Couldn't reach ore.party right now. Try again in a minute.":`Couldn't find "${slug}" on ore.party.`); return; }
+    const card=reviewCard(reviewParty(q,read()),false);
+    const n=document.createElement("p"); n.className="note"; n.textContent="Live data from ore.party. Luck decides any single party.";
+    card.append(n); out.append(card);
+  }
+  $("reviewForm").addEventListener("submit",reviewByLink);
+  $("refreshParties").addEventListener("click",loadParties);
+
+  renderParties(read());
+  loadParties();
+  startMarket(()=>{ const tw=$("boardTable").parentElement, top=tw.scrollTop; renderParties(read()); tw.scrollTop=top; });   // a redraw mustn't jump the leaderboard
+})();
+</script>
+  <div class="wrap" style="padding-top:0"><div class="panel"><h3>Other tools</h3><div class="sol-others"><a data-in href="/tools/">All tools</a><a data-in href="/tools/orestack/">Orestack</a><a data-in href="/tools/rubypool/">RubyPool</a><a data-in href="/tools/refinore/">refinORE</a><a data-in href="/tools/nabla/">Cross ORE</a><a data-in href="/tools/justmineore/">JustMine ORE</a><a data-in href="/tools/hawg/">Hawg.Win</a><a data-in href="/tools/ore-wtf/">ORE.WTF</a><a data-in href="/mine/easy.html">Mine with ORE DOJO</a></div><p class="sol-note">Run by other teams, not ORE DOJO. Facts from their own sites, checked November 2026. Check their site before you mine.</p></div></div>
+<script>(function(){var q=location.search;if(!/[?&]site=ore\b/.test(q))return;document.querySelectorAll('a[data-in]').forEach(function(a){a.href=a.getAttribute('href')+q})})();</script>
+<script src="/dojo-credits.js"></script><script src="/dojo-wallet.js"></script><script src="/dojo-profile.js"></script><script src="/mwa.js"></script><script src="/wallet-picker.js"></script><script>/*navwallet-wire*/(function(){var b=document.getElementById('dojoNavWallet');if(!b)return;var A=null,sh=function(p){return p.slice(0,4)+'\u2026'+p.slice(-4);};var G="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:#16110e;background:linear-gradient(135deg,#c8962a,#8b6018);border:none;padding:9px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;margin-left:auto;",C="font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.05em;color:#e8b84b;background:rgba(201,151,58,.12);border:1px solid rgba(201,151,58,.5);padding:9px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;margin-left:auto;";function set(a){A=a;window.DOJO_WALLET=a||null;window.dispatchEvent(new Event('dojo-wallet-change'));if(a){b.textContent='\u25ce '+sh(a.pubkey);b.setAttribute('style',C);}else{b.textContent='Connect wallet';b.setAttribute('style',G);}document.querySelectorAll('.dn-connect').forEach(function(x){x.textContent=a?'\u25ce '+sh(a.pubkey):'\ud83d\udd11 Connect';});}window.dojoNavSetWallet=set;b.onclick=function(){if(A){var dc=function(){try{A.disconnect&&A.disconnect();}catch(e){}set(null);};if(window.DojoProfile)DojoProfile.menu(b,A.pubkey,dc);else dc();return;}if(window.DojoWalletPicker)DojoWalletPicker.pick().then(set).catch(function(){});};if(window.DojoWalletPicker&&DojoWalletPicker.autoConnect)DojoWalletPicker.autoConnect().then(function(a){if(a&&!A)set(a);});})();</script><script src="/dd-v.js" defer></script></body>
+</html>

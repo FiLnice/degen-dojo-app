@@ -3,7 +3,7 @@
 window.OreTools = (function(){
   const $ = id => document.getElementById(id);
   const ML_ODDS = 1/500;
-  const MINER_FEE = 0.01;   // /mine's fee on the SOL funded, paid once when a run starts
+  const MINER_FEE = 0.024;  // /mine's fee on the SOL funded, paid once when a run starts (2.4% since 2026-11-16, was 1%)
 
   // ---------- core model (pure) ----------
   function model(p){

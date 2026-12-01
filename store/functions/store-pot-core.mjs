@@ -12,7 +12,8 @@ import { casUpdate, readWithEtag, putIfMatch, putIfNew, pushId, CasError } from 
 // COIN PURCHASES (owner, 2026-10-27 — splitCoinbuy): Reserve 12% · operations 12% · the referring preacher's tier share
 //   (28 / 36 / 44% of the WHOLE payment) · the POT gets everything else — the preacher pool's unused part now feeds the
 //   Pot, not the Reserve. No preacher → Pot 76%; tier 28% → 48%; 36% → 40%; 44% → 32%. The Pot absorbs rounding dust.
-// MINING FEES (minetip — the 1% miner fee, incl. Burn to Mine's deposit fee): 100% to the Reserve since 2026-10-27 (owner),
+// MINING FEES (minetip — the 2.4% miner fee since 2026-11-16, incl. Burn to Mine's deposit fee): half Reserve, half ops since
+// 2026-11-16 (store-verify-core minetipSplit; 100% Reserve 2026-10-27 → 11-16),
 //   no Pot, no ops, no preacher share, with or without a ddref memo — store-verify-core.mjs. (2026-10-23 → 10-27 a referred
 //   tip split 22% Pot / 22% Reserve / 12% ops / 44% pool via splitGame; those records keep their locked split.)
 // Every verified record stores its exact parts (`split`), so older records keep accounting the way they were booked.

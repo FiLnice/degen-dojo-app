@@ -17,6 +17,8 @@ type StoreWallet = {
   publicKey?: string;
   signAndSendTransaction: (tx: Transaction | VersionedTransaction) => Promise<string | { signature: string }>;
   provider?: { disconnect?: () => void | Promise<void> };
+  /** wallet-picker.js's own disconnect: also forgets the remembered wallet (localStorage dojo_wallet) */
+  disconnect?: () => void | Promise<void>;
 };
 
 // Only the fields the miner actually reads. Both the real adapter and the store
@@ -89,8 +91,11 @@ export function useWallet(): BridgedWallet {
 
   const disconnect = useCallback(async () => {
     const s = storeWallet();
+    // owner 11-27 "I disconnect and when I refresh it connects again": the picker's session has disconnect() on itself,
+    // not under .provider, so the remembered wallet stayed and the next page load reconnected it. Forget it first.
+    try { localStorage.removeItem("dojo_wallet"); } catch { /* storage blocked */ }
     try {
-      await s?.provider?.disconnect?.();
+      await (s?.disconnect ?? s?.provider?.disconnect)?.call(s?.disconnect ? s : s?.provider);
     } catch {
       /* ignore */
     }

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>The Pagoda — Degen Dojo</title>
-<meta name="description" content="The Pagoda: every Degen Dojo card, floor by floor. Six floors, one per belt: Red at the summit, White at the ground. Pay in ORE." />
+<meta name="description" content="The Pagoda: every Degen Dojo card, floor by floor. Four floors, one per card frame: Framed at the summit, then Mythic, Demon and Degen. Pay in ORE." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500;600&family=Noto+Serif+JP:wght@400;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -420,33 +420,34 @@ html{scroll-snap-type:y proximity;scroll-behavior:smooth;}
 .floor.faded .tile img{filter:drop-shadow(0 3px 7px rgba(0,0,0,.6)) brightness(.9);}
 .floor.faded .chochin::after{display:none;}
 
-/* EIGHT BELT FLOORS (owner 2026-11-03): each floor wears its belt's colour (scripts/belts.mjs) on the roof tiles, the name
-   board, the lanterns and the window light: --bc base, --bh light, --bl dark, --bink text, --bglow the light (the black
-   belt glows gold, its stitch). Every floor is lit; the lanterns show how many of that belt exist and how many are for sale. */
-.floor.belt .roof{background:
+/* FOUR FRAME FLOORS (owner 2026-11-18, the belts are gone): each floor wears its card frame's colour (build-store.mjs
+   PAGODA_FRAMES, from scripts/frames.mjs) on the roof tiles, the name board, the lanterns and the window light: --bc base,
+   --bh light, --bl dark, --bink text, --bglow the light (Mythic black glows gold). Every floor is lit; the lanterns show how
+   many cards of that frame exist and how many are for sale. */
+.floor.frame .roof{background:
     repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 1px,rgba(255,255,255,.07) 1px 2px,transparent 2px 11px),
     linear-gradient(180deg,var(--bh) 0%,var(--bc) 40%,var(--bl) 74%,#0c0a0e 100%);}
-.floor.belt .roof::after{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 42%);}
-.floor.belt .kanban{background:linear-gradient(180deg,var(--bh),var(--bc) 58%,var(--bl));border-color:var(--bl);
+.floor.frame .roof::after{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 42%);}
+.floor.frame .kanban{background:linear-gradient(180deg,var(--bh),var(--bc) 58%,var(--bl));border-color:var(--bl);
   box-shadow:0 0 22px color-mix(in srgb,var(--bglow) 55%,transparent),0 5px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);}
-.floor.belt .kanban .nm{color:var(--bink);text-shadow:none;}
-.floor.belt .kanban::before,.floor.belt .kanban::after{background:var(--bl);}
-.floor.belt .shelf{background:
+.floor.frame .kanban .nm{color:var(--bink);text-shadow:none;}
+.floor.frame .kanban::before,.floor.frame .kanban::after{background:var(--bl);}
+.floor.frame .shelf{background:
     repeating-linear-gradient(0deg,rgba(195,160,175,.1) 0 1px,transparent 1px 52px),
     repeating-linear-gradient(90deg,rgba(195,160,175,.1) 0 1px,transparent 1px 68px),
     repeating-linear-gradient(90deg,transparent 0 24.6%,color-mix(in srgb,var(--bl) 45%,#2b2030) 24.6% 25.4%),
     linear-gradient(180deg,color-mix(in srgb,var(--bl) 26%,#1b141c),color-mix(in srgb,var(--bl) 14%,#100b12));
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bc) 55%,transparent),inset 0 0 50px rgba(0,0,0,.5),inset 0 0 90px color-mix(in srgb,var(--bglow) 16%,transparent),0 12px 28px rgba(0,0,0,.6);}
-.floor.belt .tile{background:radial-gradient(130% 100% at 50% 32%,color-mix(in srgb,var(--bglow) 42%,transparent),color-mix(in srgb,var(--bglow) 12%,transparent) 42%,rgba(14,8,14,.5) 82%);}
-.floor.belt .slot:hover .tile{background:radial-gradient(130% 100% at 50% 32%,color-mix(in srgb,var(--bglow) 70%,transparent),color-mix(in srgb,var(--bglow) 22%,transparent) 42%,rgba(14,8,14,.5) 82%);}
-.floor.belt .chochin i,.floor.belt .chochin b{color:var(--bink);border-color:var(--bl);
+.floor.frame .tile{background:radial-gradient(130% 100% at 50% 32%,color-mix(in srgb,var(--bglow) 42%,transparent),color-mix(in srgb,var(--bglow) 12%,transparent) 42%,rgba(14,8,14,.5) 82%);}
+.floor.frame .slot:hover .tile{background:radial-gradient(130% 100% at 50% 32%,color-mix(in srgb,var(--bglow) 70%,transparent),color-mix(in srgb,var(--bglow) 22%,transparent) 42%,rgba(14,8,14,.5) 82%);}
+.floor.frame .chochin i,.floor.frame .chochin b{color:var(--bink);border-color:var(--bl);
   background:repeating-linear-gradient(180deg,rgba(0,0,0,.1) 0 1px,transparent 1px 5px),linear-gradient(180deg,color-mix(in srgb,var(--bh) 55%,#fff6e2),var(--bh) 55%,var(--bc));
   box-shadow:inset 0 0 8px color-mix(in srgb,var(--bglow) 55%,transparent),0 0 13px color-mix(in srgb,var(--bglow) 60%,transparent);}
-.floor.belt .chochin b.big{font-size:11px;letter-spacing:-.02em;}
-.floor.belt .chochin::after{background:radial-gradient(circle,color-mix(in srgb,var(--bglow) 34%,transparent),transparent 70%);}
-@media(max-width:1000px){ .floor.belt .chochin b.big{font-size:9px;} }
-.beltempty{flex:1 0 100%;min-height:150px;display:grid;place-items:center;text-align:center;padding:20px;font-family:'Cinzel',serif;font-size:13px;letter-spacing:.06em;color:#d9c9a8;}
-.beltempty a{color:var(--gold-l);}
+.floor.frame .chochin b.big{font-size:11px;letter-spacing:-.02em;}
+.floor.frame .chochin::after{background:radial-gradient(circle,color-mix(in srgb,var(--bglow) 34%,transparent),transparent 70%);}
+@media(max-width:1000px){ .floor.frame .chochin b.big{font-size:9px;} }
+.frameempty{flex:1 0 100%;min-height:150px;display:grid;place-items:center;text-align:center;padding:20px;font-family:'Cinzel',serif;font-size:13px;letter-spacing:.06em;color:#d9c9a8;}
+.frameempty a{color:var(--gold-l);}
 
 /* ── base ───────────────────────────────────────────────────────── */
 .base{position:relative;width:96%;max-width:700px;height:38px;margin-top:2px;border-radius:6px 6px 0 0;
@@ -819,25 +820,26 @@ if (Date.now() >= Date.UTC(2026, 9, 29) || /[?&]labels=new/.test(location.search
 // Trait emoji, lifted at build time from the site's lore explorer so the store
 // speaks the same visual language. { cat: type→emoji, val: value→emoji }
 const TRAIT_EMOJI = __TRAIT_EMOJI__;
-const catEmoji = (t) => TRAIT_EMOJI.cat[t] || (t === 'Belt' ? '🥋' : '');
+const catEmoji = (t) => TRAIT_EMOJI.cat[t] || '';
 const valEmoji = (v) => TRAIT_EMOJI.val[v] || '';
 
-// THE PAGODA = ONE FLOOR PER BELT (owner 2026-11-03: "each floor has a specific color depending on the belt color"; six belts
-// since the evening): Red at the summit … White at the ground, every Degen Dojo card, listed or held. BELTS = scripts/belts.mjs
-// (highest first) with the text ink and light colour for each; BELT_OF = first 8 chars of the mint → its index in BELTS (the
-// card's Belt trait at build time), -1 = Belt Torn (a torn card, not on the Pagoda). A torn piece
-// repaired since the build is a White card now: dd-states.js (the Keeper's card-states.json).
-const BELTS = __BELTS__;
-const BELT_OF = __BELT_OF__;
-const WHITE_AT = BELTS.findIndex((b) => b.key === 'white');
-function beltIdx(mint, attrs) {
+// THE PAGODA = ONE FLOOR PER CARD FRAME (owner 2026-11-18, the belts are gone): Framed (gold) at the summit, then Mythic,
+// Demon and Degen at the ground, every Degen Dojo card, listed or held. FRAMES = build-store.mjs PAGODA_FRAMES (highest first)
+// with the text ink and light colour for each; FRAME_OF = first 8 chars of the mint → its index in FRAMES (frames.mjs frameOf
+// on the metadata at build time), -1 = not a card (plain art, not on the Pagoda). DD_FRAME = frames.mjs in the browser, for a
+// listing the build didn't see (its attributes decide). A piece repaired since the build (dd-states.js) lands on the Degen floor.
+const FRAMES = __FRAMES__;
+const FRAME_OF = __FRAME_OF__;
+const DD_FRAME = __DD_FRAME__;
+const DEGEN_AT = FRAMES.findIndex((b) => b.key === 'degen');
+function frameIdx(mint, attrs) {
   const m = String(mint || '');
-  let i = BELT_OF[m.slice(0, 8)];
-  if (i == null) { const t = (attrs || []).find((a) => a.trait_type === 'Belt'); i = t ? BELTS.findIndex((b) => b.name.toLowerCase() === String(t.value).toLowerCase()) : -1; }
-  if (i === -1 && window.DDStates && DDStates.ok && DDStates.ok() && DDStates.cond(m) === 'Mint') i = WHITE_AT;
+  let i = FRAME_OF[m.slice(0, 8)];
+  if (i == null) { const k = attrs && attrs.length ? DD_FRAME.frameOf(attrs, m) : null; i = k ? FRAMES.findIndex((b) => b.key === k) : -1; }
+  // 11-30: no repairs / cracks any more, the 420 card set (FRAME_OF + DD_FRAME.frameOf by mint) decides alone
   return i;
 }
-const beltVars = (b) => `--bc:${b.base};--bh:${b.hi};--bl:${b.lo};--bink:${b.ink};--bglow:${b.glow}`;
+const frameVars = (b) => `--bc:${b.base};--bh:${b.hi};--bl:${b.lo};--bink:${b.ink};--bglow:${b.glow}`;
 
 const ICON = {
   sol: "data:image/png;base64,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",
@@ -895,22 +897,22 @@ const trait = (l,t) => (l.attributes.find(a=>a.trait_type===t)||{}).value || '';
 /* ── one floor per character — the whole roster, listed or not ────── */
 // The working set of listings — starts from the baked-in snapshot, then trimmed
 // live as sales are detected (see refreshListings).
-let LIVE = STORE.listings.filter((l) => beltIdx(l.mint, l.attributes) >= 0);
+let LIVE = STORE.listings.filter((l) => frameIdx(l.mint, l.attributes) >= 0);
 
 const uMint = (u) => Array.isArray(u) ? u[0] : (u && u.mint);
 function buildFloors(listings) {
-  // one floor per belt, in belt order; held copies carry their own character name: [mint, number, ext, character]
-  const floors = BELTS.map((b) => ({ belt: b, character: b.name, items: [], unlisted: [] }));   // floor sign = just the colour: RED, BLACK, ORANGE… (owner 11-03)
+  // one floor per card frame, highest first; held copies carry their own character name: [mint, number, ext, character]
+  const floors = FRAMES.map((b) => ({ frame: b, character: b.name, items: [], unlisted: [] }));   // floor sign = the frame: FRAMED, MYTHIC, DEMON, DEGEN
   const listed = new Set();
   for (const l of listings) {
     if (CARDLESS_MINTS.has(l.mint)) continue;
-    const f = floors[beltIdx(l.mint, l.attributes)];
+    const f = floors[frameIdx(l.mint, l.attributes)];
     if (f) { f.items.push(l); listed.add(l.mint); }
   }
   for (const c of (STORE.characters || [])) for (const u of (c.unlisted || [])) {
     const a = Array.isArray(u) ? u : [u && u.mint, u && u.number, u && u.ext], m = a[0];
     if (!m || CARDLESS_MINTS.has(m) || listed.has(m)) continue;   // a held copy listed since the build shows once, as listed
-    const f = floors[beltIdx(m)];
+    const f = floors[frameIdx(m)];
     if (f) f.unlisted.push([m, a[1], a[2], c.displayName || c.character]);
   }
   for (const f of floors) {
@@ -945,7 +947,7 @@ const SORT = {
            cap:(top,base)=> `<b>${top.character.charAt(0)}</b> at the top → <b>${base.character.charAt(0)}</b> at the base` },
   rank:  { labels:['rare → common','common → rare'],
            key:(a,b)=> rankKey(a)-rankKey(b),
-           cap:(top,base)=> `<b>${top.race||top.character}</b> at the top → <b>${base.race||'Degens'}</b> at the base` },
+           cap:(top,base)=> `<b>${top.race||top.character}</b> at the top → <b>${base.race||'Degen'}</b> at the base` },
   price: { labels:['low → high','high → low'],
            key:(a,b)=> a.from-b.from,
            cap:(top,base)=> `<b>${oreIcon}${oreFmt(top.from)}</b> at the top → <b>${oreIcon}${oreFmt(base.from)}</b> at the base` },
@@ -956,7 +958,7 @@ const SORT = {
            cap:(top,base)=> `<b>${top.character}</b> · ${top.items.length} listed at the top` },
 };
 function orderedFloors() {
-  return ALL_FLOORS;   // the 8 belt floors keep belt order, Red at the summit (owner 2026-11-03); the sorts below are retired
+  return ALL_FLOORS;   // the frame floors keep their order, Framed at the summit (owner 2026-11-18); the sorts below are retired
   const S = SORT[sortMode], tie = (a,b)=> a.character.localeCompare(b.character);
   if (sortMode === 'price' || sortMode === 'scarce') {
     // Only listed floors have a price; the rest (no price) settle at the base,
@@ -975,7 +977,7 @@ let FLOORS = orderedFloors();
    categories the site's trait pages use. Filtering narrows the tower to the
    listings that carry that trait — the held copies step aside while it's on,
    because only listings carry per-fighter traits in the store payload. */
-const FILTER_CATS = ['Character','Race','Weapon','Clothing','Hair','Glasses','Accessories','Background','Belt','Condition'];   // "Generation" retired (now Race); Belt replaced Condition (owner 2026-11-03) — each shows only while listings carry it
+const FILTER_CATS = ['Character','Race','Weapon','Clothing','Hair','Glasses','Accessories','Background'];   // 11-18: Belt / Condition gone (no belts)   // "Generation" retired (now Race); Belt replaced Condition (owner 2026-11-03) — each shows only while listings carry it
 const TRAIT_INDEX = (() => {
   const idx = {};
   for (const l of STORE.listings) {
@@ -1050,7 +1052,7 @@ function buildFloorDots(n){ const dots = $('floorDots'); if (!dots) return;
   let h=''; for (let i=0;i<n;i++) h += `<div class="fd" onclick="floorTo(${i})"></div>`; dots.innerHTML = h; }
 function summitLine(){ return (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--navH')) || 64); }
 function currentFloorIndex(){ const els = floorEls(), line = summitLine() + 40; let idx = 0;
-  // scrolled to the very bottom with the ground floor in view: that floor (a short one, e.g. an empty White floor, never reaches the line)
+  // scrolled to the very bottom with the ground floor in view: that floor (a short one, e.g. a near-empty floor, never reaches the line)
   const se = document.scrollingElement || document.documentElement;
   if (els.length && se.scrollTop + innerHeight >= se.scrollHeight - 4 && els[els.length - 1].getBoundingClientRect().top < innerHeight) return els.length - 1;
   for (let i = 0; i < els.length; i++){ if (els[i].getBoundingClientRect().top <= line) idx = i; else break; } return idx; }
@@ -1128,7 +1130,10 @@ const S3IMG = (mint, ext) => `https://degendojo.s3.us-west-1.amazonaws.com/degen
 // The collectible CARD image (portrait). Tiles show this now; fall back to the art for cardless races.
 // ?v=5 busts the Netlify image proxy + browser caches after the cards were re-rendered at
 // 2× (664×928). S3 ignores the query and serves the new object; bump this if cards change again.
-const cardImg = (mint) => `https://degendojo.s3.us-west-1.amazonaws.com/degen/card/${mint}.png?v=9e`;
+// 11-30: the fighter's first card (one of the 420: playing card, else stat card), else its plain original art. Never degen/card/.
+const cardImg = (mint) => { const k = DD_FRAME.cardOf(String(mint || '')); return k && k.imgs.length ? k.imgs[0] : `https://degendojo.s3.us-west-1.amazonaws.com/degen/img/${mint}.png`; };
+// 11-30: drawer slides = the fighter's cards in the NFT's own order, then the original art
+const cardSlides = (mint, art) => { const k = DD_FRAME.cardOf(String(mint || '')), out = []; if (k) { if (k.play) out.push([k.imgs[0], 'Playing card']); if (k.stat) out.push([k.imgs[k.play ? 1 : 0], 'Stat card']); } out.push([art, 'Original art']); return out; };
 // Request the card at DEVICE-pixel resolution so it's crisp on retina/hi-dpi screens (a 235px
 // tile on a 2× display needs ~470px of image, not 300). Capped near the card's native width
 // (~664px) so we never upscale past the source. This is the #4 "cards look low quality" fix.
@@ -1154,6 +1159,23 @@ function cardStep(img){
   else img.onerror=null;
 }
 
+// A Degen Dojo card listed in OUR store (/api/dd-listings, the Dojo's own ORE house): priced in its own currency, the buyer pays
+// exactly that (the 13% royalty comes out of the seller's side). priceAllIn is a SOL equivalent, only for sorting + the floor's "from".
+const DD_B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const ddUsd = (l) => { const p = l.currency === 'USDC' ? 1 : PRICES[l.currency]; return p ? l.ddPrice * p : null; };
+function ddEntry(x){
+  const info = MINT_INFO[x.mint] || {};
+  const e = { mint: x.mint, name: x.name || info.name || '', image: cardImg(x.mint), source: 'dd',   /* 11-30 */ ddPrice: +x.price, currency: x.currency || 'ORE',
+    tradeState: x.tradeState, seller: x.seller, tokenAccount: x.tokenAccount, royaltyBps: 1300,
+    number: info.number != null ? info.number : null, attributes: info.character ? [{ trait_type: 'Character', value: info.character }] : [] };
+  Object.defineProperty(e, 'priceAllIn', { enumerable: true, get(){ const u = ddUsd(e); return u != null && PRICES.SOL ? u / PRICES.SOL : e.ddPrice; } });
+  return e;
+}
+const ddAmt = (l) => (+l.ddPrice).toLocaleString('en-US', { maximumFractionDigits: l.currency === 'USDC' ? 2 : 3 });
+function fudaDD(l){
+  const u = ddUsd(l), usdDisp = u != null ? '$' + u.toLocaleString('en-US', { maximumFractionDigits: u < 100 ? 2 : 0 }) : '';
+  return `<span class="fs">${ddAmt(l)}</span>${l.currency === 'ORE' ? oreIcon : ' ' + esc(l.currency) + ' '}<span class="fu">${usdDisp}</span>`;
+}
 // A listed fighter: clickable, priced.
 const listedSlot = (fi, i, l) => `
   <div class="slot" onclick="openDrawer(${fi},${i})">
@@ -1161,7 +1183,7 @@ const listedSlot = (fi, i, l) => `
       <img src="${cardThumb(l.mint, 640)}" data-mint="${l.mint}" data-w="640" data-raw="${thumb(l.image)}" alt="${esc(l.name)}" loading="lazy" onerror="cardStep(this)" />
       ${l.source==='tensor' ? '<span class="src" title="Listed on Tensor">天</span>' : ''}
     </div>
-    <div class="fuda">${fudaPrice(l.priceAllIn)}</div>
+    <div class="fuda">${l.source === 'dd' ? fudaDD(l) : fudaPrice(l.priceAllIn)}</div>
   </div>`;
 
 // A copy of this character that isn't for sale — shown in full colour like the
@@ -1174,8 +1196,8 @@ const ghostSlot = ([mint, num, ext], name) => `
     <div class="fuda ntag"><span class="owned">Owned</span></div>
   </div>`;
 
-// a belt floor with no card yet (White until the first repair or claim)
-const emptyBelt = (b) => `<div class="beltempty"><span>No ${esc(b.name)} belts yet.${b.key === 'white' ? ' A <a href="/repair">0.05 ORE repair</a> turns an OG piece into a White card.' : ''}</span></div>`;   // one span: the grid centres it as one line
+// a frame floor with no card yet
+const emptyFrame = (b) => `<div class="frameempty"><span>No ${esc(b.name)} cards yet.</span></div>`;   // one span: the grid centres it as one line
 
 function render() {
   const per = perFloor();
@@ -1194,8 +1216,8 @@ function render() {
     const total = listedN + unlistedN;
     const pages = Math.max(1, Math.ceil(total / per));
 
-    // Lanterns (owner 2026-11-03: "light up lanterns showing how many exist per floor"): both bulbs lit in the belt's colour —
-    // the big bottom bulb = how many cards of this belt EXIST, the small top bulb = how many of them are for sale.
+    // Lanterns (owner 2026-11-03: "light up lanterns showing how many exist per floor"): both bulbs lit in the frame's colour —
+    // the big bottom bulb = how many cards of this frame EXIST, the small top bulb = how many of them are for sale.
     const existN = filterOn() ? listedN : (f.supply != null ? f.supply : total);
     const lantern = (side) => `<div class="chochin ${side}">
         <i>${listedN}</i><b class="${existN >= 1000 ? 'big' : ''}">${existN.toLocaleString('en-US')}</b>
@@ -1209,7 +1231,7 @@ function render() {
     const kanban = `<span class="nm">${esc(f.character)}</span>`;
 
     html += `
-      <div class="floor belt" style="${beltVars(f.belt)}" data-floor="${fi}" data-page="0" ${unlistedN?`data-faded="${fi}"`:''}>
+      <div class="floor frame" style="${frameVars(f.frame)}" data-floor="${fi}" data-page="0" ${unlistedN?`data-faded="${fi}"`:''}>
         <div class="floorbody">
           <div class="roof"><span class="ridge"></span></div>
           <div class="kanban">${kanban}</div>
@@ -1218,7 +1240,7 @@ function render() {
             ${pages>1 ? `<div class="shutter l" onclick="page(${fi},-1)" disabled>‹</div>
                          <div class="shutter r" onclick="page(${fi},1)">›</div>
                          <div class="pager" id="pg${fi}">1 / ${pages}</div>` : ''}
-            <div class="rail"><div class="track" id="tr${fi}">${listedSlots || (total ? '' : emptyBelt(f.belt))}</div></div>
+            <div class="rail"><div class="track" id="tr${fi}">${listedSlots || (total ? '' : emptyFrame(f.frame))}</div></div>
           </div>
         </div>
       </div>`;
@@ -1227,7 +1249,7 @@ function render() {
   const listedAll = ALL_FLOORS.reduce((s, f) => s + f.items.length, 0), held = ALL_FLOORS.reduce((s, f) => s + (f.supply || 0), 0) - listedAll;
   html += filterOn()
     ? `<div class="groundnote">${shownListed} for sale carrying <b>${esc(filterValue)}</b>, across ${shownFloors} chamber${shownFloors===1?'':'s'}.</div>`
-    : `<div class="groundnote">${listedAll} for sale · ${held.toLocaleString('en-US')} more held, on six floors: one per belt, Red at the summit, White at the ground.
+    : `<div class="groundnote">${listedAll} for sale · ${held.toLocaleString('en-US')} more held, on four floors: one per card frame, Framed at the summit, then Mythic, Demon and Degen.
        Fighters tagged OWNED aren't listed — their owners haven't put them up. Every fighter opens its own page.</div>`;
   $('tower').innerHTML = html;
 
@@ -1339,7 +1361,7 @@ function cardPathOf(mint, id, buildNo){ const n = cardNoOf(mint, buildNo); if (n
 function openHeld(mint, num, name, ext){
   current = null;
   const d = $('drawer'); d.classList.add('held');
-  showSlides([[(window.DDStates && DDStates.card) ? DDStates.card(mint) : cardImg(mint), 'Card'], [S3IMG(mint, ext), 'Original art']]);
+  showSlides(cardSlides(mint, S3IMG(mint, ext)));   // 11-30
   $('dName').textContent = name || '';
   const cno = cardShownOf(mint, num);
   $('dMeta').textContent = [(cno!=null ? ('#'+cno) : ''), 'Held — not for sale'].filter(Boolean).join(' · ');
@@ -1353,15 +1375,15 @@ function renderDrawer(l) {
   const _d = $('drawer'); _d.classList.remove('held');   // leaving held mode → restore the buy UI
   const _h = $('dHeld'); if (_h) _h.style.display='none';
   TIP = 0; if ($('tipAmt')) $('tipAmt').value = '';   // fresh listing → clear any prior tip
-  showSlides(l.external ? [[l.image, '']] : [[l.image, 'Card'], [S3IMG(l.mint), 'Original art']]);
+  showSlides(l.external ? [[l.image, '']] : cardSlides(l.mint, S3IMG(l.mint)));   // 11-30
   $('dName').textContent = l.name;
-  $('dMeta').textContent = [trait(l,'Race'), (cardShownOf(l.mint, l.number, l.cardNo)!=null?('#'+cardShownOf(l.mint, l.number, l.cardNo)):''), l.source==='tensor'?'Tensor':'Magic Eden'].filter(Boolean).join(' · ');
+  $('dMeta').textContent = [trait(l,'Race'), (cardShownOf(l.mint, l.number, l.cardNo)!=null?('#'+cardShownOf(l.mint, l.number, l.cardNo)):''), l.source==='tensor'?'Tensor':l.source==='dd'?'Degen Dojo store':'Magic Eden'].filter(Boolean).join(' · ');
 
-  // Combat stats — only Degens carry them.
-  const ss = $('dStats');
-  if (l.stats) {
+  // 11-30: stats only for a stat card (Strike / Guard / Spirit / Chaos, as printed); a playing card or plain art has none
+  const ss = $('dStats'), _k = l.external ? null : DD_FRAME.cardOf(String(l.mint || '')), _s = _k && _k.s;
+  if (_s) {
     ss.style.display='';
-    ss.innerHTML = [['ATK',l.stats.attack],['DEF',l.stats.defence],['HP',l.stats.hitpoints],['PWR',l.stats.smdamage]]
+    ss.innerHTML = [['STRIKE',_s.strike],['GUARD',_s.guard],['SPIRIT',_s.spirit],['CHAOS',_s.chaos]]
       .map(([k,v])=>`<div class="statt"><div class="sv">${v??'—'}</div><div class="sk">${k}</div></div>`).join('');
   } else ss.style.display='none';
 
@@ -1384,6 +1406,13 @@ function renderDrawer(l) {
      <div class="lrow"><span>Creator royalty · ${l.royaltyBps/100}%</span><b>${ledgerAmt(roy)}</b></div>
      <div class="lrow"><span>Marketplace taker fee · 2%</span><b>${ledgerAmt(fee)}</b></div>
      <div class="lrow tot"><span>You pay</span><b>${ledgerAmt(l.priceAllIn)}</b></div>`;
+  if (l.source === 'dd') {   // our own house: the buyer pays the listed price, the royalty comes out of the seller's side
+    const cur = l.currency === 'ORE' ? oreIcon : ' ' + esc(l.currency), u = ddUsd(l), us = u != null ? ` <small style="opacity:.5;font-weight:400;font-size:.78em">$${u.toFixed(2)}</small>` : '';
+    $('dLedger').innerHTML =
+      `<div class="lrow"><span>Seller's price</span><b>${ddAmt(l)} ${cur}${us}</b></div>
+       <div class="lrow"><span>Creator royalty · 13%</span><b>paid by the seller</b></div>
+       <div class="lrow tot"><span>You pay</span><b>${ddAmt(l)} ${cur}${us}</b></div>`;
+  }
 
   const paintTraits = (attrs) => { $('dTraits').innerHTML = (attrs||[])
     .map(a=>`<div class="trait">
@@ -1935,6 +1964,14 @@ async function ownClick() {
   if (!WALLET) { openWallet(); return; }
   if (!current || $('dOwn').dataset.busy) return;
   if (!W3()) { notify('Wallet library still loading — one moment.'); return; }
+  if (current.source === 'dd') {
+    if (!window.DojoAH) { notify('Wallet library still loading — one moment.'); return; }
+    DD_LISTINGS = window.DDL_ALL || DD_LISTINGS;
+    const i = DD_LISTINGS.findIndex((x) => x.tradeState === current.tradeState);
+    if (i < 0) { notify('That listing just changed — refreshing the Pagoda.'); closeDrawer(); _towerSig = ''; loadLiveTower(); return; }
+    const mine = WALLET.pubkey === current.seller; closeDrawer();
+    return mine ? doDelistDD(i) : doBuyDD(i);
+  }
 
   let listing = current;
   const alreadySwapped = swappedFor === listing.mint;
@@ -2005,6 +2042,13 @@ function setPay(cur) {
   // where the royalty goes, on our own fighters only (owner 2026-10-31)
   roy.innerHTML = current.external ? '' : `Of the <b>${current.royaltyBps/100}% royalty</b>, <b>88%</b> goes to the Degen Dojo Reserve and <b>12%</b> funds Degen Dojo's development.`;
   roy.style.display = current.external ? 'none' : '';
+  if (current.source === 'dd') {
+    const mine = WALLET && WALLET.pubkey === current.seller;
+    q.innerHTML = mine ? 'This is your listing.' : `Pay <b>${ddAmt(current)} ${esc(current.currency)}</b> straight from your wallet — one approval. Short on ${esc(current.currency)}? The swap opens with exactly what's missing.`;
+    $('dOwn').innerHTML = !WALLET ? '⚔ Connect a wallet to own' : mine ? 'Delist' : `⚔ Own · ${ddAmt(current)} ${esc(current.currency)}`;
+    $('dOwnNote').textContent = mine ? 'Delisting keeps it in your wallet.' : 'The purchase is simulated against the chain before you are asked to sign.';
+    return;
+  }
 
   if (cur === 'SOL') {
     q.innerHTML = `<b>${sol(total)} ◎</b>${PRICES.SOL ? ' · ' + usd(total*PRICES.SOL) : ''} — paid straight to the seller's escrow.`;
@@ -2295,18 +2339,23 @@ let _towerSig = '';
 async function loadLiveTower() {
   try {
     // 1) live Magic Eden book (keyless public API via /api/listings)
-    let live = [], offset = 0;
+    let live = [], offset = 0, meFail = false;
     for (let p = 0; p < 8; p++) {
       const r = await fetch('/api/listings?symbol=degendojonft&limit=40&offset=' + offset);
-      if (!r.ok) return false;
+      if (!r.ok) { meFail = true; break; }
       const j = await r.json();
       const items = (j && j.items) || [];
       live = live.concat(items);
       if (items.length < 40) break;
       offset += 40;
     }
-    if (!live.length) return false;                 // keep the snapshot, never blank the tower
-    // the Pagoda's card states first (≤ 4 s): a no-belt piece repaired since the build is a White card on the White floor
+    // 1b) the Degen Dojo store's own listings (the cards left Magic Eden; they list on our house now)
+    let dd = [], ddOk = false;
+    try { const dr = await fetch('/api/dd-listings', { cache: 'no-store' });
+      if (dr.ok) { const dj = await dr.json(); dd = ((dj && dj.listings) || []).filter((x) => x && DD_B58.test(String(x.mint)) && DD_B58.test(String(x.seller)) && +x.price > 0); ddOk = true; } } catch (e) {}
+    window.DDL_ALL = dd;
+    if (!live.length && !dd.length && (meFail || !ddOk)) return false;   // both feeds failed → keep the snapshot, never blank the tower
+    // the Pagoda's card states first (≤ 4 s): a piece repaired since the build is a card on its floor
     if (window.DDStates && DDStates.ready) await Promise.race([DDStates.ready, new Promise((ok) => setTimeout(ok, 4000))]);
     // 2) live Tensor book (your Tensor key powers /api/tensor-listings); enrich each with its
     //    character so it lands in the right floor. Falls back to the baked Tensor listings.
@@ -2326,10 +2375,11 @@ async function loadLiveTower() {
     // Tensor's API also returns Magic Eden listings, so drop any Tensor entry whose mint is already in
     // the ME book — otherwise the same NFT shows twice (once plain, once with the 天 badge).
     const meMints = new Set(live.map(it => it.mint));
-    const tensorOnly = tensorSet.filter(l => !meMints.has(l.mint) && beltIdx(l.mint, l.attributes) >= 0);
-    const liveWhole = live.filter(it => beltIdx(it.mint) >= 0);   // every Degen Dojo card has a belt floor
+    const tensorOnly = tensorSet.filter(l => !meMints.has(l.mint) && frameIdx(l.mint, l.attributes) >= 0);
+    const liveWhole = live.filter(it => frameIdx(it.mint) >= 0);   // every Degen Dojo card has a frame floor
     // 3) re-render only when something actually changed
-    const sig = liveWhole.map(it => it.mint + ':' + it.price).concat(tensorOnly.map(t => t.mint + ':' + t.price)).sort().join('|');
+    const ddWhole = dd.filter((x) => frameIdx(x.mint) >= 0);
+    const sig = liveWhole.map(it => it.mint + ':' + it.price).concat(tensorOnly.map(t => t.mint + ':' + t.price), ddWhole.map(x => 'dd:' + x.tradeState + ':' + x.price)).sort().join('|');
     if (sig === _towerSig) return true;
     _towerSig = sig;
     const num = (n) => { const m = /#\s*(\d+)/.exec(n || ''); return m ? +m[1] : null; };
@@ -2340,7 +2390,8 @@ async function loadLiveTower() {
       source: 'magiceden', seller: it.seller, tokenATA: it.tokenATA, std: it.std,
       number: num(it.name), attributes: (it.attrs || []).map(a => ({ trait_type: a.t, value: a.v })),
     }));
-    LIVE = mapped.concat(tensorOnly);
+    const ddMints = new Set(ddWhole.map((x) => x.mint));   // listed in our store wins over any stale marketplace copy
+    LIVE = mapped.concat(tensorOnly).filter((l) => !ddMints.has(l.mint)).concat(ddWhole.map(ddEntry));
     ALL_FLOORS = buildFloors(LIVE);
     FLOORS = orderedFloors();
     render();
@@ -2390,7 +2441,13 @@ let DD_LISTINGS = [], _ddBusy = false;
 const ddImg = (m) => 'https://degendojo.s3.us-west-1.amazonaws.com/degen/img/' + m + '.png';
 function renderDDRow(){
   const strip = document.getElementById('ddStrip'), row = document.getElementById('ddRow');
-  if (!strip || !row) return;
+  if (!strip || !row) {   // no strip any more: the store's listings live in the tower's windows
+    window.DDL_ALL = DD_LISTINGS;
+    const keep = new Set(DD_LISTINGS.map((x) => x.tradeState));
+    LIVE = LIVE.filter((l) => l.source !== 'dd' || keep.has(l.tradeState));
+    ALL_FLOORS = buildFloors(LIVE); FLOORS = orderedFloors(); render(); paintStats(); _towerSig = '';
+    return;
+  }
   if (!DD_LISTINGS.length){ strip.hidden = true; return; }
   const ready = !!(window.DojoAH && DojoAH.ALT_TABLE);
   row.innerHTML = DD_LISTINGS.map((x,i)=>{
@@ -2468,7 +2525,8 @@ async function doDelistDD(i){
   }catch(e){ notify('Delist failed: '+((e&&e.message)||e)); }
   finally{ _ddBusy = false; }
 }
-/* DD-native listings moved to the Market page's "Degen Dojo" case — no strip here anymore. */
+/* DD-native listings show in the tower itself (owner 2026-11-05: on the Pagoda only, never in the market): loadLiveTower reads
+   /api/dd-listings, each lights a window on its frame floor, the drawer's Own button runs doBuyDD / doDelistDD above. */
 </script>
 </body>
 </html>

@@ -62,7 +62,7 @@ export default function WhitelabelPage() {
         </div>
 
         <p className="mx-auto max-w-2xl text-[11px] leading-relaxed text-slate-500">
-          We host it. Miners pay the same 1% fee as our own miner, it goes to Degen Dojo and there&apos;s no revenue share. On a
+          We host it. Miners pay a 2.4% fee, and you get 1.2% of every deposit on your miner, paid straight to your wallet in the same transaction. On a
           website, Connect opens your miner in a new tab. Miners sign in their own wallet and can withdraw any time. Mining stakes
           real SOL and it can be lost. Not financial advice.
         </p>

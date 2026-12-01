@@ -1038,9 +1038,9 @@ export function weeklyStatement({ now = Date.now(), reserve = null, viaPreacher 
   const nCards = (repairs.granted || []).length + (repairs.refunded || []).reduce((n, r) => n + ((r.mints || []).length || 0), 0);
   // one row per thing people do, like the Reserve page (owner 2026-11-02: Pot tips and direct transfers are not shown)
   const IN = [
-    { key: "sweep", label: "Claim", note: "1% fee on closes and burns, the 0.01 ORE rescue fee, tips from Claim", ...amt(src.sweep) },
+    { key: "sweep", label: "Claim", note: "1.2% fee on closes and burns (1% until 16 Nov 2026), the 0.01 ORE rescue fee, tips from Claim", ...amt(src.sweep) },
     { key: "mineRef", label: "Mining tips via a preacher (locked before 27 Oct 2026)", note: "the preacher's share is paid out below", ...amt(via) },
-    { key: "mineNoRef", label: "Mine", note: "the 1% fee on /mine, Burn to Mine and whitelabel miners — 100% Reserve", ...amt(minus(src.mining, via)) },
+    { key: "mineNoRef", label: "Mine", note: "the mining fee on /mine, Burn to Mine and whitelabel miners (2.4% since 16 Nov 2026, was 1%) — half Reserve, half ops since 16 Nov (100% Reserve before)", ...amt(minus(src.mining, via)) },
     { key: "coins", label: "Game-coin buys", ...amt(src.coins) },
     { key: "royalties", label: "Marketplace royalties", note: "sales on Magic Eden, Tensor and our store", ...amt(src.royalties) },
     { key: "raffle", label: "Burn Raffle burns", note: "the rent holders burned — 88% the raffle's prize, 12% Reserve", ...amt(src.raffle) },

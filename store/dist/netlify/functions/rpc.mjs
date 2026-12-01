@@ -62,7 +62,9 @@ const sendOk = (c, n) => c?.method !== "sendTransaction" ||
 //   GemBank BANK program: one vault's GemDepositReceipts (vault @8) — which NFTs it holds
 // Any other filter, offset or count is refused, so neither can be widened into a scan of the program.
 const GEMFARM = "farmL4xeBFVXJqtfxCzU9b28QACM7E2W2ctT6epAjvE", GEMBANK = "bankHHdqMuaaST4qQk6mkzxGeKPHWmqdgor6Gs8r88m";
-const FARMER_DISC = "jXX2LSteZVk", GDR_DISC = "cugAXF7JS7L";   // base58 of sha256("account:Farmer" / "account:GemDepositReceipt")[0..8]
+const FARMER_DISC = "jXX2LSteZVk", GDR_DISC = "cugAXF7JS7L";
+// owner 11-28 Lock ORE (/mine/lock): Jupiter Lock escrows made to ONE wallet: [VestingEscrow discriminator @0, recipient @8]
+const JUP_LOCK = "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn", ESCROW_DISC = "hteFiUjrzUz";   // base58 of sha256("account:Farmer" / "account:GemDepositReceipt")[0..8]
 const memcmpIs = (x, offset, ok) => !!x && Object.keys(x).length === 1 && !!x.memcmp && x.memcmp.offset === offset &&
   (x.memcmp.encoding ?? "base58") === "base58" && ok(x.memcmp.bytes);
 const sliceOk = (s) => s == null || (Number.isInteger(s.offset) && Number.isInteger(s.length) && s.offset >= 0 && s.length >= 0 && s.length <= 256 && Object.keys(s).length === 2);
@@ -75,6 +77,8 @@ const gpaOk = (c) => {
   if (c?.method !== "getProgramAccounts") return true;
   if (c?.params?.[0] === GEMFARM) return narrowGpa(c, GEMFARM, FARMER_DISC, 40);
   if (c?.params?.[0] === GEMBANK) return narrowGpa(c, GEMBANK, GDR_DISC, 8);
+  // Jupiter Lock escrows by recipient (@8, /mine/lock) or by creator (@72, /sweep old locks): one wallet's locks only
+  if (c?.params?.[0] === JUP_LOCK) return narrowGpa(c, JUP_LOCK, ESCROW_DISC, 8) || narrowGpa(c, JUP_LOCK, ESCROW_DISC, 72);
   if (c?.params?.[0] !== M2_PROGRAM) return false;
   const f = c?.params?.[1]?.filters;
   if (!Array.isArray(f) || f.length < 1 || f.length > 4) return false;

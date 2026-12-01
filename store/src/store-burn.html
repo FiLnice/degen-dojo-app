@@ -94,7 +94,9 @@ const short = (a) => a.slice(0, 4) + '…' + a.slice(-4);
 const safeImg = (u) => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } };
 const TREASURY = '5w55F58ia3H71QjBD9bYvNQF2DcNu8K3AfJj9A4WMuWp', SOL = 'So11111111111111111111111111111111111111112';
 const SYM = { So11111111111111111111111111111111111111112: 'SOL', oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp: 'ORE', SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3: 'SKR', EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 'USDC' };
-const CARD = (m) => 'https://degendojo.s3.us-west-1.amazonaws.com/degen/card/' + m + '.png?v=9e';
+// 11-30: one of the 420 → its first card (dd-states.js DDStates.card, by mint); anyone else → the plain original art
+const CARD = (m) => (window.DDStates && DDStates.card) ? DDStates.card(m) : 'https://degendojo.s3.us-west-1.amazonaws.com/degen/img/' + m + '.png';
+const IS420 = (m) => !!(window.DDStates && DDStates.cardOf && DDStates.cardOf(m));
 const fmt = (n, d) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d == null ? (n >= 100 ? 2 : n >= 1 ? 4 : 6) : d });
 const usd = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 async function rpc(method, params) { const r = await fetch('/api/rpc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }); const j = await r.json(); if (j.error) throw new Error(j.error.message || 'RPC error'); return j.result; }
@@ -143,7 +145,7 @@ function render() {
     .sort((x, y) => (y.b.usd || 0) - (x.b.usd || 0));
   let html = '<div class="card"><div class="total"><div class="v">' + (sOk ? fmt(tS) + ' stORE' : usd(tU)) + '</div><div class="k">Total burn value · ' + ITEMS.length + ' card' + (ITEMS.length === 1 ? '' : 's') + (sOk ? ' · ≈ ' + usd(tU) : ' · paid in stORE') + '</div></div></div>';
   html += '<div class="grid">' + rows.map(({ i, b }) => {
-    const isCard = i.collection === 'Degen Dojo', img = isCard ? CARD(i.mint) : (safeImg(i.image) || CARD(i.mint));
+    const isCard = i.collection === 'Degen Dojo' && IS420(i.mint), img = isCard ? CARD(i.mint) : (safeImg(i.image) || CARD(i.mint));   // 11-30
     const parts = Object.entries(i.vault || {}).filter(([, v]) => Number(v) > 0).map(([m, v]) => fmt(Number(v)) + ' ' + (SYM[m] || (m === STORE_MINT ? 'stORE' : short(m)))).join(' + ');
     return '<div class="c' + (isCard ? ' iscard' : '') + '"><img loading="lazy" src="' + esc(img) + '" alt="">'
       + '<div class="box"><div class="nm" title="' + esc(i.name) + '">' + esc(i.name) + '</div>'

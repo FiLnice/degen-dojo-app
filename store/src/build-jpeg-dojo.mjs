@@ -1,7 +1,7 @@
 // JPEG DOJO data (owner idea 2026-11-04, page asked for 2026-11-05 "its own page … fun and creative"):
 // the unclaimed designs (claim-data.json, the pool that never got an NFT) are "just JPEGs". Anyone can bring one into
 // Degen Dojo: pay its price in ORE and a Rugged Dojo piece they hold takes this fighter's art + stats + traits and walks
-// back into Degen Dojo as a White belt card (S3 at once, the collection move in the owner's daily DfaGo3 batch).
+// back into Degen Dojo as a card (S3 at once, the collection move in the owner's daily DfaGo3 batch).
 //
 //   node scripts/build-jpeg-dojo.mjs            → scripts/jpeg-dojo.json (page data) + scripts/jpeg-pool.json (server price list)
 //   node scripts/build-jpeg-dojo.mjs --live     also checks the pool against the LIVE Degen Dojo + Rugged Dojo collections (DAS,
@@ -9,7 +9,7 @@
 // Nothing is uploaded. build-store-deploy copies both files into the store zip.
 import { readFileSync, writeFileSync } from "fs";
 import { renameAttrs } from "./trait-renames.mjs";
-import { beltOf, BELT } from "./belts.mjs";
+import { frameOf, FRAME, singularAttrs } from "./frames.mjs";   // 11-18: card frames, no belts; Race singular
 
 const ROOT = "C:/Users/sazei/Documents/DEGEN DOJO/BULKITOR/bulkitor";
 const S = `${ROOT}/scripts`;
@@ -30,11 +30,11 @@ for (const x of pool) {
   const n = +x.id.split("_")[1];
   const st = (x.k === "d" ? demStats : degStats)[String(n)];
   if (!st) throw new Error(`no stats for ${x.id}`);
-  const attrs = renameAttrs(Object.entries(x.t).map(([trait_type, value]) => ({ trait_type, value: tidy(value) })));
+  const attrs = singularAttrs(renameAttrs(Object.entries(x.t).map(([trait_type, value]) => ({ trait_type, value: tidy(value) }))));
   const t = Object.fromEntries(attrs.map((a) => [a.trait_type, a.value]));
-  const own = beltOf(attrs);
+  const own = frameOf([...attrs, { trait_type: "Attack", value: st.A }], "");   // the frame it walks in with (it gets its stats)
   items.push({ id: x.id, raw: x.t, b0: x.b, k: x.k === "d" ? "d" : "g", no: n, n: tidy(t.Character || x.n), b: x.b, p: priceOf(x.b), r: x.r,
-    s: [st.A, st.D, st.H, st.S], m: st.move || "", t, own: BELT[own]?.name || "" });
+    s: [st.A, st.D, st.H, st.S], t, own: FRAME[own]?.name || "" });
 }
 
 if (process.argv.includes("--live")) {

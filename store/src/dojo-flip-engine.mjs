@@ -10,7 +10,8 @@
  *   import { simulate, makeRng, shuffleIndices, DECK_SIZE } from './dojo-flip-engine.mjs'
  *   simulate(cards, seedHex, 'a', 'casual')  → 'me' | 'ai' | 'draw'
  *
- * `cards` is the POOL in a FIXED order, each { a, d, h, s } (integer stats). The
+ * `cards` is the POOL in a FIXED order, each { a, d, h, s } (integer stats:
+ * a = STRIKE, d = GUARD, h = SPIRIT, s = CHAOS, from the 420 stat cards). The
  * client and server must pass the identical array so the seeded shuffle matches.
  */
 export const DECK_SIZE = 21;
@@ -41,7 +42,9 @@ export function simulate(cards, seedHex, stat, mode) {
   let ai = order.slice(DECK_SIZE, TOTAL).map((i) => cards[i]);
   let pile = [];
   let turn = "me";
-  const ld = (c) => ((c[stat] % 10) + 10) % 10;
+  // 11-30 (the 420 stat cards): a match is the SAME NUMBER on the live stat. The old "same last digit" broke:
+  // every Strike/Guard/Spirit/Chaos ends in 0 or 5, so half the flips matched. Same number = 8–14% a flip.
+  const ld = (c) => c[stat];
   let guard = 0; const GUARD = 500000;
 
   // ── one resolveFlip, mutating the deck + pile in place (faithful to the page) ──

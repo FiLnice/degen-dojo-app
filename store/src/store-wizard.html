@@ -10,6 +10,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ore-tools.css">
+<style>/* owner 11-26: tile strategy as a 2x2: Solo only, Split only, All 25, Custom */
+.seg.seg4{grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.seg.seg4 button+button{border-left:0}
+.seg.seg4 button{padding:10px 4px}
+</style>
 </head>
 <body>
 <div id="ddnav-mount"></div>
@@ -19,7 +24,7 @@
       <h1>ORE <span>Wizard</span></h1>
       <p class="sub">Plan a run before you mine: solo odds, split drip, Motherlode share and the real SOL cost. Math follows ORE's on-chain rules.</p>
     </div>
-    <div class="hdr-r"><div class="status" id="liveStatus"><span class="dot"></span><span id="liveText">Loading live data…</span></div><a class="btn ghost" href="/oreparties/">ORE Parties</a><a class="btn" href="/mine">Start mining</a></div>
+    <div class="hdr-r"><div class="status" id="liveStatus"><span class="dot"></span><span id="liveText">Loading live data…</span></div><a class="btn ghost" href="/tools/ore-party/">ORE Parties</a><a class="btn" href="/mine">Start mining</a></div>
   </header>
 
   <div class="grid">
@@ -32,8 +37,9 @@
       </div>
       <div class="field">
         <label>Tile strategy</label>
-        <div class="seg" role="group" aria-label="Tile strategy">
+        <div class="seg seg4" role="group" aria-label="Tile strategy">
           <button type="button" data-preset="solo" aria-pressed="false">Solo only</button>
+          <button type="button" data-preset="split" aria-pressed="false">Split only</button>
           <button type="button" data-preset="all" aria-pressed="true">All 25</button>
           <button type="button" data-preset="custom" aria-pressed="false">Custom</button>
         </div>
@@ -45,13 +51,13 @@
       <div class="field">
         <label for="budget">SOL budget for this run</label>
         <input type="number" id="budget" step="0.1" min="0" value="1.5">
-        <small>On /mine, 1% of this is the miner fee. These results include it.</small>
+        <small>On /mine, 2.4% of this is the miner fee. These results include it.</small>
       </div>
       <div class="row2">
         <div class="field"><label for="minMl">Min Motherlode (ORE)</label><input type="number" id="minMl" min="0" step="10" value="0"></div>
         <div class="field"><label for="maxMl">Max Motherlode (ORE)</label><input type="number" id="maxMl" min="0" step="10" value="140"></div>
       </div>
-      <p class="note">Only counts rounds with the Motherlode in this range. Max 0 means no limit. On /mine, Steady stops above 140, Split only and Solo hunter above 90, Motherlode starts at 100 and Nonstop has no limit; Custom on /mine and ORE Parties set their own range.</p>
+      <p class="note">Only counts rounds with the Motherlode in this range. Max 0 means no limit. On /mine, Steady stops above 140, Split only above 120, Solo hunter above 60, Motherlode starts at 100 and Nonstop has no limit; Custom on /mine and ORE Parties set their own range.</p>
 
       <h3>Market right now</h3>
       <p class="note" id="marketNote">The gold numbers are live and update on their own.</p>
@@ -85,7 +91,7 @@
         <div class="sumrow"><span>Average with lucky hits</span><b class="gold" id="sAvg">—</b></div>
         <div class="sumrow"><span>Mining time</span><b id="sTime">—</b></div>
         <div class="sumrow"><span>Motherlode range <em>(share of rounds you mine)</em></span><b id="sLimit">—</b></div>
-        <div class="sumrow"><span>SOL used up <em>(with the 1% fee)</em></span><b id="sSol">—</b></div>
+        <div class="sumrow"><span>SOL used up <em>(with the 2.4% fee)</em></span><b id="sSol">—</b></div>
         <div class="sumrow"><span>Value back per SOL <em>(holding uORE)</em></span><b id="sEdge">—</b></div>
         <div class="sumrow"><span>Value back per SOL <em>(if you claim)</em></span><b id="sEdgeC">—</b></div>
         <p class="msg" id="sWarn"></p>
@@ -291,7 +297,7 @@
   const RECS = [
     {name:"Steady stacker", goal:"uORE every few rounds. Lowest chance of ending with nothing.", S:10,P:15,cap:200,days:3},
     {name:"Balanced", goal:"Some drip, better solo odds than all 25 tiles.", S:10,P:5,cap:140,days:2.5},
-    {name:"Solo hunter", goal:"All SOL on solo tiles, mining only while pots are smaller.", S:10,P:0,cap:90,days:2},
+    {name:"Solo hunter", goal:"All SOL on solo tiles, mining only while pots are smaller.", S:10,P:0,cap:60,days:2},
     {name:"Cheap rounds only", goal:"Most solos per SOL. Only mines while the Motherlode is under 50, so it runs slowly.", S:10,P:0,cap:50,days:3},
     {name:"Quick shot", goal:"Bigger tiles, answer within a few hours. Same odds per SOL, just faster.", S:10,P:0,cap:90,days:0.25},
   ];
@@ -360,12 +366,13 @@
   segBtns.forEach(b=>b.addEventListener("click",()=>{
     segBtns.forEach(x=>x.setAttribute("aria-pressed", x===b?"true":"false"));
     if(b.dataset.preset==="solo"){ $("soloTiles").value=10; $("splitTiles").value=0; }
+    if(b.dataset.preset==="split"){ $("soloTiles").value=0; $("splitTiles").value=15; }
     if(b.dataset.preset==="all"){ $("soloTiles").value=10; $("splitTiles").value=15; }
     render();
   }));
   ["soloTiles","splitTiles"].forEach(id=>$(id).addEventListener("input",()=>{
     const S=+$("soloTiles").value, P=+$("splitTiles").value;
-    const which = S===10&&P===0?"solo":S===10&&P===15?"all":"custom";
+    const which = S===10&&P===0?"solo":S===0&&P===15?"split":S===10&&P===15?"all":"custom";
     segBtns.forEach(x=>x.setAttribute("aria-pressed", x.dataset.preset===which?"true":"false"));
   }));
   document.querySelectorAll("#inputs input").forEach(i=>i.addEventListener("input",render));

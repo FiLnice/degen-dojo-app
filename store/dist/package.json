@@ -2,6 +2,7 @@
   "private": true,
   "dependencies": {
     "@netlify/blobs": "10.7.13",
-    "bs58": "^6.0.0"
+    "bs58": "^6.0.0",
+    "@resvg/resvg-wasm": "2.6.2"
   }
 }

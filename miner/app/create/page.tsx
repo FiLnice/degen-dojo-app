@@ -31,14 +31,27 @@ const ADDRESS = /[1-9A-HJ-NP-Za-km-z]{32,44}/g;
 type ReqBody = {
   name: string; contact: string; website: string; collection: string;
   degens: { name: string; image: string; mint: string }[]; payer: string;
+  /** the collection's payout wallet: it gets 1.2% of every deposit on the miner (owner 2026-11-16) */
+  wallet?: string;
 };
+/** a real wallet address (on the ed25519 curve, so someone holds its key), or null */
+function walletOk(v: string): boolean {
+  const t = v.trim();
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t)) return false;
+  try {
+    return PublicKey.isOnCurve(new PublicKey(t).toBytes());
+  } catch {
+    return false;
+  }
+}
 /** The payer commits to the exact request inside the payment: memo "ddminer:<this hash>". The store accepts a
  *  request only when its own hash is in that memo (front-run guard) — MUST match minerRequestHash in
  *  bulkitor/scripts/store-miner-core.mjs: sha256 of this JSON, first 32 hex characters. */
 async function requestHash(b: ReqBody): Promise<string> {
   const s = (v: unknown) => String(v ?? "").trim();
   const tiles = b.degens.map((d) => [s(d.mint), s(d.image)]);
-  const data = new TextEncoder().encode(JSON.stringify([2, s(b.name), s(b.contact), s(b.website), s(b.collection), s(b.payer), tiles]));
+  // version 3 (2026-11-16) adds the payout wallet
+  const data = new TextEncoder().encode(JSON.stringify([3, s(b.name), s(b.contact), s(b.website), s(b.collection), s(b.wallet), s(b.payer), tiles]));
   const dig = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
   return Array.from(dig, (x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
@@ -164,6 +177,7 @@ function RequestForm({ onSubmitted }: { onSubmitted: (id: string) => void }) {
     }
   });
   const [website, setWebsite] = useState("");
+  const [payout, setPayout] = useState("");
   const [paste, setPaste] = useState("");
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [tiles, setTiles] = useState<Tile[]>([]);
@@ -254,7 +268,8 @@ function RequestForm({ onSubmitted }: { onSubmitted: (id: string) => void }) {
     else void loadHashlist(listMints, ++pasteRun.current);
   }
 
-  const infoValid = name.trim() && contact.trim() && tiles.length === SQUARES;
+  const payoutValid = walletOk(payout);
+  const infoValid = name.trim() && contact.trim() && payoutValid && tiles.length === SQUARES;
   const canPay = connected && !!operatorKey && infoValid && !busy;
   const paying = busy === "pay" || busy === "confirm" || busy === "submit";
 
@@ -289,6 +304,7 @@ function RequestForm({ onSubmitted }: { onSubmitted: (id: string) => void }) {
         contact: contact.trim(),
         website: website.trim(),
         collection: collectionAddr,
+        wallet: payout.trim(),
         degens: tiles.map((t) => ({ name: t.name, image: t.image, mint: t.mint })),
         payer: publicKey.toBase58(),
       };
@@ -361,8 +377,8 @@ function RequestForm({ onSubmitted }: { onSubmitted: (id: string) => void }) {
           <p className="text-xs text-stone-400">
             Paste your collection address or hashlist to see how it will look on the grid. Like it? Fill in your details below, pay
             the one-time <span className="text-amber-300">{SETUP_FEE_ORE} ORE</span> setup fee and we&apos;ll host it at{" "}
-            <span className="text-stone-200">store.degendojo.xyz/m/your-name</span>, ready to embed on your own website. Miners pay
-            the same 1% fee as on our own miner.
+            <span className="text-stone-200">store.degendojo.xyz/m/your-name</span>, ready to embed on your own website. You get
+            1.2% of every deposit on your miner, paid straight to your wallet in the same transaction.
           </p>
           <textarea
             value={paste}
@@ -403,6 +419,8 @@ function RequestForm({ onSubmitted }: { onSubmitted: (id: string) => void }) {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Collection name (e.g. Cool Apes)" className={field} />
         <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Contact — email / X / Discord (so we can reach you)" className={field} />
         <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="Your website (optional)" className={field} />
+        <input value={payout} onChange={(e) => setPayout(e.target.value)} placeholder="Payout wallet: gets 1.2% of every deposit" className={field} spellCheck={false} autoComplete="off" />
+        {payout.trim() && !payoutValid && <p className="text-xs text-amber-300">That isn&apos;t a Solana wallet address.</p>}
       </section>
 
       {/* pay */}

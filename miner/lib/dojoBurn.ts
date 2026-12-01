@@ -13,7 +13,7 @@ export type Rpc = (method: string, params: unknown) => Promise<any>; // eslint-d
 export type DojoBurnApi = {
   makeRpc: (url: string, opts?: { onRetry?: (attempt: number, ms: number, method: string) => void }) => Rpc;
   scan: (rpc: Rpc, owner: string, step?: (s: string) => void) => Promise<ScanOut>;
-  // opts.fee false: no 1% Dojo fee on these (Burn to Mine pays its one fee on the mining deposit)
+  // opts.fee false: no Sweep fee on these (Burn to Mine pays its one Dojo fee on the mining deposit)
   planBurns: (rpc: Rpc, owner: string, nfts: BurnNft[], step?: (s: string) => void, opts?: { fee?: boolean }) => Promise<Plan>;
   planCloses: (rpc: Rpc, owner: string, empties: unknown[], step?: (s: string) => void, opts?: { fee?: boolean }) => Promise<Plan>;
   finalize: (rpc: Rpc, owner: string, batches: Batch[]) => Promise<web3.VersionedTransaction[]>;

@@ -2,20 +2,22 @@
 <title>Degen Dojo Reserve</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#100c08;--pan:#1b1510;--pan2:#241d15;--line:#3a2f22;--gold:#e8b84b;--goldd:#c8962a;--ink:#ece4d6;--ink2:#f6efe2;--mut:#9c8f7d;--grn:#7bb26a;--red:#c1443a;
-  /* chart series — validated (dataviz validator, dark, surface #1b1510): SOL · ORE · GRAMS/top token · other tokens */
-  --s-wal:#9085e9;--s-sol:#3987e5;--s-ore:#d95926;--s-tok:#199e70;--s-oth:#c98500;}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 50% -10%,#20180f,#100c08 60%);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+:root{--bg:#0a0a0c;--pan:#141417;--pan2:#0f0f12;--line:rgba(217,180,90,.16);--line2:rgba(217,180,90,.45);--gold:#d9b45a;--goldd:#b8923c;--ink:#f4f0ea;--ink2:#fbf8f2;--mut:#908c86;--grn:#7bb26a;--red:#c32f33;
+  --display:"DD Display","Dela Gothic One","Arial Black",Impact,sans-serif;color-scheme:dark;
+  /* chart series, owner 11-22 Enamel Pin: ORE = DD red, SOL = gold, top token = ivory, other tokens = bronze, treasury wallet = slate */
+  --s-wal:#6d7682;--s-sol:#d9b45a;--s-ore:#c32f33;--s-tok:#e6dcc8;--s-oth:#9a6b2c;}
+@font-face{font-family:"DD Display";src:url(https://fonts.gstatic.com/s/delagothicone/v19/hESp6XxvMDRA-2eD0lXpDa6QkBA2QkEI.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap;size-adjust:84%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 50% -10%,rgba(195,47,51,.09),#0a0a0c 60%) #0a0a0c;color:var(--ink);font-family:Inter,system-ui,sans-serif}
 .wrap{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
 .hero{text-align:center;margin-bottom:22px}
-h1{font-family:Teko;font-weight:700;font-size:38px;margin:0;background:linear-gradient(180deg,#f4e2b4,var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.sub{color:var(--mut);font-size:13px;margin:2px auto 0;max-width:620px}
+h1{font:400 clamp(30px,5vw,46px)/1.05 var(--display);letter-spacing:.5px;text-transform:uppercase;margin:0;color:var(--ink);text-wrap:balance}
+.sub{color:var(--mut);font-size:13px;margin:8px auto 0;max-width:620px}
 /* headline numbers — big, centred, no boxes (ORE-reserve style) */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;text-align:center;padding:18px 0 22px;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;text-align:center;padding:20px 0 22px;border-top:1px solid var(--line)}
 .stat{display:flex;flex-direction:column;align-items:center;min-width:0}
 .stat .v{font-weight:700;font-size:30px;line-height:1.1;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
 .stat .v img{width:24px;height:24px;border-radius:50%}
-.stat .k{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);border-bottom:1px dashed rgba(156,143,125,.55);cursor:help}
+.stat .k{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);border-bottom:1px dashed rgba(144,140,134,.55);cursor:help}
 /* last 7 days: the same look, one size down */
 .flow{text-align:center;padding:0 0 22px;margin-top:-6px}
 .flowh{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
@@ -27,17 +29,17 @@ h1{font-family:Teko;font-weight:700;font-size:38px;margin:0;background:linear-gr
 /* Assets | Wallets toggle */
 .seg{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
 .seg button{font-family:Inter;font-size:13px;font-weight:600;color:var(--mut);background:transparent;border:1px solid transparent;border-radius:999px;padding:7px 18px;cursor:pointer}
-.seg button.on{color:var(--ink2);border-color:rgba(236,228,214,.55)}
+.seg button.on{color:var(--gold);border-color:var(--line2)}
 .seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
 /* the composition chart */
 .bar{display:flex;gap:2px;height:46px;border-radius:6px;overflow:hidden;background:var(--pan)}
 /* a segment, in the Assets bar and in each Wallets row */
 .sg{min-width:3px;height:100%;position:relative;cursor:pointer;transition:filter .12s}
 .sg:hover,.sg:focus-visible{filter:brightness(1.18);outline:none}
-.sg span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);pointer-events:none}
+.sg span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.55);pointer-events:none}
 .wrow{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;align-items:center;gap:12px;padding:8px 0}
-.wrow+.wrow{border-top:1px dashed rgba(58,47,34,.7)}
+.wrow+.wrow{border-top:1px dashed var(--line)}
 .wrow .wn{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wrow .wt{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink2)}
 .wrow .track{height:30px;display:flex;gap:2px;border-radius:5px;overflow:hidden}
@@ -46,35 +48,41 @@ h1{font-family:Teko;font-weight:700;font-size:38px;margin:0;background:linear-gr
 .hy{display:flex;flex-direction:column;justify-content:space-between;height:220px;font-size:10.5px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;transform:translateY(-6px)}
 .hplot{position:relative;height:220px}
 .hgrid{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
-.hgrid i{display:block;border-top:1px solid rgba(58,47,34,.6)}
+.hgrid i{display:block;border-top:1px solid rgba(217,180,90,.1)}
 .hcols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:0}
 .hcol{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;cursor:pointer;outline:none}
 .hstack{width:100%;display:flex;flex-direction:column-reverse;gap:0}
 .hs{width:100%;min-height:1px;transition:filter .12s}
 .hcol:hover .hs,.hcol:focus-visible .hs{filter:brightness(1.18)}
-.hs.mine{background:#8a7a62;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px)}
+.hs.mine{background:#4a4740;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px)}
 .hx{grid-column:2;position:relative;height:18px;margin-top:6px;font-size:10.5px;color:var(--mut)}
 .hx span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .hnote{color:var(--mut);font-size:11.5px;text-align:center;margin-top:10px}
-.legend .sw.mine{background:#8a7a62;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 2px,transparent 2px 5px)}
+.legend .sw.mine{background:#4a4740;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 2px,transparent 2px 5px)}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:16px}
 .legend .li{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink)}
 .legend .sw{width:11px;height:11px;border-radius:3px;flex:none}
 .legend .li small{color:var(--mut)}
-.tip{position:fixed;z-index:50;pointer-events:none;background:#0d0a07;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;color:var(--ink);box-shadow:0 10px 24px -8px rgba(0,0,0,.8);max-width:260px;display:none}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#0a0a0c;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:12px;color:var(--ink);box-shadow:0 10px 24px -8px rgba(0,0,0,.8);max-width:260px;display:none}
 .tip b{color:var(--ink2)}.tip .tm{color:var(--mut)}
 /* wallet detail cards */
-.h2{font-family:Teko;font-weight:600;font-size:24px;color:#f0e6d2;margin:26px 0 10px}
-.wallets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.h2{font:400 20px/1.15 var(--display);text-transform:uppercase;letter-spacing:.6px;color:var(--ink);margin:30px 0 12px}
+.nfts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.nft{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);min-width:0}
+.nft img,.nft .ph{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--line)}
+.nft span:last-child{font:600 12px/1.25 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nft:hover img{filter:brightness(1.1)}
+.nftsN{font:600 13px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut,#a8a29e);margin-left:8px}
+.wallets{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .wh{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
-.wl{font-family:Cinzel,serif;font-weight:900;font-size:15px;letter-spacing:.06em;color:#f2e6cc}
+.wh .wl{font:400 15px/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
 .tag{flex:none;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid rgba(123,178,106,.45);color:var(--grn)}
 .role{color:var(--mut);font-size:12.5px;margin:4px 0 10px;line-height:1.45}
 .addr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.addr code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#d8ccb4;background:var(--pan2);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
-.mini{font-size:11.5px;color:var(--gold);background:transparent;border:1px solid rgba(201,151,58,.45);border-radius:7px;padding:4px 9px;cursor:pointer;text-decoration:none;font-family:Inter}
-.mini:hover{background:rgba(201,151,58,.12)}
-.row{display:flex;align-items:center;gap:9px;padding:8px 0;min-width:0;border-top:1px dashed rgba(58,47,34,.7)}
+.addr code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#d6d0c6;background:var(--pan2);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+.mini{font-size:11.5px;color:var(--gold);background:transparent;border:1px solid var(--line2);border-radius:7px;padding:4px 9px;cursor:pointer;text-decoration:none;font-family:Inter}
+.mini:hover{background:rgba(217,180,90,.12)}
+.row{display:flex;align-items:center;gap:9px;padding:8px 0;min-width:0;border-top:1px dashed var(--line)}
 .row .sw{width:9px;height:9px;border-radius:2px;flex:none}
 .row .nm{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .nm small{color:var(--mut);margin-left:5px}
@@ -90,7 +98,7 @@ h1{font-family:Teko;font-weight:700;font-size:38px;margin:0;background:linear-gr
 <div class="wrap">
   <header class="hero">
     <h1>Degen Dojo Reserve</h1>
-    <p class="sub">What the Dojo holds, read live from the chain — nothing here is typed in by hand.</p>
+    <p class="sub">What the Dojo holds, read live from the chain. Nothing here is typed in by hand.</p>
   </header>
 
   <section class="stats" aria-label="Reserve totals">
@@ -109,13 +117,15 @@ h1{font-family:Teko;font-weight:700;font-size:38px;margin:0;background:linear-gr
   <section class="card" aria-label="What the Reserve is made of">
     <div id="chart"><div class="muted" style="text-align:center">Reading the chain…</div></div>
     <div class="legend" id="legend"></div>
-    <div class="hnote">Tracks 2 wallets: the Treasury wallet (shamanchef.sol · 5w55…MuWp) and the Old wallet (ED3G…vwJe).</div>
+    <div class="hnote">Tracks the Treasury wallet (shamanchef.sol · 5w55…MuWp).</div>
   </section>
 
-  <h2 class="h2">Wallets</h2>
+  <h2 class="h2">NFTs in the Reserve <small class="nftsN" id="nftsN"></small></h2>
+  <section class="card" aria-label="NFTs the Reserve holds"><div id="nfts"><div class="muted">Reading the chain…</div></div></section>
+
+  <h2 class="h2">Wallet</h2>
   <div class="wallets" id="wallets"></div>
   <div class="foot">Prices: Jupiter. Unrefined ORE (uORE) is valued after ORE's 10% claim fee. <span id="stamp"></span></div>
-  <div class="foot"><a href="/repair/" style="color:var(--gold)">Repair a card</a></div>
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
@@ -125,7 +135,9 @@ const SOL_MINT = 'So11111111111111111111111111111111111111112', ORE_MINT = 'oreo
 const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
 // names that must never fall back to an address if the token lookup hiccups
 const KNOWN = { [ORE_MINT]: 'ORE', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v': 'USDC', 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3': 'SKR',
-  'G1jonmoSEbMJSwEg1AmgDAJq2utmuBSZct8oqttBf9rT': 'GRAMS' };
+  'G1jonmoSEbMJSwEg1AmgDAJq2utmuBSZct8oqttBf9rT': 'GRAMS',
+  // stORE (staked ORE, the Reserve's own share — owner 2026-11-05: "in the reserve it does not show the value of stORE")
+  'storenSbvkfzircixnaosc5CbzNZVrHJ6S3EKrS1yqR': 'stORE' };
 // Only these are VALUED on the public Reserve (security review 2026-10-23, L5): anyone can airdrop a token with a thin
 // pool and a high quote to the Reserve wallets — it is still listed, but never counted in the Reserve's value.
 const VALUED = new Set([SOL_MINT, ...Object.keys(KNOWN)]);
@@ -133,9 +145,8 @@ const ORE_ICON = 'https://wsrv.nl/?url=https%3A%2F%2Fore.com%2Fassets%2Ficon.png
 // `miner` = the wallet's ORE v3 miner account, PDA(["miner", wallet], oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv)
 const WALLETS = [
   { addr: '5w55F58ia3H71QjBD9bYvNQF2DcNu8K3AfJj9A4WMuWp', miner: '7SSYaNT1iAh2L5WbwmJ4vNeQ2RGnSDumn98k8naFBGDD', auto: '7u53XF8q8Axoy9gtFAqEGeZHCFnEevwRhogrM3qKsmce', label: 'Treasury wallet', tag: 'shamanchef.sol',
-    role: 'Where the Dojo’s income lands: Claim and mining fees, coin buys, royalties and the Burn Raffle — and where prizes are paid from. Send to shamanchef.sol.' },
-  { addr: 'ED3GMCfoX3XNvavnWADvd6oCsohGg1ukdhv3PaUpvwJe', miner: 'Gus9HWzX9x6oKvWr1Z6GyoV4TBUAPLAhDV5X8He4K5ws', auto: '2nYhMAbfLKtNQhRtJcaWBv5SaFUm8GGjbz7DKowFPpwZ', label: 'Old wallet', tag: 'Retired',
-    role: 'The Dojo’s first wallet — retired. It only holds the ORE it mined.' },
+    role: 'Where the Dojo’s income lands: Claim and mining fees, coin buys, royalties and the Burn Raffle. Prizes are paid from here too. Send to shamanchef.sol.' },
+  // owner 11-27: the Old wallet (ED3G…vwJe) is no longer shown
 ];
 // chart categories, fixed order + colour (colour follows the asset, never its rank)
 const CATS = [
@@ -194,14 +205,14 @@ function decodeAuto(b64) {
 async function load(w) {
   const [lamports, ...tas] = await Promise.all([rpc('getBalance', [w.addr]),
     ...TOKEN_PROGRAMS.map((programId) => rpc('getTokenAccountsByOwner', [w.addr, { programId }, { encoding: 'jsonParsed' }]))]);
-  const fung = {};
+  const fung = {}, nfts = [];
   for (const res of tas) for (const x of ((res && res.value) || [])) {
     const info = x.account.data.parsed.info, ta = info.tokenAmount;
     if (!ta || ta.amount === '0') continue;
-    if (ta.decimals === 0 && ta.amount === '1') continue;   // NFTs aren't part of the Reserve view
+    if (ta.decimals === 0 && ta.amount === '1') { nfts.push(info.mint); continue; }   // NFTs: listed in their own section, not valued
     fung[info.mint] = (fung[info.mint] || 0) + Number(ta.uiAmountString || ta.uiAmount || 0);
   }
-  return { sol: (lamports && lamports.value != null ? lamports.value : lamports) / 1e9, fung, mined: null };
+  return { sol: (lamports && lamports.value != null ? lamports.value : lamports) / 1e9, fung, nfts, mined: null };
 }
 
 let VIEW = 'assets', MODEL = null;   // both views draw the 30-day mountain; VIEW picks its layers (assets | wallets)
@@ -228,13 +239,13 @@ function buildHistory(daily, px) {
 }
 // the layers each view stacks (bottom → top); the Old wallet / mining layer is striped: a constant at today's level
 const LAYERS = {
-  assets: () => [{ id: 'mine', name: 'Mining · today’s level', cls: 'mine', key: 'v' }, ...CATS.map((c) => ({ id: c.id, name: MODEL.cats[c.id].name, color: c.color, key: 'v' }))],
+  assets: () => [{ id: 'mine', name: 'uORE', cls: 'mine', key: 'v' }, ...CATS.map((c) => ({ id: c.id, name: MODEL.cats[c.id].name, color: c.color, key: 'v' }))],
   wallets: () => [{ id: 'old', name: 'Old wallet · today’s level', cls: 'mine', key: 'w' }, { id: 'treasury', name: 'Treasury wallet', color: 'var(--s-wal)', key: 'w' }],
 };
 function renderHistory() {
   const H = MODEL.hist;
   if (!H) { $('chart').innerHTML = '<div class="muted" style="text-align:center">Reading the last 30 days…</div>'; $('legend').innerHTML = ''; return; }
-  if (!H.length) { $('chart').innerHTML = '<div class="muted" style="text-align:center">Couldn’t read the chart right now — try again in a minute.</div>'; $('legend').innerHTML = ''; return; }
+  if (!H.length) { $('chart').innerHTML = '<div class="muted" style="text-align:center">Couldn’t read the chart right now. Try again in a minute.</div>'; $('legend').innerHTML = ''; return; }
   const layers = LAYERS[VIEW]().filter((l) => H.some((d) => d[l.key][l.id] > 0));
   const yMax = niceMax(Math.max(...H.map((d) => d.total), 0));
   const n = H.length, labelEvery = 5;
@@ -248,14 +259,14 @@ function renderHistory() {
       <div class="hy">${ticks}</div>
       <div class="hplot"><div class="hgrid"><i></i><i></i><i></i><i></i></div><div class="hcols">${cols}</div></div>
       <div class="hx">${xs}</div></div>
-    <div class="hnote">${n < 2 ? 'The mountain builds up day by day. ' : ''}One column per day for the last 30 days — the Reserve at the end of each day (UTC), valued at today’s prices. Mined ORE and SOL working in ORE mining are shown at today’s level (striped).${MODEL.histPartial ? ' Still reading older days — refresh in a minute.' : ''}</div>`;
+    <div class="hnote">${n < 2 ? 'The mountain builds up day by day. ' : ''}One column per day for the last 30 days: the Reserve at the end of each day (UTC), valued at today’s prices. Mined ORE and SOL working in ORE mining are shown at today’s level (striped).${MODEL.histPartial ? ' Still reading older days — refresh in a minute.' : ''}</div>`;
   $('legend').innerHTML = layers.map((l) => `<div class="li"><span class="sw${l.cls ? ' ' + l.cls : ''}"${l.color ? ` style="background:${l.color}"` : ''}></span>${esc(l.name)} <small>${usd(last[l.key][l.id] || 0)} today</small></div>`).join('');
 }
 function histTip(i) {
   const d = MODEL.hist[i];
   const lines = VIEW === 'wallets'
     ? [{ id: 'treasury', name: 'Treasury wallet' }, { id: 'old', name: 'Old wallet (today’s level)' }].filter((l) => d.w[l.id] > 0).map((l) => `${esc(l.name)}: ${usd(d.w[l.id])}`)
-    : [{ id: 'oth', name: 'Other tokens' }, { id: 'tok', name: MODEL.cats.tok.name }, { id: 'ore', name: 'ORE' }, { id: 'sol', name: 'SOL' }, { id: 'mine', name: 'Mining (today’s level)' }]
+    : [{ id: 'oth', name: 'Other tokens' }, { id: 'tok', name: MODEL.cats.tok.name }, { id: 'ore', name: 'ORE' }, { id: 'sol', name: 'SOL' }, { id: 'mine', name: 'uORE' }]
     .filter((l) => d.v[l.id] > 0).map((l) => `${esc(l.name)}: ${usd(d.v[l.id])}${l.id !== 'mine' && l.id !== 'oth' && d.amt[l.id] ? ` <span class="tm">(${fmt(d.amt[l.id], l.id === 'tok' ? 0 : 4)})</span>` : ''}`);
   return `<b>${esc(dayLabel(d.day))}</b><br>${lines.join('<br>')}<br><b>Total ${usd(d.total)}</b> <span class="tm">at today’s prices</span>`;
 }
@@ -288,6 +299,25 @@ function panel(w, body) {
 }
 const row = (color, name, amt, val, note) => `<div class="row"><span class="sw" style="background:${color}"></span><div class="nm">${name}${note ? `<small>${note}</small>` : ''}</div><div class="am">${amt}${val ? `<small>${usd(val)}</small>` : ''}</div></div>`;
 
+// owner 11-24: the NFTs the Reserve holds. Degen Dojo pieces are shown with their art; anything else (airdrops, spam)
+// is only counted, never shown or linked. Read-only, from the same token accounts as above + one DAS batch per 100.
+const DD_COLL = '2m9DupVeheZ5vfuXZxqV3KSQ7HnVDk2tG6ouH1ZnLwYb';
+async function renderNfts(ok) {
+  const mints = [...new Set(ok.flatMap((r) => r.nfts || []))];
+  if (!mints.length) { $('nfts').innerHTML = '<div class="muted">The Reserve holds no NFTs right now.</div>'; return; }
+  const list = await assets(mints);
+  const dd = list.filter((a) => (a.grouping || []).some((g) => g.group_key === 'collection' && g.group_value === DD_COLL) && !a.burnt);
+  const other = mints.length - dd.length;
+  dd.sort((a, b) => String((a.content && a.content.metadata && a.content.metadata.name) || '').localeCompare(String((b.content && b.content.metadata && b.content.metadata.name) || ''), 'en', { numeric: true }));
+  const img = (a) => { const f = ((a.content && a.content.files) || [])[0] || {}; const u = f.cdn_uri || (a.content && a.content.links && a.content.links.image) || f.uri || '';
+    return /^https:\/\//.test(u) ? u : ''; };
+  $('nftsN').textContent = dd.length ? `${dd.length} Degen Dojo piece${dd.length === 1 ? '' : 's'}` : '';
+  $('nfts').innerHTML = (dd.length ? `<div class="nfts">${dd.map((a) => { const nm = (a.content && a.content.metadata && a.content.metadata.name) || short(a.id), u = img(a);
+    return `<a class="nft" href="https://solscan.io/token/${esc(a.id)}" target="_blank" rel="noopener" title="${esc(nm)}">${u ? `<img src="${esc(u)}" alt="${esc(nm)}" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<span>${esc(nm)}</span></a>`; }).join('')}</div>`
+    : '<div class="muted">No Degen Dojo pieces in the Reserve right now.</div>') +
+    (other > 0 ? `<div class="hnote">+ ${other} other NFT${other === 1 ? '' : 's'} (airdrops and others), not shown.</div>` : '');
+}
+
 async function main() {
   $('wallets').innerHTML = WALLETS.map((w) => panel(w, '<div class="muted">Loading…</div>')).join('');
   const [results, minerAccs] = await Promise.all([
@@ -305,6 +335,7 @@ async function main() {
     if (r.mined && r.mined.roundId !== cur) r.mined.solPlaced = 0;
   });
   const ok = results.filter((r) => !r.error);
+  renderNfts(ok).catch(() => { $('nfts').innerHTML = '<div class="muted">Couldn’t read the NFTs right now.</div>'; });
   const fungMints = [...new Set(ok.flatMap((r) => Object.keys(r.fung)))];
   const [meta, px] = await Promise.all([assets(fungMints), prices([SOL_MINT, ORE_MINT, ...fungMints])]);
   const tok = {};
@@ -398,11 +429,11 @@ async function main() {
 // ── last 7 days: in by source + out (from /api/reserve; amounts per mint, priced here) ──
 // one row per thing people do (owner 2026-11-02); Pot tips and plain transfers are not shown (not the Dojo's income)
 const FLOW = [
-  { id: 'sweep', label: 'Claim', keys: ['sweep'], tip: 'Claim (Dojo Sweep): the 1% fee on closes and burns, the 0.01 ORE GemFarm rescue fee, and tips sent from Claim.' },
-  { id: 'mining', label: 'Mine', keys: ['mining'], tip: 'The 1% Dojo fee on /mine deposits, Burn to Mine and whitelabel miners — 100% to the Reserve.' },
+  { id: 'sweep', label: 'Claim', keys: ['sweep'], tip: 'Claim (Dojo Sweep): the 1.2% fee on closes and burns, the 0.01 ORE GemFarm rescue fee, and tips sent from Claim.' },
+  { id: 'mining', label: 'Mine', keys: ['mining'], tip: 'ORE DOJO’s fee on mining deposits, Burn to Mine and whitelabel miners (2.4%; a whitelabel collection gets 1.2% of it directly). It lands in this wallet but counts as running costs, not Reserve, since 24 Nov 2026 (half Reserve 16–24 Nov).' },
   { id: 'coins', label: 'Coin buys', keys: ['coins'], tip: 'Game coins bought with ORE, SKR or SOL (purchases the store verified).' },
   { id: 'royalties', label: 'Royalties', keys: ['royalties'], tip: 'Creator royalties from Degen Dojo sales: our store, Magic Eden, Tensor.' },
-  { id: 'raffle', label: 'Burn Raffle', keys: ['raffle'], tip: 'Rent holders burned into the Burn Raffle — 88% is the raffle’s prize, 12% stays with the Reserve.' },
+  { id: 'raffle', label: 'Burn Raffle', keys: ['raffle'], tip: 'Rent holders burned into the Burn Raffle. 88% is the raffle’s prize, 12% stays with the Reserve.' },
   { id: 'repairs', label: 'Card repairs', keys: ['repairs'], tip: 'Card repairs, 0.05 ORE a card (0.01 before 3 Nov 2026).' },
   { id: 'jpeg', label: 'JPEG DOJO', keys: ['jpeg'], tip: 'Fighters brought in from the JPEG DOJO wall: their bounty in ORE. 88% Reserve, 12% running the Dojo.' },
   { id: 'whitelabel', label: 'Whitelabel miners', keys: ['whitelabel'], tip: 'Setup fees for whitelabel miners (5 ORE each).' },
@@ -411,8 +442,8 @@ async function loadFlow(px, tok) {
   let j;
   try { const r = await fetch('/api/reserve'); j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status)); }
   catch (e) {
-    $('flow').innerHTML = ''; $('flowNote').textContent = 'Couldn’t read the last week right now — try again in a minute.';
-    MODEL.hist = []; $('chart').innerHTML = '<div class="muted" style="text-align:center">Couldn’t read the history right now — try again in a minute.</div>';
+    $('flow').innerHTML = ''; $('flowNote').textContent = 'Couldn’t read the last week right now. Try again in a minute.';
+    MODEL.hist = []; $('chart').innerHTML = '<div class="muted" style="text-align:center">Couldn’t read the history right now. Try again in a minute.</div>';
     return;
   }
   const src = j.sources || {};
@@ -434,8 +465,8 @@ async function loadFlow(px, tok) {
       + '<div class="a">' + esc(detail || '—') + '</div></div>';
   }).join('');
   const team = sum(['team']), tv = value(team);
-  $('flowNote').textContent = (tv ? 'Also in: ' + usd(tv) + ' moved over by the Dojo team (' + words(team, 1) + ') — not income. ' : '')
-    + (j.partial ? 'Still reading older transactions — refresh in a minute for the full week.' : '');
+  $('flowNote').textContent = (tv ? 'Also in: ' + usd(tv) + ' moved over by the Dojo team (' + words(team, 1) + ', not income). ' : '')
+    + (j.partial ? 'Still reading older transactions. Refresh in a minute for the full week.' : '');
 }
 
 document.addEventListener('click', (e) => {

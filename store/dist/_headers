@@ -7,12 +7,20 @@
   Cache-Control: public, max-age=31536000, immutable
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+/*.txt
+  Cache-Control: public, max-age=0, must-revalidate
 /mine
   Cache-Control: public, max-age=0, must-revalidate
 /mine/vault
   Cache-Control: public, max-age=0, must-revalidate
   X-Robots-Tag: noindex, nofollow
+/mine/lock
+  Cache-Control: public, max-age=0, must-revalidate
+/mine/easy
+  Cache-Control: public, max-age=0, must-revalidate
 /mine/burn
+  Cache-Control: public, max-age=0, must-revalidate
+/mine/sim
   Cache-Control: public, max-age=0, must-revalidate
   X-Robots-Tag: noindex, nofollow
 /whitelabel
@@ -41,6 +49,18 @@
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 /payouts.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+/jup-fees
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+/jup-fees.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+/visits
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+/visits.html
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 /raffle

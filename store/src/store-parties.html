@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ore-tools.css">
+<style>
+/* the leaderboard scrolls inside its own box: keep its column titles in view (owner 11-14) */
+#boardTable thead th{position:sticky;top:0;z-index:2;background:var(--panel);box-shadow:inset 0 -1px 0 var(--line)}
+</style>
 </head>
 <body>
 <div id="ddnav-mount"></div>
@@ -133,7 +137,7 @@
     const pool=meanPool(q.minML,cap), sd=Math.min(100,(cap-q.minML)/3.46);
     let R=q.rounds, share=luckOf(q)?.share, mid;
     if(!hasRecord(q)){   // not run yet: what it would do with its SOL, a minting party as if it fills (after the 3.75% mint fee)
-      const r=capRun({...p,budget:Math.max(q.status==="minting"&&q.supply&&q.price?q.supply*q.price*0.9625:q.sol,0)},q.perTile,q.solo,q.split,cap,q.minML);
+      const r=capRun({...filtered(q,p),budget:Math.max(q.status==="minting"&&q.supply&&q.price?q.supply*q.price*0.9625:q.sol,0)},q.perTile,q.solo,q.split,cap,q.minML);
       R=r.rounds; share=R?(r.lam+r.drip)/(R*k/25):0; mid=r.sol>0?r.total/r.sol:0;
     } else {
       if(!share&&q.solo) share=Math.max(q.solos,1)/(R*q.solo/25);   // solo-only: its solos are the only read of its share
@@ -157,6 +161,16 @@
     return BOARDS.filter(b=>0.095*(b+own)/per<=most).length/BOARDS.length;
   }
   const passed = pass => `${Math.round(pass*BOARDS.length)} of the last ${BOARDS.length}`;
+  // A price filter only mines the rounds that pass it, and those are the LESS crowded ones (feedback 2026-11-05: "chasing more
+  // discount should be better results"). So its expected ORE uses the others' SOL per tile of the passing boards, scaled from
+  // today's live figure by (average passing board ÷ average board). No filter, no boards yet, or nothing passes → the market as is.
+  function filtered(q,p){
+    if(!q.pro||!q.disc||!BOARDS.length||!p.orePrice) return p;
+    const own=q.perTile*(q.solo+q.split), most=(1-q.disc/100)*p.orePrice, per=q.countML?1+p.mlPool/500:1.2;
+    const ok=BOARDS.filter(b=>0.095*(b+own)/per<=most); if(!ok.length) return p;
+    const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, all=avg(BOARDS);
+    return all>0 ? {...p, tilePot:p.tilePot*avg(ok)/all, crowd:avg(ok)/all} : p;
+  }
   function reviewParty(q, p){
     const notes=[], cons=[];   // notes say what a setup does; cons are the few things the maths says can really cost a party
     const tiles=q.solo+q.split, cap=q.maxML==null||q.maxML===0?1e9:q.maxML;
@@ -166,7 +180,7 @@
     else notes.push(`Price filter: ${q.disc}% discount ${q.countML?"counting the Motherlode":"without Count Motherlode"} ≈ ${(Math.max(realEdge,0)*100).toFixed(0)}% real edge after the admin fee.`);
     if(q.minML>=150) notes.push(`Only mines when the Motherlode is ${q.minML}+, so it sits idle for long stretches.`);
     else if(q.minML>=80) notes.push(`Waits for a ${q.minML}+ Motherlode, so it runs slower.`);
-    const r = capRun({...p, budget:Math.max(q.sol,0)}, q.perTile, q.solo, q.split, cap, q.minML);
+    const pf = filtered(q,p), r = capRun({...pf, budget:Math.max(q.sol,0)}, q.perTile, q.solo, q.split, cap, q.minML);
     if(tiles===0) cons.push("No tiles set.");
     else if(tiles===25) notes.push("All 25 tiles: steady drip plus solo shots.");
     else if(q.split>=10) notes.push(`${q.solo} solo + ${q.split} split tiles: steady drip${q.solo?" plus solo shots":""}.`);
@@ -176,6 +190,7 @@
     if(perRound>0 && perRound<0.002) cons.push(`Only ${sol(perRound)} SOL a round, so fixed per-round fees take a bigger cut.`);
     if(q.bps) notes.push(`Sizes each tile at ${(q.bps/100).toFixed(2)}% of its SOL (capped at ${q.perTile.toPrecision(2)}).`);
     const pass = q.status==="complete" ? null : passShare(q,p);
+    if(pf.crowd!=null && pf.crowd<0.995) notes.push(`It skips crowded rounds: the rounds it mines carry about ${Math.round((1-pf.crowd)*100)}% less of other miners' SOL than average, so each SOL wins a bigger share.`);
     if(pass!=null && pass<0.5) cons.push(`Only ${passed(pass)} rounds would pass its filter at today's prices, so it runs slower.`);
     let track=null;
     if(q.status==="minting" && q.supply){ const fill=q.minted/q.supply;
@@ -183,6 +198,38 @@
     else if(hasRecord(q)){ track=oreSol(q)*(q.px||p.orePrice);
       notes.push(`Result so far: ${ore(q.oreWon)} ORE for ${sol(q.spent)} SOL, worth ${track.toFixed(2)} per SOL at ${q.px?"the price then":"today's price"}, ${q.solos} solo${q.solos===1?"":"s"}, ${q.mls} Motherlode share${q.mls===1?"":"s"}.`); }
     return {q,notes,cons,r,realEdge,track,pass,swing:swingOf(q,p)};
+  }
+  // PRICE FILTER vs ALWAYS IN (owner 2026-11-06, from an ore.party feature spec): the same party and the same SOL, worked out both
+  // ways at today's market and the last 100 final boards. A party only pays (fees + 10% of losing tiles) on the rounds it mines, so
+  // skipping a round doesn't use its SOL: both play about the same number of rounds; the filter plays the cheaper ones and takes
+  // longer, always-in finishes sooner and never sits a round out. A party with no filter is compared with a 20% one (Count Motherlode on).
+  function compareModes(q,p){
+    if(q.status==="complete"||!BOARDS.length||!p.orePrice||!(q.solo+q.split)) return null;
+    const cap=q.maxML==null||q.maxML===0?1e9:q.maxML;
+    const budget=Math.max(q.status==="minting"&&q.supply&&q.price?q.supply*q.price*0.9625:q.sol,0); if(!(budget>0)) return null;
+    const hasF=q.pro&&q.disc, fq=hasF?q:{...q,pro:true,disc:20,countML:true}, aq={...q,pro:true,disc:null};
+    const run=(qq)=>{ const pf=filtered(qq,p), r=capRun({...pf,budget},qq.perTile,qq.solo,qq.split,cap,qq.minML), pass=passShare(qq,p);
+      return {r, pass, days: pass==null?r.days:pass>0?r.days/pass:Infinity}; };
+    return {hasF, disc:fq.disc, countML:fq.countML, f:run(fq), a:run(aq)};
+  }
+  function compareEl(c){
+    const box=document.createElement("div"); box.style.cssText="border-top:1px solid var(--line);padding-top:10px";
+    const h=document.createElement("div"); h.style.cssText="font:700 13px var(--display);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px";
+    h.textContent=c.hasF?"Its price filter vs always in":"No filter vs a 20% price filter"; box.append(h);
+    const cols=c.hasF?[[`${c.disc}% filter`,c.f],["Always in",c.a]]:[["As set (always in)",c.a],["With a 20% filter",c.f]];
+    const tbl=document.createElement("table"); tbl.style.cssText="width:100%;font-size:13px;border-collapse:collapse";
+    const tr=(cells,head)=>{const r=document.createElement("tr");cells.forEach((x,i)=>{const td=document.createElement(head?"th":"td");td.textContent=x;td.style.cssText=`padding:3px 6px;text-align:${i?"right":"left"};${head?"color:var(--muted);font-weight:500":""}${i?";font-family:var(--mono)":""}`;r.append(td);});tbl.append(r);};
+    tr(["",...cols.map(x=>x[0])],true);
+    tr(["Rounds of the last 100 it mines",...cols.map(([,m])=>m.pass==null?"100 of 100":passed(m.pass))]);
+    tr(["Rounds its SOL lasts",...cols.map(([,m])=>String(m.r.rounds))]);
+    tr(["Runs for",...cols.map(([,m])=>Number.isFinite(m.days)?"~"+dur(m.days):"Waits for cheaper rounds")]);
+    tr(["Expected ORE",...cols.map(([,m])=>ore(m.r.total))]);
+    tr(["Motherlode chance",...cols.map(([,m])=>pct(m.r.mlOnYou))]);
+    box.append(tbl);
+    const fx=c.f.r.total, ax=c.a.r.total, n=document.createElement("p"); n.className="note"; n.style.margin="6px 0 0";
+    const gain=ax>0?Math.round((fx/ax-1)*100):0;
+    n.textContent=`Same SOL either way: a party only pays on the rounds it mines, so skipping one doesn't use its SOL. The filter mines about as many rounds, only the less crowded ones, so it should win ${gain>0?`about ${gain}% more ORE`:"about the same ORE"} and take longer. Always in finishes sooner and never sits out a round, big Motherlode rounds included${c.countML?"":" (a filter without Count Motherlode skips more of those, because big Motherlodes draw crowds)"}. Averages only: luck decides any single party.`;
+    box.append(n); return box;
   }
   function byFounder(q){ const b=document.createElement("span"), a=document.createElement("a"); a.href="https://ore.party/u/"+encodeURIComponent(q.founder); a.target="_blank"; a.rel="noopener"; a.textContent=q.founder; a.style.color="inherit"; b.append("By ",a); b.style.cssText="margin-left:6px;font-size:12px;color:var(--muted);white-space:nowrap"; return b; }
   function reviewCard(rv, compact){
@@ -211,7 +258,9 @@
     const ul=document.createElement("ul"); ul.style.cssText="margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px";
     const items = compact ? [...rv.notes.slice(0,2).map(x=>["",x]), ...rv.cons.slice(0,1).map(x=>["con",x])] : [...rv.notes.map(x=>["",x]), ...rv.cons.map(x=>["con",x])];
     items.forEach(([c,x])=>{const li=document.createElement("li");li.className=c;li.textContent=x;ul.append(li);});
-    d.append(t,set,dl,ul); return d;
+    d.append(t,set,dl,ul);
+    if(!compact){ const c=compareModes(q,read()); if(c) d.append(compareEl(c)); }
+    return d;
   }
   function srcText(){ return "Live from ore.party."; }
   const boardWait = () => boardState==="loading" ? "Loading the party history…" : "The party history couldn't load right now. Press Refresh to try again.";

@@ -1,6 +1,6 @@
 // Netlify Function: /api/miner-requests — branded ORE miner signups (any collection, hosted by us).
 //
-//   POST {name, contact, website?, collection?, degens[25]{name,image,mint?}, paymentSig, payer}
+//   POST {name, contact, website?, collection?, wallet?, degens[25]{name,image,mint?}, paymentSig, payer}
 //        → verifies the ORE setup fee ON-CHAIN (getTransaction jsonParsed: tx ok, payer signed it,
 //          < ~1h old, operator's ORE balance up by ≥ fee×0.999), checks the payment's memo commits to THIS
 //          request ("ddminer:<hash>", store-miner-core minerRequestHash — front-run guard), replay-guards the
@@ -11,6 +11,8 @@
 //        → approve: assigns a unique URL-safe slug (given or from the name) and publishes
 //          miner:<slug> = {slug,name,degens,collection,approvedAt} → live at /m/<slug>.
 //          reject: marks it rejected (and unpublishes its miner if it had been approved).
+//   POST {action:'wallet', id, wallet}  (admin) → sets / clears the collection's payout wallet on the request and, when
+//          approved, on its live miner (owner 2026-11-16: the collection gets 1.2% of every deposit there).
 //
 // Env: ADMIN_KEY (admin list/decide), SOLANA_RPC (fallback HELIUS_RPC) for getTransaction,
 //      OPERATOR_WALLET (default = STORE_TREASURY_WALLET in store-miner-core.mjs), SETUP_FEE_ORE (default 5).
@@ -19,7 +21,7 @@ import { limited } from "./store-ratelimit-core.mjs";
 import { getStore } from "@netlify/blobs";
 import {
   STORE_TREASURY_WALLET, DEFAULT_FEE_ORE, B58_ADDR, SLUG_RE,
-  checkOrePayment, validateRequest, uniqueSlug, slugify, memoBindsRequest,
+  checkOrePayment, validateRequest, uniqueSlug, slugify, memoBindsRequest, isWalletAddress,
 } from "./store-miner-core.mjs";
 import { adminRequestOk } from "./store-session-core.mjs";
 
@@ -70,6 +72,25 @@ async function listRequests(s) {
   return out.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
+/** Admin: set or clear a request's payout wallet, and its live miner's when approved. */
+async function setWallet(request, d) {
+  if (!isAdmin(request)) return json({ error: "unauthorized" }, 401);
+  const s = store();
+  const id = String(d.id || "");
+  const r = await s.get(`req:${id}`, { type: "json" });
+  if (!r) return json({ error: "not found" }, 404);
+  const wallet = String(d.wallet || "").trim();
+  if (wallet && !isWalletAddress(wallet)) return json({ error: "not a valid Solana address" }, 400);
+  r.wallet = wallet;
+  r.walletSetAt = Date.now();
+  await s.setJSON(`req:${id}`, r);
+  if (r.status === "approved" && r.slug) {
+    const m = await s.get(`miner:${r.slug}`, { type: "json" });
+    if (m && m.requestId === r.id) await s.setJSON(`miner:${r.slug}`, { ...m, wallet });
+  }
+  return json({ ok: true, wallet });
+}
+
 async function decide(request, d) {
   if (!isAdmin(request)) return json({ error: "unauthorized" }, 401);
   const s = store();
@@ -112,7 +133,7 @@ async function decide(request, d) {
   }
   const approvedAt = Date.now();
   await s.setJSON(`miner:${slug}`, {
-    slug, name: r.name, degens: r.degens, collection: r.collection || "",
+    slug, name: r.name, degens: r.degens, collection: r.collection || "", wallet: r.wallet || "",
     approvedAt, requestId: r.id,
   });
   r.status = "approved";
@@ -148,6 +169,7 @@ export default async (request) => {
 
   try {
     if (d && d.action === "decide") return await decide(request, d);
+    if (d && d.action === "wallet") return await setWallet(request, d);
 
     const v = validateRequest(d);
     if (!v.ok) return json({ error: v.error }, 400);

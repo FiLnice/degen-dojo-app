@@ -155,7 +155,7 @@ export function classify(tx, wallet) {
   if (!Object.keys(d).length) return null;
   if (signers.some((x) => OWN.has(x)) || (signers.includes(COSIGNER) && !market)) return { src: "team", d };   // our wallets / the owner
   const memos = memosOf(tx);
-  // Sweep fees & tips: Dojo Sweep's 1% fee and 0.01 ORE rescue fee (memo ddsweep:fee, owner 2026-10-27) and older
+  // Sweep fees & tips: Dojo Sweep's 1.2% fee (1% until 2026-11-16) and 0.01 ORE rescue fee (memo ddsweep:fee, owner 2026-10-27) and older
   // ddsweep:tip / ddsweep:unstake — their own bucket, never coins, Pot tips or royalties
   if (memos.some((m) => m.startsWith("ddsweep:"))) return { src: "sweep", d };
   // Burn Raffle burns (memo ddraffle:<round>, store-raffle-core): 88% is the raffle's prize, 12% the Reserve's

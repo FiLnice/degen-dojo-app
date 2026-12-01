@@ -713,7 +713,7 @@
     var t = KP.totals || {}, due = KP.claimsDue || [], burn = KP.toBurn || [], rep = KP.repairsPending || [], on = !!KP.burnEnabled;
     var refunds = KP.refundsDue || [], ops = KP.ops || {}, mc = KP.mint || null;
     var h = '<div class="card"><h2>Dojo Keeper — the books</h2><div class="msg">Royalties and repairs split 88% Reserve · 12% ops. ' +
-      'Coin buys (since 27 Oct 2026) split 12% Reserve · 12% ops · the preacher\'s tier share (28/36/44%) · the rest to the Pot (76% with no preacher); the 1% mining fee is 100% Reserve (mining tips locked before still pay their preacher). ' +
+      'Coin buys (since 27 Oct 2026) split 12% Reserve · 12% ops · the preacher\'s tier share (28/36/44%) · the rest to the Pot (76% with no preacher); the mining fee (2.4%, ORE DOJO\x27s) is 100% ops since 24 Nov 2026 (half Reserve, half ops 16–24 Nov; 100% Reserve 27 Oct – 16 Nov) (mining tips locked before still pay their preacher). ' +
       (on ? 'Burning is OPEN. ' : 'Burning is OFF (BURN_ENABLED not set). ') +
       'Treasury reader: ' + (KP.scan.pending ? KP.scan.pending + ' transaction(s) still to read' : KP.scan.gaps ? 'older history still being read' : 'up to date') + (KP.scan.at ? ' (' + new Date(KP.scan.at).toLocaleString() + ')' : '') + ' <button class="small" id="kscan">Read now</button></div>' +
       '<dl style="margin-top:10px"><dt>Reserve</dt><dd>' + amtList(t.reserve) + '</dd><dt>Ops (12%)</dt><dd>' + amtList(t.ops) + '</dd><dt>Direct (tips beyond repairs)</dt><dd>' + amtList(t.direct) + '</dd>' +

@@ -1,4 +1,4 @@
-// Burn Raffle (/raffle) — the holder's own transactions: Dojo Burn's burns (no 1% fee) + ONE transfer of exactly the rent
+// Burn Raffle (/raffle) — the holder's own transactions: Dojo Burn's burns (no Dojo fee) + ONE transfer of exactly the rent
 // those burns free to the raffle wallet + a "ddraffle:<round>" memo, all in the SAME transaction (it lands whole or not at
 // all). The freed rent is measured the way the server counts it (store-raffle-core freedByBurns: what the accounts each
 // burn closes lose — read before, then from a simulation), so the SOL sent and the tickets match: 1 per 0.001 SOL.

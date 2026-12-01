@@ -12,14 +12,14 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from
 import { execSync } from "child_process";
 import { ddStats } from "./lore-maps.mjs";
 import { jsonForScript } from "./html-safe.mjs";
-import { CARD_V } from "./keeper-mint-layout.mjs";
-import { BELTS, beltOf, TORN_V } from "./belts.mjs";
-import { isCrackedCard } from "./belt-web.mjs";
+import { FRAMES, frameOf, frameScript, singularAttrs, raceName, cardOf, CARD420 } from "./frames.mjs";   // 11-30: cardOf = the 420 card set   // CARD FRAMES (owner 2026-11-18): the belts are gone
+// the store's card picture cache key: fr1 = the 11-18 frame renders (keeper-mint-layout CARD_V still says 9e for the Keeper)
+const STORE_CARD_V = "fr1";
 
 const ROOT = "C:/Users/sazei/Documents/DEGEN DOJO/BULKITOR/bulkitor";
 const TEMPLATE = `${ROOT}/scripts/store-template.html`;
 const DATA = `${ROOT}/scripts/listings.json`;
-const OUT = `${ROOT}/scripts/store.html`;
+const OUT = process.env.STORE_OUT || `${ROOT}/scripts/store.html`;   // 11-30: STORE_OUT = a test build somewhere else
 
 // The same enrichment the explore/framed pages show: per-fighter special move
 // (from the founders' D table), rank-based stats, the long diary and the short
@@ -30,16 +30,17 @@ const MINT2NUM = (() => { try { return JSON.parse(readFileSync(`${ROOT}/scripts/
 // for every data lookup; the live map (dd-states.js) overrides this build-time copy after a repair.
 const CARDNO = (() => { try { const b = JSON.parse(readFileSync(`${ROOT}/scripts/card-numbers.json`, "utf8")).byMint || {}; return Object.fromEntries(Object.entries(b).filter(([, v]) => v && v.no != null).map(([m, v]) => [m, v.no])); } catch { return {}; } })();
 // listings.json keeps the picture links from when it was indexed and --nofetch reuses them: point each at the card's
-// current condition and cache key, or a re-rendered or repaired card shows its old picture from cache. A cracked piece is Belt
-// Torn: its picture is its torn card, degen/card-cracked/<mint>.png?v=TORN_V (owner 2026-11-04: no plain OG art alone).
+// current condition and cache key, or a re-rendered or repaired card shows its old picture from cache. 11-18 (no belts): a piece
+// that is not a card (an old cracked piece, a returning Rugged Dojo piece) shows its plain original art, degen/img/<mint>.png.
 const CARD_KIND = (() => { try { return JSON.parse(readFileSync(`${ROOT}/scripts/card-numbers.json`, "utf8")).byMint || {}; } catch { return {}; } })();
-const freshCard = (u) => String(u || "").replace(/degen\/card(?:-cracked)?\/([1-9A-HJ-NP-Za-km-z]{32,44})\.png(?:\?[\w=.-]*)?/, (all, mint) =>
-  !CARD_KIND[mint] ? all : CARD_KIND[mint].kind === "cracked" ? `degen/card-cracked/${mint}.png?v=${TORN_V}` : `degen/card/${mint}.png?v=${CARD_V}`);
+// 11-30: an old degen/card/ picture → the fighter's first new card (one of the 420), else its plain original art
+const freshCard = (u) => String(u || "").replace(/https:\/\/degendojo\.s3\.us-west-1\.amazonaws\.com\/degen\/card(?:-cracked)?\/([1-9A-HJ-NP-Za-km-z]{32,44})\.png(?:\?[\w=.-]*)?/, (all, mint) => {
+  const k = cardOf(mint); return k && k.imgs.length ? k.imgs[0] : `https://degendojo.s3.us-west-1.amazonaws.com/degen/img/${mint}.png`; });
 // Mints that must NEVER appear in the Degen store: demons (now in Demon Dojo). They share
 // character NAMES with real degens (e.g. "Teary Goro"), so a name-level filter won't do —
 // exclude them by MINT, or their cardless copies leak into a degen floor and render raw
 // (demon) art. Derived from the on-chain race cache. The Senseis are cards, so they stay in.
-const CARDLESS_RACES = new Set(["demons", "oni senseis"]);
+const CARDLESS_RACES = new Set(["demons", "oni senseis", "demon", "oni sensei"]);   // plural (old) + singular (11-18)
 const CARDLESS_MINTS = (() => {
   try {
     const c = JSON.parse(readFileSync(`${ROOT}/scripts/claim-onchain-cache.json`, "utf8"));
@@ -49,7 +50,7 @@ const CARDLESS_MINTS = (() => {
 const CARDLESS_SET = new Set(CARDLESS_MINTS);
 // Nov 2 (owner 2026-10-24): the Demons + Oni Senseis join Degen Dojo as cards. Their listings always stay in the data;
 // the page drops them from CARDLESS_MINTS from Nov 2 (or ?labels=new) and shows their card.
-const DEMON_RACES = new Set(["demons", "oni senseis"]);
+const DEMON_RACES = new Set(["demons", "oni senseis", "demon", "oni sensei"]);
 const DEMON_MINTS = (() => {
   try {
     const c = JSON.parse(readFileSync(`${ROOT}/scripts/claim-onchain-cache.json`, "utf8"));
@@ -75,9 +76,9 @@ const TRAIT_EMOJI = (() => {
 
 function dossier(mint) {
   const num = MINT2NUM[mint];
-  const st = STATS[mint] || STATS[String(num)] || null;
+  const k = cardOf(mint);   // 11-30: only a stat card has stats (Strike / Guard / Spirit / Chaos); no degen-stats.csv numbers
   return {
-    stats: st ? { attack: st.a, defence: st.d, hitpoints: st.h, smdamage: st.s } : null,
+    stats: k && k.s ? { strike: k.s.strike, guard: k.s.guard, spirit: k.s.spirit, chaos: k.s.chaos } : null,
     number: num ?? null,
     cardNo: CARDNO[mint] ?? null,
   };
@@ -92,44 +93,47 @@ if (!existsSync(DATA)) {
 }
 
 const data = JSON.parse(readFileSync(DATA, "utf8"));
-// THE PAGODA = ONE FLOOR PER BELT, six (owner 2026-11-03): Red at the summit … White at the ground, every Degen Dojo card,
-// listed or held. A card's belt = belts.mjs beltOf on its downloaded metadata (run download-metadata.mjs first), so the rules
-// hold before and after the S3 Belt rewrite (an old Brown → Purple, a 1/1 → Black). Belt Torn (a cracked piece: Belt Torn / None,
-// the torn picture or Condition Cracked) stays off the Pagoda as -1; the page lifts one repaired since the build to the White
-// floor by itself (dd-states.js). /market is not touched. Fails closed: no metadata, no build.
+// THE PAGODA = ONE FLOOR PER CARD FRAME (owner 2026-11-18, the belts are gone): Framed (gold) at the summit, then Mythic (black),
+// Demon (green), Degen (red) at the ground, every Degen Dojo card, listed or held. A card's frame = frames.mjs frameOf on its
+// downloaded metadata (run download-metadata.mjs first), so it holds before and after the S3 rewrite that drops the Belt trait.
+// A piece that is not a card (no stats: an old torn piece, a returning Rugged Dojo piece) stays off the Pagoda as -1.
+// /market is not touched. Fails closed: no metadata, no build.
 const META = "C:/Users/sazei/Documents/DEGEN DOJO/BULKITOR/degen-dojo-metadata";
-const BELT_OF = {};   // first 8 chars of the mint → index in BELTS
+const FRAME_OF = {};   // first 8 chars of the mint → index in FRAMES
 {
   let manifest = null; try { manifest = JSON.parse(readFileSync(`${META}/_manifest.json`, "utf8")); } catch {}
   if (!Array.isArray(manifest) || !manifest.length) { console.error(`${META}/_manifest.json unreadable — run node scripts/download-metadata.mjs first; nothing built.`); process.exit(1); }
-  let none = 0;
   for (const e of manifest) {
     let j = null; try { j = JSON.parse(readFileSync(e.file, "utf8")); } catch {}
-    const at = (j && j.attributes) || [];
-    if (!at.some((a) => a.trait_type === "Belt" || a.trait_type === "Condition")) { none++; continue; }
-    const files = ((j.properties && j.properties.files) || []).map((f) => f && (f.uri || f));
-    const key = beltOf(at, { cracked: isCrackedCard(at, j.image, ...files) });
-    BELT_OF[e.mint.slice(0, 8)] = key === "none" ? -1 : BELTS.findIndex((b) => b.key === key);
+    const key = frameOf((j && j.attributes) || [], e.mint);
+    FRAME_OF[e.mint.slice(0, 8)] = key ? FRAMES.findIndex((f) => f.key === key) : -1;
   }
-  if (none) console.warn(`  ${none} cards in the metadata have no Belt trait — they stay off the Pagoda`);
+  // 11-30: the 420 card set decides, by mint: a card the metadata cache doesn't hold (9 returned pieces) still gets its floor
+  // (Race from card-420.json); and only the 420 are cards, whatever the cache says
+  const C420 = (() => { try { return JSON.parse(readFileSync(`${ROOT}/scripts/card-420.json`, "utf8")).cards; } catch { return {}; } })();
+  for (const m of Object.keys(CARD420)) { const key = frameOf([{ trait_type: "Race", value: (C420[m] && C420[m].race) || "Degen" }, { trait_type: "Character", value: (C420[m] && C420[m].name) || "" }], m); if (FRAME_OF[m.slice(0, 8)] == null || FRAME_OF[m.slice(0, 8)] === -1) FRAME_OF[m.slice(0, 8)] = FRAMES.findIndex((f) => f.key === key); }
+  for (const k of Object.keys(FRAME_OF)) if (FRAME_OF[k] !== -1 && !Object.keys(CARD420).some((m) => m.slice(0, 8) === k)) FRAME_OF[k] = -1;
 }
-// What the page needs of belts.mjs: name, title, colours, plus the text ink that reads best on the belt (dark or light;
-// the black belt writes in its gold) and the light colour of its lanterns and windows (the black belt glows gold).
-const lum = (hex) => { const c = hex.slice(1).match(/../g).map((h) => { const v = parseInt(h, 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-const PAGODA_BELTS = BELTS.map((b) => ({ key: b.key, name: b.name, title: b.title, base: b.base, hi: b.hi, lo: b.lo,
-  ink: b.key === "black" ? "#f3d889" : (lum(b.base) + 0.05) / 0.05 >= 1.05 / (lum(b.base) + 0.05) ? "#22170f" : "#fff3d6",
-  glow: b.key === "black" ? "#e8b84b" : b.base }));
+// What the page needs per frame: name, colours (base / light / dark for the floor's roof, sign and lanterns), the text ink that
+// reads on it and the light of its lanterns and windows (Mythic black glows gold).
+const PAGODA_FRAMES = [
+  { key: "gold",   name: "Framed", base: "#e8b84b", hi: "#f4e2b4", lo: "#8b6020", ink: "#22170f", glow: "#e8b84b" },
+  { key: "mythic", name: "Mythic", base: "#151515", hi: "#3a3b40", lo: "#0b0b0b", ink: "#f3d889", glow: "#e8b84b" },
+  { key: "demon",  name: "Demon",  base: "#2f8a2e", hi: "#4fa64a", lo: "#1f5e1e", ink: "#fff3d6", glow: "#4fa64a" },
+  { key: "degen",  name: "Degen",  base: "#c0392b", hi: "#e0505a", lo: "#7a1620", ink: "#fff3d6", glow: "#c0392b" },
+];
+if (PAGODA_FRAMES.map((f) => f.key).join() !== FRAMES.map((f) => f.key).join()) throw new Error("PAGODA_FRAMES must follow frames.mjs FRAMES");
 const pagodaListings = data.listings;
 const charOf = (l) => ((l.attributes || []).find((a) => a.trait_type === "Character") || {}).value || l.name || "Unknown";
 const listedBy = new Map();
 for (const l of pagodaListings) { const c = charOf(l); if (!listedBy.has(c)) listedBy.set(c, []); listedBy.get(c).push(l); }
 const characters = (data.characters || []).map((c) => {
   const items = listedBy.get(c.character) || [], unlisted = c.unlisted || [];
-  return { ...c, image: freshCard(c.image), unlisted, supply: items.length + unlisted.length, listedCount: items.length,
+  return { ...c, race: c.race == null ? c.race : raceName(c.race), image: freshCard(c.image), unlisted, supply: items.length + unlisted.length, listedCount: items.length,
     floorAllIn: items.length ? Math.min(...items.map((l) => l.priceAllIn)) : null };
 }).filter((c) => c.supply > 0);
 const minOf = (k) => (pagodaListings.length ? Math.min(...pagodaListings.map((l) => l[k])) : null);
-console.log(`Pagoda: ${PAGODA_BELTS.map((b, i) => `${b.name} ${Object.values(BELT_OF).filter((x) => x === i).length}`).join(" · ")} · Torn (off the Pagoda) ${Object.values(BELT_OF).filter((x) => x === -1).length} · ${pagodaListings.length} listed`);
+console.log(`Pagoda: ${PAGODA_FRAMES.map((b, i) => `${b.name} ${Object.values(FRAME_OF).filter((x) => x === i).length}`).join(" · ")} · not a card (off the Pagoda) ${Object.values(FRAME_OF).filter((x) => x === -1).length} · ${pagodaListings.length} listed`);
 // Only what the page needs — keep the served payload lean.
 const slim = {
   updatedAt: data.updatedAt,
@@ -141,7 +145,7 @@ const slim = {
   characters,
   // Demons always in the data: the page hides them (CARDLESS_MINTS) until Nov 2 by itself, so no re-upload then.
   listings: pagodaListings.filter((l) => !CARDLESS_SET.has(l.mint) || DEMON_SET.has(l.mint)).map((l) => ({
-    mint: l.mint, name: l.name, image: freshCard(l.image), attributes: l.attributes,
+    mint: l.mint, name: l.name, image: (cardOf(l.mint) && cardOf(l.mint).imgs[0]) || freshCard(l.image), attributes: singularAttrs(l.attributes),   // 11-30: one of the 420 → its card   // Race singular (11-18)
     externalUrl: l.externalUrl || "",
     source: l.source, price: l.price, priceAllIn: l.priceAllIn,
     royaltyBps: l.royaltyBps, royaltySol: l.royaltySol, takerFeeSol: l.takerFeeSol,
@@ -157,7 +161,7 @@ const slim = {
 const withStats = slim.listings.filter((l) => l.stats).length;
 
 const template = readFileSync(TEMPLATE, "utf8");
-for (const ph of ["__STORE_DATA__", "__TRAIT_EMOJI__", "__CARDLESS_MINTS__", "__DEMON_MINTS__", "__BELTS__", "__BELT_OF__"]) {
+for (const ph of ["__STORE_DATA__", "__TRAIT_EMOJI__", "__CARDLESS_MINTS__", "__DEMON_MINTS__", "__FRAMES__", "__FRAME_OF__", "__DD_FRAME__"]) {
   if (!template.includes(ph)) { console.error(`Template is missing the ${ph} placeholder.`); process.exit(1); }
 }
 // JSON is injected as a JS literal: escape < > & U+2028/9 (html-safe.mjs) so no NFT string can close
@@ -171,8 +175,9 @@ writeFileSync(
     .replace("__TRAIT_EMOJI__", () => safe(TRAIT_EMOJI))
     .replace("__CARDLESS_MINTS__", () => safe(CARDLESS_MINTS))
     .replace("__DEMON_MINTS__", () => safe(DEMON_MINTS))
-    .replace("__BELTS__", () => safe(PAGODA_BELTS))
-    .replace("__BELT_OF__", () => safe(BELT_OF)),
+    .replace("__FRAMES__", () => safe(PAGODA_FRAMES))
+    .replace("__FRAME_OF__", () => safe(FRAME_OF))
+    .replace("__DD_FRAME__", () => frameScript()),
 );
 
 console.log(`Built ${OUT}`);

@@ -62,13 +62,13 @@ export type Sizing = {
   tiles: number; // tiles a round mines (the strategy's)
   perTile: number; // lamports a tile
   deposit: number; // into the automation
-  dojoFee: number; // 1% of the deposit, to the Reserve, same transaction
+  dojoFee: number; // the Dojo fee (DOJO_FEE_BPS of the deposit), to the Reserve wallet, same transaction
   totalIn: number; // deposit + fee = what the burn returns + the top-up
   topUp: number; // from the wallet's own SOL (0 when the burn covers it)
   funded: number; // full rounds the deposit holds even if every round returns nothing
   rounds: number; // ≈ rounds on average with reload
   botFeePct: number; // the executor's 7,000 a round over those average rounds, as % of the deposit
-  minIn: number; // the least SOL in that starts this option (MIN_ROUNDS funded rounds, with the 1% fee)
+  minIn: number; // the least SOL in that starts this option (MIN_ROUNDS funded rounds, with the Dojo fee)
 };
 
 /** Size an option for `back` lamports coming back from the burns and a funded-rounds target (2 / 5 / 10, never under 2).

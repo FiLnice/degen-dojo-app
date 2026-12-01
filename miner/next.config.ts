@@ -7,6 +7,8 @@ const EXPORT = process.env.EXPORT_MINE === "1";
 
 const nextConfig: NextConfig = {
   ...(EXPORT ? { output: "export" as const } : {}),
+  // 2026-11-16: the export ran out of memory with 11 page-data workers on this 16 GB machine; 2 is plenty for 3 pages
+  ...(EXPORT ? { experimental: { cpus: 2 } } : {}),
   // Pin the workspace root to this project (a stray lockfile exists one level up).
   turbopack: {
     root: process.cwd(), // __dirname is undefined when Next compiles this config as ESM

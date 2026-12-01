@@ -95,6 +95,7 @@
           '<dt>Contact</dt><dd>' + esc(r.contact) + '</dd>' +
           (r.website ? '<dt>Website</dt><dd><a href="' + esc(site) + '" target="_blank" rel="noopener noreferrer">' + esc(r.website) + '</a></dd>' : '') +
           (r.collection ? '<dt>Collection</dt><dd><a href="https://solscan.io/token/' + esc(r.collection) + '" target="_blank" rel="noopener noreferrer">' + esc(r.collection) + '</a></dd>' : '') +
+          '<dt>Payout wallet</dt><dd>' + (r.wallet ? '<a href="https://solscan.io/account/' + esc(r.wallet) + '" target="_blank" rel="noopener noreferrer">' + esc(r.wallet) + '</a> · gets 1.2% of every deposit' : '<span class="msg">none: the whole fee goes to the Reserve</span>') + '</dd>' +
           '<dt>Payment</dt><dd><a href="https://solscan.io/tx/' + esc(r.paymentSig) + '" target="_blank" rel="noopener noreferrer">' + esc(String(r.paymentSig).slice(0, 20)) + '…</a> · ' + esc(r.feeOre) + ' ORE from ' + esc(String(r.payer).slice(0, 6)) + '…</dd>' +
         '</dl>' +
         '<div class="grid">' + (r.degens || []).map(function (d) {
@@ -106,6 +107,10 @@
           '<button class="ok" data-act="approve">' + (r.status === "approved" ? "Re-approve" : "Approve") + '</button>' +
           '<button class="bad" data-act="reject">Reject</button>' +
           '<span class="msg out"></span>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<input class="wallet" placeholder="payout wallet (empty = none)" value="' + esc(r.wallet || "") + '" style="width:360px" spellcheck="false">' +
+          '<button data-act="wallet">Save wallet</button>' +
         '</div>' +
         (live ? '<div class="live" style="margin-top:8px">Live: <a href="' + esc(live) + '" target="_blank" rel="noopener">' + esc(live) + '</a></div>' : '') +
       '</div>';
@@ -121,17 +126,22 @@
     var out = card.querySelector(".out");
     if (act === "reject" && !confirm("Reject this request? (If it's live, its /m/ link goes offline.)")) return;
     var slug = card.querySelector(".slug").value.trim();
+    var wallet = card.querySelector(".wallet").value.trim();
     card.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
     out.textContent = "Saving…"; out.className = "msg out";
     try {
+      // "wallet" (owner 2026-11-16): the collection's payout wallet — 1.2% of every deposit on its miner
+      var body = act === "wallet" ? { action: "wallet", id: id, wallet: wallet }
+        : { action: "decide", id: id, decision: act, slug: act === "approve" && slug ? slug : undefined };
       var r = await fetch("/api/miner-requests", {
         method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + $("key").value.trim() },
-        body: JSON.stringify({ action: "decide", id: id, decision: act, slug: act === "approve" && slug ? slug : undefined })
+        body: JSON.stringify(body)
       });
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
       var rec = all.find(function (x) { return x.id === id; });
-      if (rec) { rec.status = j.status; if (j.slug) rec.slug = j.slug; }
+      if (rec && act === "wallet") rec.wallet = j.wallet || "";
+      else if (rec) { rec.status = j.status; if (j.slug) rec.slug = j.slug; }
       render();
     } catch (e) {
       out.textContent = e.message || String(e); out.className = "msg out err";

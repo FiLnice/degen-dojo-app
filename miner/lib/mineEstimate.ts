@@ -52,8 +52,8 @@ export type Preset = keyof typeof PRESETS;
 // max = NO_MOTHERLODE_LIMIT means no upper limit.
 export const STRATEGIES = {
   steady: { label: "Steady", solo: SOLO_TILES, split: SPLIT_TILES, min: 0, max: PRESET_MAX_MOTHERLODE, blurb: `All 25 tiles. Pauses while the Motherlode is above ${PRESET_MAX_MOTHERLODE} uORE.` },
-  split: { label: "Split only", solo: 0, split: SPLIT_TILES, min: 0, max: 90, blurb: "The 15 split tiles: smaller, steadier wins, cheaper rounds, no solos. Pauses above 90 uORE." },
-  solo: { label: "Solo hunter", solo: SOLO_TILES, split: 0, min: 0, max: 90, blurb: "The 10 solo tiles: rarer wins of a whole uORE. Pauses above 90 uORE." },
+  split: { label: "Split only", solo: 0, split: SPLIT_TILES, min: 0, max: 120, blurb: "The 15 split tiles: smaller, steadier wins, cheaper rounds, no solos. Pauses above 120 uORE." },
+  solo: { label: "Solo hunter", solo: SOLO_TILES, split: 0, min: 0, max: 60, blurb: "The 10 solo tiles: rarer wins of a whole uORE. Pauses above 60 uORE." },
   motherlode: { label: "Motherlode", solo: SOLO_TILES, split: SPLIT_TILES, min: 100, max: NO_MOTHERLODE_LIMIT, blurb: "All 25 tiles, only once the Motherlode is 100 uORE or more. Long waits between runs." },
   nonstop: { label: "Nonstop", solo: SOLO_TILES, split: SPLIT_TILES, min: 0, max: NO_MOTHERLODE_LIMIT, blurb: "All 25 tiles, every round, whatever the Motherlode." },
 } as const;
@@ -63,6 +63,12 @@ export type Strategy = keyof typeof STRATEGIES;
 export const fmtEst = (n: number) => String(Number(n.toPrecision(2)));
 export const fmtOdds = (p: number) => (p < 0.001 ? "<0.1%" : p < 0.1 ? `${(p * 100).toFixed(1)}%` : `${Math.min(99, Math.round(p * 100))}%`);
 
+/** The Motherlode row: a chance while under one hit is likely, then how many and the cut of each (owner 11-16). */
+export const fmtMotherlode = (r: { motherlodeChance: number; motherlodeHits: number; motherlodeEach: number }, unit: string) =>
+  r.motherlodeHits < 1
+    ? `${fmtOdds(r.motherlodeChance)} chance · +${fmtEst(r.motherlodeEach)} ${unit}`
+    : `~${r.motherlodeHits < 2 ? r.motherlodeHits.toFixed(1) : Math.round(r.motherlodeHits)} · +${fmtEst(r.motherlodeEach)} ${unit} each`;
+
 export type RunEstimate = {
   rounds: number;
   seconds: number; // mining time, leaving out any rounds the Motherlode limit skips
@@ -71,8 +77,10 @@ export type RunEstimate = {
   costPerRound: number; // lamports a round really uses: ORE's fees on the stake + the bot's fee
   steady: number; // uORE from split rounds
   soloChance: number; // chance of at least one solo hit over the run
-  motherlodeChance: number; // chance a Motherlode hits while this run is mining
-  motherlodeCut: number; // this run's share of one: at the limit size on a limited run, else at today's size
+  motherlodeChance: number; // chance at least one Motherlode lands on a tile this run is on
+  motherlodeHits: number; // how many Motherlodes this run should catch: 1 round in 500, on its own tiles (owner 11-16: a bare % hit 99%)
+  motherlodeSize: number; // the average Motherlode when it hits, inside this run's range
+  motherlodeEach: number; // this run's cut of one average Motherlode
   average: number; // uORE over many such runs: split rounds, solos and Motherlodes together
 };
 
@@ -111,7 +119,9 @@ export function estimateRun(p: {
     steady: rounds * (p.splitTiles / SQUARES) * share,
     soloChance: 1 - (1 - (p.soloTiles / SQUARES) * share) ** rounds,
     motherlodeChance: 1 - (1 - (mined / SQUARES) * MOTHERLODE_ODDS) ** rounds,
-    motherlodeCut: share * (limited ? p.maxMotherlode : Math.max(p.minMotherlode, p.motherlodeOre)),
+    motherlodeHits: rounds * (mined / SQUARES) * MOTHERLODE_ODDS,
+    motherlodeSize: averageMotherlode(p.minMotherlode, p.maxMotherlode),
+    motherlodeEach: share * averageMotherlode(p.minMotherlode, p.maxMotherlode),
     average: rounds * share * (mined / SQUARES) * (1 + MOTHERLODE_ODDS * averageMotherlode(p.minMotherlode, p.maxMotherlode)),
   };
 }

@@ -4,7 +4,7 @@
 // put the SOL that ACTUALLY came back into ORE auto-mining. The burn logic is the store's shared /dojo-burn.js
 // (window.DojoBurn — the same module Dojo Sweep uses); the auto-mining step is this app's own Automate instruction.
 // Two signing steps: the burns, then the miner. NFTs ticked on /sweep arrive pre-selected (sessionStorage), re-checked.
-// The Dojo fee is charged ONCE here (owner 2026-10-27): 1% of the mining deposit (lib/minerTip) — the burns and closes
+// The Dojo fee is charged ONCE here (owner 2026-10-27; 2.4% since 2026-11-16): DOJO_FEE_BPS of the mining deposit (lib/minerTip) — the burns and closes
 // are planned with { fee: false }. Two all-25-tile options, a rounds choice and a wallet top-up when the burns return too
 // little (owner 2026-10-27) — the sizing and what ORE requires are in lib/burnMine.ts.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,11 +13,12 @@ import { Buffer } from "buffer";
 import { Flame, Pickaxe, Loader2 } from "lucide-react";
 import { useWallet } from "@/lib/wallet-bridge";
 import type { OreGameState } from "@/hooks/useOreGame";
+import { firstSquares, firstRoundId } from "@/lib/oreMask";
 import { automateIx, SQUARES, EXECUTOR_FEE_LAMPORTS, STRATEGY_PREFERRED, STRATEGY_RANDOM } from "@/lib/ore";
 import { estimateRun, fmtEst, fmtOdds, NO_MOTHERLODE_LIMIT, STRATEGIES, type Strategy } from "@/lib/mineEstimate";
 import { confirmAll, onRpcRetry, storeRpc as rpc, takeBurnPicks, thumb, useDojoBurn, type BurnNft, type Plan, type ScanOut } from "@/lib/dojoBurn";
 import { TIP_WALLET } from "@/lib/config";
-import { dojoFeeIxs, recordTip } from "@/lib/minerTip";
+import { dojoFeeIxs, recordTip, DOJO_FEE_PCT } from "@/lib/minerTip";
 import {
   AUTOMATION_BYTES, DEFAULT_ROUNDS, FIXED_PER_TILE, MINER_BYTES, ROUND_CHOICES, STRETCH_MIN_PER_TILE, STRETCH_ROUNDS,
   oneTimeLamports, rentFallback, sizeOption, step2Plan, walletNeedAfter, walletNeedBefore, type Option, type Sizing,
@@ -227,7 +228,7 @@ export function BurnMode({ connection, automation, motherlode, miner, round, pre
     setWorking(true);
     setErr("");
     try {
-      // no fee on the burns / closes here: Burn to Mine pays its one 1% on the mining deposit
+      // no fee on the burns / closes here: Burn to Mine pays its one Dojo fee on the mining deposit
       const plan = await api.planBurns(rpc, owner, chosen, setStep, { fee: false });
       const closes = withEmpties && scan && scan.empties.length ? await api.planCloses(rpc, owner, scan.empties, setStep, { fee: false }) : null;
       const gain = plan.batches.reduce((t, b) => t + b.lamports, 0) + (closes ? closes.batches.reduce((t, b) => t + b.lamports, 0) : 0);
@@ -308,7 +309,7 @@ export function BurnMode({ connection, automation, motherlode, miner, round, pre
     }
   }
 
-  // Step 2: auto-mining on all 25 tiles — the deposit plus the 1% Dojo fee (+ the preacher's ddref memo), one tx. The
+  // Step 2: auto-mining on all 25 tiles — the deposit plus the Dojo fee (+ the preacher's ddref memo), one tx. The
   // wallet is re-checked right before it's signed.
   async function startMining(s2: Sizing, back: number) {
     if (!publicKey || !mine) return;
@@ -338,7 +339,8 @@ export function BurnMode({ connection, automation, motherlode, miner, round, pre
           amountLamports: BigInt(s2.perTile),
           depositLamports: BigInt(s2.deposit),
           feeLamports: EXECUTOR_FEE_LAMPORTS,
-          squares: pickTiles ? ALL_SQUARES.map((_, i) => i < tiles) : ALL_SQUARES,
+          // owner 11-30: round one follows the solo / split plan too (see firstSquares)
+          squares: pickTiles ? firstSquares(firstRoundId(round), strat.solo, strat.split) ?? ALL_SQUARES.map((_, i) => i < tiles) : ALL_SQUARES,
           reload: true,
           strategy: pickTiles ? STRATEGY_RANDOM : STRATEGY_PREFERRED,
           conditions: { minMotherlode: strat.min, maxMotherlode: strat.max, ...(pickTiles ? { soloTiles: strat.solo, splitTiles: strat.split } : {}) },
@@ -644,7 +646,7 @@ export function BurnMode({ connection, automation, motherlode, miner, round, pre
                         plus <b>{solFine(sz.topUp)} SOL from your wallet</b>
                       </>
                     ) : null}
-                    . The 1% Dojo fee (≈ {solFine(sz.dojoFee)} SOL) rides in that same transaction.
+                    . The {DOJO_FEE_PCT}% Dojo fee (≈ {solFine(sz.dojoFee)} SOL) rides in that same transaction.
                     {oneTime > 0 ? ` First time: ORE also takes ≈ ${solFine(oneTime)} SOL to open your auto-mining account (rent, returned when it closes).` : ""}
                   </div>
                   <div className="text-red-200">⚠ Burning is permanent — these NFTs are destroyed for good.</div>
@@ -775,7 +777,7 @@ export function BurnMode({ connection, automation, motherlode, miner, round, pre
                     round — the ≈ average is a guide; a run can be shorter or longer.
                   </li>
                   {oneTime > 0 && <li>Your first auto-mine also opens your ORE account (≈ {solFine(oneTime)} SOL rent, returned when it closes).</li>}
-                  <li>1% Dojo fee — same as ORE takes. Paid only when it works: once, on the mining deposit (nothing on the burns).</li>
+                  <li>{DOJO_FEE_PCT}% Dojo fee (nothing on the burns).</li>
                 </ul>
               </details>
             </div>

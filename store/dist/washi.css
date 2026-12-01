@@ -1,0 +1,67 @@
+/* ============================================================================
+   WASHI base for the OLD site pages (owner 11-14: "a revamp of the whole website to match the last mockup … with the cards").
+   Same tokens as site-v2/v2.css (keep the two in step): light paper by default, dark when the visitor's screen is dark,
+   the ☀/☾ button in the menu wins both ways (localStorage "dd-theme" → <html data-theme>). Pages use ONLY these tokens.
+   Linked by build-seo (fighter / trait / diary / explore / license pages), build-rank, the app and the JPEG pages,
+   all with <html class="washi">. The menu (.v2n) is dd-skin-nav.css, re-coloured here from the tokens.
+   ============================================================================ */
+:root{
+  --bg:#f4f0ea; --bg2:#e8dec9; --panel:#e3d8c1; --field:#f7f0e2;
+  --ink:#1d1712; --line:#cdbf9f; --line2:#b6a585;
+  --cream:#1d1712; --text:#2a221b; --ink2:#4a3d32; --mute:#65564a; --dim:#86766a;
+  --red:#b8231f; --red2:#b8231f; --red-hi:#a01c18; --gold:#93611a; --green:#2f7a35; --wine:#e9d6c8; --gold-s:#7d520e;
+  --on:#f4f0ea; --soft:rgba(29,23,18,.06); --shadow:rgba(60,40,20,.28); --shadow2:rgba(60,40,20,.18);
+  --err:#a3261b; --warn-bg:#f1dab4; --warn-line:#b07a3a; --warn-ink:#5e3410;
+  --grain:.07; --grain-mode:multiply;
+  --display:"DD Display","Dela Gothic One","Arial Black",Impact,sans-serif;
+  --label:"DD Label","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a0a0c; --bg2:#0f0f12; --panel:#141417; --field:#0c0c0e;
+  --ink:#f4f0ea; --line:rgba(217,180,90,.16); --line2:rgba(217,180,90,.45);
+  --cream:#f4f0ea; --text:#e9e4dc; --ink2:#bdb7ae; --mute:#908c86; --dim:#6c6964;
+  --red:#c32f33; --red2:#d8434a; --red-hi:#d63a3f; --gold:#d9b45a; --green:#7fc77a; --wine:#2a0f11; --gold-s:#d9b45a;
+  --on:#0a0a0c; --soft:rgba(244,240,234,.06); --shadow:rgba(0,0,0,.65); --shadow2:rgba(0,0,0,.45);
+  --err:#f0907a; --warn-bg:#2e2410; --warn-line:#7a5a20; --warn-ink:#f2d08a;
+  --grain:.05; --grain-mode:screen; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0a0c; --bg2:#0f0f12; --panel:#141417; --field:#0c0c0e;
+  --ink:#f4f0ea; --line:rgba(217,180,90,.16); --line2:rgba(217,180,90,.45);
+  --cream:#f4f0ea; --text:#e9e4dc; --ink2:#bdb7ae; --mute:#908c86; --dim:#6c6964;
+  --red:#c32f33; --red2:#d8434a; --red-hi:#d63a3f; --gold:#d9b45a; --green:#7fc77a; --wine:#2a0f11; --gold-s:#d9b45a;
+  --on:#0a0a0c; --soft:rgba(244,240,234,.06); --shadow:rgba(0,0,0,.65); --shadow2:rgba(0,0,0,.45);
+  --err:#f0907a; --warn-bg:#2e2410; --warn-line:#7a5a20; --warn-ink:#f2d08a;
+  --grain:.05; --grain-mode:screen; color-scheme:dark}
+/* "DD Label" = Inter shrunk to the size the old Teko labels were drawn at, so every page's label sizes stay right */
+@font-face{font-family:"DD Label";font-style:normal;font-weight:400 700;font-display:swap;size-adjust:64%;
+  src:url(https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0I5nvwU.woff2) format("woff2"),local("Inter")}
+
+/*enamel*/@font-face{font-family:"DD Display";src:url(https://fonts.gstatic.com/s/delagothicone/v19/hESp6XxvMDRA-2eD0lXpDa6QkBA2QkEI.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap;size-adjust:84%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.theme,.v2n-theme{display:none!important} /* owner 11-22: dark only, no ☀/☾ */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--body);-webkit-font-smoothing:antialiased;transition:background-color .25s,color .25s}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--grain);mix-blend-mode:var(--grain-mode);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:var(--red);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* the menu follows the page's tokens */
+html.washi .v2n{--n-bg:var(--bg);--n-bar:color-mix(in srgb,var(--bg) 93%,transparent);--n-ink:var(--ink);--n-mute:var(--mute);--n-dim:var(--dim);
+  --n-line:var(--line);--n-line2:var(--line2);--n-red:var(--red2);--n-gold:var(--gold-s);--n-shadow:var(--shadow2)}
+.v2n-theme .sun{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v2n-theme .sun{display:block}:root:not([data-theme="light"]) .v2n-theme .moon{display:none}}
+:root[data-theme="dark"] .v2n-theme .sun{display:block}
+:root[data-theme="dark"] .v2n-theme .moon{display:none}
+
+/* footer (same as site-v2) */
+.foot{border-top:2px solid var(--line2);margin-top:56px;background:transparent}
+.foot .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-block:30px}
+.foot img{height:36px;width:auto;display:block}
+.foot nav{flex:1;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;font:700 12.5px/1.6 var(--body);letter-spacing:.22em;color:var(--mute);text-transform:uppercase}
+.foot nav a{text-decoration:none;color:inherit}
+.foot nav a:hover{color:var(--red)}
+.foot .c{font-size:13px;color:var(--dim)}
+.foot .c a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

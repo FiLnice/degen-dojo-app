@@ -1,0 +1,156 @@
+/* ============================================================================
+   Degen Dojo SKIN — WASHI DARK, the top menu + wallet button (owner 11-14: store + old site look like the new site;
+   "dark Washi first", light paper later page by page). Matches site-v2/v2.css dark: paper-dark bar, 2px cream rule,
+   Inter caps links, cream square button like the site's ORDER. Added by apply-skin.mjs to EVERY page, games included.
+   CSS only: no markup, ids or scripts change, so wallet / buy / mine / raffle code is untouched. Off with --old-skin.
+   ========================================================================== */
+:root{--v2-bg:#0a0a0c;--v2-bar:rgba(10,10,12,.95);--v2-ink:#f4f0ea;--v2-red:#d8434a;--v2-mute:#908c86;--v2-line:rgba(217,180,90,.16);
+  --v2-label:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+
+/* the bar: store home (.top) and every other page (.dn-bar) */
+body>.top,.dn-bar{background:var(--v2-bar)!important;border-bottom:2px solid var(--v2-ink)!important;min-height:64px;box-shadow:none!important}
+body>.top .brand div,.dn-bar>a:first-of-type div{display:none!important}
+body>.top .brand .mk,.dn-bar>a:first-of-type img{width:auto!important;height:38px!important;border-radius:0!important;box-shadow:none!important;object-fit:contain!important}
+
+/* menu links: plain caps words, no pills */
+.topnav a,.dn-links a{font-family:var(--v2-label)!important;font-weight:700!important;font-size:12.5px!important;letter-spacing:.2em!important;
+  text-transform:uppercase;color:var(--v2-ink)!important;background:none!important;border:0!important;border-radius:0!important;
+  padding:8px 2px!important;line-height:1.2!important}
+.topnav a:hover,.dn-links a:hover{color:var(--v2-red)!important}
+.dn-links a[style*="rgba(201,151,58,.14)"],.dn-links a[style*="rgba(201, 151, 58, 0.14)"],.topnav a.on,.topnav a[aria-current]{color:var(--v2-red)!important}
+.topnav,.dn-links{gap:clamp(12px,1.8vw,28px)!important;align-items:center}
+
+/* wallet button = the site's ORDER button (cream square, dark letters) */
+body>.top .cta,#walletBtn,#dojoNavWallet,.dn-extra>button{font-family:var(--v2-label)!important;font-weight:700!important;font-size:12.5px!important;letter-spacing:.2em!important;
+  text-transform:uppercase;line-height:1!important;color:var(--v2-bg)!important;background:var(--v2-ink)!important;border:0!important;
+  border-radius:2px!important;padding:13px 18px!important;box-shadow:none!important}
+body>.top .cta:hover,#walletBtn:hover,#dojoNavWallet:hover,.dn-extra>button:hover{background:var(--v2-red)!important;color:#fff!important;filter:none!important}
+
+/* phone menu */
+.navham,.dn-ham,.navinfo{background:transparent!important;border:1.5px solid var(--v2-ink)!important;border-radius:2px!important;color:var(--v2-ink)!important}
+@media(max-width:640px){
+  .topnav,.dn-links{background:var(--v2-bg)!important;border:2px solid var(--v2-ink)!important;border-radius:2px!important}
+  .topnav a,.dn-links a{font-size:13px!important;padding:14px 14px!important;border-top:1px solid var(--v2-line)!important}
+}
+@media(min-width:641px) and (max-width:1279px){.topnav a,.dn-links a{font-size:11.5px!important;letter-spacing:.14em!important}}
+
+/* main site: the app's top bar (.site-nav) and the SEO pages' header (.hd) */
+.site-nav,header.hd{background:var(--v2-bar)!important;border-bottom:2px solid var(--v2-ink)!important;box-shadow:none!important}
+.site-nav .nav-btn,header.hd nav a{font-family:var(--v2-label)!important;font-weight:700!important;font-size:12.5px!important;letter-spacing:.2em!important;
+  text-transform:uppercase;color:var(--v2-ink)!important;background:none!important;border:0!important;border-radius:0!important;padding:9px 8px!important;line-height:1.2!important;text-decoration:none}
+.site-nav .nav-btn:hover,header.hd nav a:hover,.site-nav .nav-btn.active{color:var(--v2-red)!important}
+.site-nav .nav-store{color:var(--v2-bg)!important;background:var(--v2-ink)!important;border:0!important;border-radius:2px!important;padding:12px 16px!important}
+.site-nav .nav-store:hover{background:var(--v2-red)!important;color:#fff!important}
+header.hd .brand{font-family:"Cinzel",Georgia,serif!important;font-weight:800;font-size:22px;letter-spacing:0;color:var(--v2-ink)!important}
+header.hd #langBtn{font-family:var(--v2-label)!important;font-weight:700;font-size:12px!important;letter-spacing:.14em;background:transparent!important;border:1.5px solid var(--v2-ink)!important;color:var(--v2-ink)!important;border-radius:2px!important}
+
+/* ============================================================================
+   THE NEW MENU (.v2n, from dd-v2nav.mjs / StoreNav.tsx): identical to site-v2's nav. Dark Washi on the store pages;
+   paper (light) on the miner when the visitor's screen is light or they pressed ☀ (html.dark = the Next miner app).
+   ========================================================================== */
+/*enamel*/@font-face{font-family:"DD Display";src:url(https://fonts.gstatic.com/s/delagothicone/v19/hESp6XxvMDRA-2eD0lXpDa6QkBA2QkEI.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap;size-adjust:84%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.theme,.v2n-theme{display:none!important} /* owner 11-22: dark only, no ☀/☾ */
+@font-face{font-family:"DD Mincho";src:url(https://fonts.gstatic.com/s/delagothicone/v19/hESp6XxvMDRA-2eD0lXpDa6QkBA2QkEI.woff2) format("woff2");font-weight:800;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+.v2n{--n-bg:#0a0a0c;--n-bar:rgba(10,10,12,.95);--n-ink:#f4f0ea;--n-mute:#908c86;--n-dim:#6c6964;--n-line:rgba(217,180,90,.16);--n-line2:rgba(217,180,90,.45);--n-red:#d8434a;--n-shadow:rgba(0,0,0,.5);--n-gold:#d9b45a;
+  position:sticky;top:0;z-index:72;background:var(--n-bar);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:2px solid var(--n-line2);
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;line-height:1.4}
+@media (prefers-color-scheme:light){html.dark:not([data-theme="dark"]) .v2n{--n-bg:#f4f0ea;--n-bar:rgba(244,240,234,.95);--n-ink:#1d1712;--n-mute:#65564a;--n-dim:#86766a;--n-line:#cdbf9f;--n-line2:#b6a585;--n-red:#b8231f;--n-shadow:rgba(60,40,20,.18);--n-gold:#7d520e}}
+html.dark[data-theme="light"] .v2n{--n-bg:#f4f0ea;--n-bar:rgba(244,240,234,.95);--n-ink:#1d1712;--n-mute:#65564a;--n-dim:#86766a;--n-line:#cdbf9f;--n-line2:#b6a585;--n-red:#b8231f;--n-shadow:rgba(60,40,20,.18);--n-gold:#7d520e}
+.v2n *{box-sizing:border-box}
+.v2n-w{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:clamp(18px,2.6vw,36px);row-gap:10px;padding-top:10px;padding-bottom:10px}
+/* owner 11-14 final header (same as site-v2): DD centred over a gold double line · left group | ORDER exactly centred | TOOLS ☀ [wallet] */
+/* owner 11-16: the DD logo sits in the bar's row, at the left (it made the header too high centred above) — ORDER stays centred */
+.v2n-logo{grid-row:1;grid-column:1;justify-self:start;display:flex}
+.v2n-logo img{height:44px;width:auto;display:block}
+.v2n-order{grid-row:1;grid-column:2}
+.v2n-R{grid-row:1;grid-column:3}
+.v2n-L{grid-row:1;grid-column:1;justify-self:end;display:flex;justify-content:flex-end;align-items:center;gap:clamp(18px,2.6vw,36px);min-width:0}
+.v2n-R{display:flex;justify-content:flex-start;align-items:center;gap:clamp(12px,1.8vw,24px);min-width:0}
+.v2n .v2n-l{font:700 14px/1 "Inter",system-ui,sans-serif;letter-spacing:.2em;color:var(--n-ink);text-decoration:none;background:none;border:0;padding:6px 0;cursor:pointer;text-transform:uppercase;white-space:nowrap}
+.v2n .v2n-l:hover{color:var(--n-red)}
+.v2n .v2n-lab{color:var(--n-mute)}
+.v2n.open .v2n-lab,.v2n .v2n-lab:hover{color:var(--n-red)}
+.v2n-car{display:inline-block;font-size:.7em;margin-left:6px;transform:translateY(-1px);transition:transform .2s}
+.v2n.open .v2n-car{transform:translateY(-1px) rotate(180deg)}
+.v2n-extra{display:flex;align-items:center;gap:10px;margin:0!important}
+.v2n-order{font:700 14px/1 "Inter",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;background:var(--n-ink);color:var(--n-bg)!important;padding:13px 20px;border-radius:2px;white-space:nowrap}
+.v2n-order:hover{background:var(--n-red);color:#fff!important}
+/* the page's wallet button sits before Order: outlined so the two read as a pair */
+.v2n #dojoNavWallet,.v2n #preachNavWallet,.v2n #walletBtn,.v2n .v2n-wallet{font:700 12.5px/1 "Inter",system-ui,sans-serif!important;letter-spacing:.18em!important;text-transform:uppercase;color:var(--n-ink)!important;
+  background:transparent!important;border:1.5px solid var(--n-line2)!important;border-radius:2px!important;padding:12px 16px!important;box-shadow:none!important;margin:0!important;cursor:pointer;white-space:nowrap}
+.v2n #dojoNavWallet:hover,.v2n #preachNavWallet:hover,.v2n #walletBtn:hover,.v2n .v2n-wallet:hover{background:var(--n-ink)!important;color:var(--n-bg)!important}
+.v2n-theme{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;border:1.5px solid var(--n-line2);border-radius:2px;background:none;color:var(--n-ink);cursor:pointer;padding:0}
+.v2n-theme:hover{background:var(--n-ink);color:var(--n-bg)}
+/* the LAB fold-out: opens on hover (with a short grace so the pointer can travel) or on click */
+.v2n-mega{position:absolute;left:0;right:0;top:100%;background:var(--n-bg);border-bottom:2px solid var(--n-line2);box-shadow:0 30px 60px var(--n-shadow);
+  visibility:hidden;opacity:0;transition:visibility 0s .22s,opacity .12s .1s;
+  /* never taller than the screen below the bar: a hidden menu still counts toward page height, so on a short laptop it made
+     no-scroll pages (/mine, /mine/sim) scroll (11-15) */
+  max-height:calc(100vh - 170px);overflow:auto}
+.v2n.open .v2n-mega{visibility:visible;opacity:1;transition-delay:0s}
+@media (hover:hover){.v2n:has(.v2n-lab:hover) .v2n-mega,.v2n-mega:hover{visibility:visible;opacity:1;transition-delay:0s}}
+.v2n-mw{max-width:1240px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right,0px)) 22px max(20px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 24px;align-items:start}
+.v2n-mega h4{margin:0 0 6px;font:700 13px/1 "Inter",system-ui,sans-serif;letter-spacing:.26em;color:var(--n-red)}
+.v2n-it{display:block;padding:6px 0;border-top:1px solid var(--n-line);text-decoration:none!important}
+.v2n-it b{display:block;font:800 16px/1.15 "DD Mincho","DD Display",Georgia,serif;color:var(--n-ink)}
+.v2n-it span{display:block;font:400 13.5px/1.45 "Inter",system-ui,sans-serif;color:var(--n-mute)}
+.v2n-it:hover b,.v2n-it.on b{color:var(--n-red)}
+.v2n-all{grid-column:1/-1;border-top:2px solid var(--n-line2);padding-top:14px;display:flex;justify-content:space-between;gap:12px;font:700 13px/1.3 "Inter",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--n-mute)}
+.v2n-all a{color:var(--n-red);text-decoration:none}
+.v2n-all{align-items:center;flex-wrap:wrap}
+.v2n-all a.v2n-play{background:var(--n-red);color:#fff;padding:9px 16px 8px;border-radius:2px;margin-right:auto}
+.v2n-mob{display:block}
+@media (max-width:980px){.v2n .v2n-sec{display:none}.v2n-mob{display:block}.v2n-mw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){
+  .v2n-w{grid-template-columns:auto auto 1fr;column-gap:10px;row-gap:8px;padding-top:8px;padding-bottom:8px}
+  .v2n-L{display:none}
+  .v2n-R{justify-content:flex-end}
+  .v2n-logo img{height:34px}
+  .v2n-mega{max-height:calc(100vh - 140px);overflow:auto}
+  .v2n-mw{grid-template-columns:1fr;gap:18px}
+  .v2n .v2n-l{font-size:12px;letter-spacing:.14em}
+  .v2n-order{font-size:12px;letter-spacing:.14em;padding:11px 11px}
+  .v2n #dojoNavWallet,.v2n #preachNavWallet,.v2n #walletBtn,.v2n .v2n-wallet{font-size:11px!important;letter-spacing:.1em!important;padding:10px 9px!important}
+  .v2n-theme{width:34px;height:34px}
+}
+/* the Pagoda's "i" (filter panel) button: phones only, now inside the bar */
+.v2n .navinfo{display:none!important}
+@media (max-width:640px){.v2n .navinfo{display:grid!important;place-items:center;position:static!important;width:34px;height:34px;border:1.5px solid var(--n-line2)!important;border-radius:2px!important;background:none!important;color:var(--n-ink)!important;font:700 15px/1 Georgia,serif!important}}
+/* phone fixes: the Pagoda's own CSS hides its wallet button on phones and shows the (now empty) hamburger; the logo never shrinks */
+#topNav[hidden],#navHam[hidden]{display:none!important}
+.v2n #walletBtn{display:inline-block!important;position:static!important}
+.v2n-logo{flex:0 0 auto}
+.v2n-logo img{max-width:none!important}
+/* phones: with a wallet button in the bar there is no room for Order too → it moves into the LAB fold-out (CARDS) */
+.v2n-ordit{display:none}
+@media (max-width:560px){.v2n-w:has(.v2n-extra button) .v2n-order{display:none}.v2n:has(.v2n-extra button) .v2n-ordit{display:block}
+  .v2n-w:has(.v2n-extra button) .v2n-L{display:none}.v2n-w:has(.v2n-extra button) .v2n-R{grid-column:2/-1;justify-content:flex-end}}
+/* the old site under the new menu: the app's own button row hides (its buttons + ids stay for the app's scripts); the 日本語 button sits in the bar */
+.v2n ~ .site-nav{display:none!important}
+.v2n #langBtn{font:700 12px/1 "Inter",system-ui,sans-serif!important;letter-spacing:.14em;margin:0!important;padding:11px 12px!important;background:transparent!important;border:1.5px solid var(--n-line2)!important;color:var(--n-ink)!important;border-radius:2px!important}
+
+/* shop closed (owner 11-15): greyed Order + SOON tag. See SHOP_OPEN in dd-v2nav.mjs / StoreNav.tsx. */
+.v2n-order.soon{opacity:.45;cursor:default;pointer-events:none;position:relative}
+.v2n-order.soon i{position:absolute;top:-8px;right:-10px;font:700 9px/1 "Inter",system-ui,sans-serif;letter-spacing:.12em;font-style:normal;background:var(--n-red);color:#fff;padding:3px 5px;border-radius:2px}
+/* owner 11-16: some pages (/list) style every <button>; keep the menu's Tools button the same everywhere */
+.v2n .v2n-lab{display:inline-flex!important;align-items:center;gap:0!important;justify-content:flex-start!important;width:auto!important;min-width:0!important;margin:0!important;flex:0 0 auto}
+
+/* owner 11-26: SIX main categories in the bar (.v2n-six): logo | Fighters · Cards · Games · Marketplace · ORE DOJO · About | Order [wallet].
+   Hover a category = the fold-out with all 6 columns, that category's column lit. Under 1100px the six fold into one MENU button. */
+.v2n-six .v2n-w{grid-template-columns:auto 1fr auto}
+.v2n-six .v2n-L{grid-column:2;justify-self:center;justify-content:center;gap:clamp(16px,2vw,30px)}
+.v2n-six .v2n-R{grid-column:3;justify-content:flex-end}
+.v2n-six .v2n-order{grid-column:auto;font-size:12.5px;padding:12px 16px}
+.v2n-six .v2n-l{font-size:13px;letter-spacing:.16em}
+.v2n-six .v2n-gold{color:#e8b84b}
+.v2n-six .v2n-lab{display:none!important}
+.v2n-six .v2n-mw{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 22px;padding-top:20px;padding-bottom:18px}
+@media (hover:hover){.v2n-six:has(.v2n-cat:hover) .v2n-mega{visibility:visible;opacity:1;transition-delay:0s}
+  .v2n-six .v2n-mw>div{transition:opacity .12s}
+  .v2n-six:has(.v2n-cat:hover) .v2n-mw>div{opacity:.45}
+  .v2n-six:has(.v2n-cat[data-k=fighters]:hover) .v2n-mw>[data-k=fighters],.v2n-six:has(.v2n-cat[data-k=cards]:hover) .v2n-mw>[data-k=cards],
+  .v2n-six:has(.v2n-cat[data-k=games]:hover) .v2n-mw>[data-k=games],.v2n-six:has(.v2n-cat[data-k=market]:hover) .v2n-mw>[data-k=market],
+  .v2n-six:has(.v2n-cat[data-k=ore]:hover) .v2n-mw>[data-k=ore],.v2n-six:has(.v2n-cat[data-k=about]:hover) .v2n-mw>[data-k=about]{opacity:1}}
+@media (max-width:1100px){.v2n-six .v2n-sec{display:none}.v2n-six .v2n-lab{display:inline-flex!important}.v2n-six .v2n-mw{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.v2n-six .v2n-w{grid-template-columns:auto 1fr}.v2n-six .v2n-R{grid-column:2}.v2n-six .v2n-mw{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}}

@@ -10,7 +10,7 @@
  */
 const SHELL = 'dojo-shell-v3';   // bump to purge any stale cached shell (v2 may hold operator pages) on the next deploy
 const OFFLINE_URLS = ['/', '/index.html'];
-const NO_CACHE_PATH = /^\/(admin|miner-admin|preacher-admin|payouts)(\.html)?(\/|$)/;
+const NO_CACHE_PATH = /^\/(admin|miner-admin|preacher-admin|payouts|jup-fees)(\.html)?(\/|$)/;
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

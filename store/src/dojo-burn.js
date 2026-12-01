@@ -1,8 +1,8 @@
 // Dojo Burn — get rent back from a wallet: close its EMPTY token accounts and BURN the NFTs its owner ticks (Token
 // Metadata BurnV1, standard + programmable; Metaplex Core BurnV1). ONE shared module (window.DojoBurn), served at /dojo-burn.js and used by
 // the store's Dojo Sweep page (/sweep) and the miner's burn mode (/mine?burn=1) — so the burn logic exists once.
-// The owner gets everything reclaimed minus the 1% Dojo fee (in the same tx; see "the Dojo fee" below — Burn to Mine
-// skips it here and pays its one 1% on the mining deposit). Nothing here signs or sends — it scans, builds and SIMULATES; the
+// The owner gets everything reclaimed minus the 1.2% Dojo fee (in the same tx; see "the Dojo fee" below — Burn to Mine
+// skips it here and pays its one fee on the mining deposit). Nothing here signs or sends — it scans, builds and SIMULATES; the
 // page hands the transactions to the owner's own wallet. Plain JS on window.solanaWeb3 (the store's self-hosted
 // /web3.js, or the miner's bundled web3.js set on window before this loads); also runs in node for the tests.
 (function (global) {
@@ -36,14 +36,14 @@
   // What protects money stays everywhere: DeFi / LP positions and passes (KEEP_RE), frozen, soulbound, staked, delegated.
   // Sweep / Claim and Burn to Mine never pass the option.
   var DOJO_COLL = { '2m9DupVeheZ5vfuXZxqV3KSQ7HnVDk2tG6ouH1ZnLwYb': 'Degen Dojo', 'WyUy9qjJekjqTAYGanANjhtviwgu1uhCkXx1uas8fWb': 'Demon Dojo', 'dgd6We3oS4M5LSVzT6Ep39wwVpjLC336tCpyPZkLAHx': 'TETO' };
-  var MYTHIC_RACES = { 'Oni Senseis': 1, 'Gods': 1, 'Devil': 1 };
-  // the Framed cards' Belt value = BELT.red.name in belts.mjs — build-store-deploy.mjs writes the current name into the served copy
-  var RED_BELT = 'Red';
+  var MYTHIC_RACES = { 'Oni Senseis': 1, 'Gods': 1, 'Devil': 1, 'Oni Sensei': 1, 'God': 1 };   // plural (old) + singular (11-18)
+  // the 42 Framed (no Belt trait since 11-18): build-store-deploy.mjs writes frames.mjs FRAMED_MINTS into the served copy
+  var FRAMED_MINTS = {};
   /** A Degen Dojo / Demon Dojo card's facts for the raffle's badges: { coll, framed, mythic, race, character } */
   function dojoInfo(a, coll) {
     var at = (a && a.content && a.content.metadata && a.content.metadata.attributes) || [], t = {};
     at.forEach(function (x) { if (x && x.trait_type) t[x.trait_type] = String(x.value == null ? '' : x.value); });
-    return { coll: coll, framed: t.Condition === 'Framed' || t.Belt === RED_BELT, mythic: !!MYTHIC_RACES[t.Race], race: t.Race || '', character: t.Character || '' };
+    return { coll: coll, framed: t.Condition === 'Framed' || t.Belt === 'Red' || !!FRAMED_MINTS[a && a.id], mythic: !!MYTHIC_RACES[t.Race], race: t.Race || '', character: t.Character || '' };
   }
   var KEEP_RE = /\b(position|liquidity|whirlpool|orca|raydium|meteora|kamino|lifinity|crema|invariant|concentrated|genesis token|seeker genesis|saga genesis)\b/i;
   // Floor-price guard (owner 2026-10-27): an NFT whose collection floor is at least FLOOR_MAX SOL is worth more listed than
@@ -545,7 +545,7 @@
   async function planCloses(rpc, owner, empties, onStep, opts) {
     var step = onStep || function () {}, queue = empties.slice(), batches = [], dropped = [], charge = !(opts && opts.fee === false);
     var got = function (items) { return items.reduce(function (s, e) { return s + e.lamports; }, 0); };
-    var fee = function (items) { return charge ? feeOf(got(items)) : 0; };   // 1% of the rent this transaction reclaims
+    var fee = function (items) { return charge ? feeOf(got(items)) : 0; };   // 1.2% of the rent this transaction reclaims
     var mk = function (items) { return budget(Math.min(1400000, 8000 * items.length + 30000)).concat(items.map(function (e) { return closeIx(e, owner); }), solFeeIxs(owner, fee(items))); };
     while (queue.length) {
       var items = [];
@@ -567,7 +567,7 @@
   /** Plan the burn transactions for the ticked NFTs: up to 3 Token Metadata burns per tx (Core burns are tiny: up to 12
    *  NFTs a tx, as fit), each simulated; the owner's real gain is measured from the simulation. A burn that fails
    *  (staked, locked, odd collection, a Core plugin that says no) is dropped with the reason.
-   *  opts.fee === false: no 1% fee · opts.room: instructions the caller adds afterwards (the Burn Raffle's transfer + memo),
+   *  opts.fee === false: no Dojo fee · opts.room: instructions the caller adds afterwards (the Burn Raffle's transfer + memo),
    *  so every batch is sized to still fit with them. */
   async function planBurns(rpc, owner, nfts, onStep, opts) {
     var step = onStep || function () {}, batches = [], dropped = [], charge = !(opts && opts.fee === false), room = (opts && opts.room) || [];
@@ -600,7 +600,7 @@
       if (mm.sim.err && items.length > 1) { queue = items.slice(1).concat(queue); items = [items[0]]; mm = await measure(items); }
       if (mm.sim.err) { dropped.push({ item: items[0], reason: reasonOf(mm.sim) }); continue; }
       var got = mm.gain != null ? mm.gain : items.reduce(function (s, x) { return s + (x.gain || x.lamports); }, 0), ixs = mk(items), fee = 0;
-      if (charge && feeOf(got) > 0) {   // 1% of the owner's measured gain
+      if (charge && feeOf(got) > 0) {   // 1.2% of the owner's measured gain
         fee = feeOf(got);
         var withFee = ixs.concat(solFeeIxs(owner, fee));
         if ((await simulate(rpc, owner, withFee)).err) { dropped.push.apply(dropped, items.map(function (x) { return { item: x, reason: 'could not add the fee' }; })); continue; }
@@ -614,9 +614,9 @@
   // ── the Dojo fee (owner 2026-10-27, replaces the optional tips) ─────────────────────────────────────────────────
   // To the Treasury (shamanchef.sol), INSIDE the same transaction as what it pays for — so it is paid only when that
   // lands — and tagged "ddsweep:fee" so the store's ledgers file it as a Sweep fee (never a coin buy, Pot tip or card
-  // repair). SOL: 1% of what the owner gets back (closes: the rent reclaimed · burns: the simulated gain), no transfer under
+  // repair). SOL: 1.2% (1% until 2026-11-16, owner) of what the owner gets back (closes: the rent reclaimed · burns: the simulated gain), no transfer under
   // FEE_MIN. SPL (the GemFarm rescue's flat ORE fee): the Treasury's token account is created idempotently first.
-  var FEE_BPS = 100, FEE_MIN = 5000, FEE_WALLET = '5w55F58ia3H71QjBD9bYvNQF2DcNu8K3AfJj9A4WMuWp', FEE_MEMO = 'ddsweep:fee';
+  var FEE_BPS = 120, FEE_MIN = 5000, FEE_WALLET = '5w55F58ia3H71QjBD9bYvNQF2DcNu8K3AfJj9A4WMuWp', FEE_MEMO = 'ddsweep:fee';
   var MEMO = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr', ATA = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
   var ataOf = function (owner, mint, prog) { return pda([PK(owner).toBuffer(), PK(prog || TOKEN).toBuffer(), PK(mint).toBuffer()], ATA); };
   var feeOf = function (lamports) { var f = Math.floor(lamports * FEE_BPS / 10000); return f >= FEE_MIN ? f : 0; };

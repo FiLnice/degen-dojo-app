@@ -1,5 +1,6 @@
 // Netlify Function: /api/miner?slug=<slug> — public config for a hosted branded miner (/m/<slug>).
-//   → {slug, name, degens[25]{name,image,mint?}}   (404 if unknown / not approved)
+//   → {slug, name, degens[25]{name,image,mint?}, wallet?}   (404 if unknown / not approved; wallet = the collection's payout
+//     wallet, which gets 1.2% of every deposit in the page's own transaction — owner 2026-11-16)
 // Written by /api/miner-requests on approve (Netlify Blobs "miner-requests", key miner:<slug>).
 // Public data only. Cached briefly at the edge.
 import { limited } from "./store-ratelimit-core.mjs";
@@ -17,7 +18,7 @@ export default async (request) => {
   const m = await getStore({ name: "miner-requests", consistency: "strong" }).get(`miner:${slug}`, { type: "json" });
   if (!m) return json({ error: "not found" }, 404, "public, max-age=15");
   return json(
-    { slug: m.slug, name: m.name, degens: m.degens },
+    { slug: m.slug, name: m.name, degens: m.degens, ...(m.wallet ? { wallet: m.wallet } : {}) },
     200,
     "public, max-age=60, stale-while-revalidate=300",
   );

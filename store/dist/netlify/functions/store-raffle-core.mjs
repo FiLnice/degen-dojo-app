@@ -20,6 +20,11 @@
 //   raffleTick(week)       the payout cron's weekly step, on the Dojo Pot's schedule (DRAW_DAY / DRAW_HOUR_UTC)
 //   raffleForPlan(round)   the drawn winners not yet in a payout plan → payees (kind "raffle") of the weekly /payouts batch
 //
+// RULES SINCE ROUND 3 (owner 2026-11-14): the raffle is DRAWN ONLY once the SOL from burns alone (its 88% prize part,
+// valued in ORE) is worth DRAW_AT_BURN_ORE = 3 ORE. Until then the round stays open: tickets and prize keep adding up week
+// after week; at each weekly draw time the cron checks, and commits only when burns ≥ 3 ORE. Gifts (SOL, ORE, tokens,
+// NFTs) and Degen Dojo's seed still join the prize, but NEVER count toward the 3 ORE. Every draw has 5 winners
+// (40/25/15/10/10). Rounds 1–2 were drawn under the old 1·3·5 tiers below (kept so their draws still verify).
 // Money: every lamport sent with a raffle memo is split 88% prize / 12% Reserve (the Reserve's part never leaves the
 // Treasury). A round's prize = Degen Dojo's ORE seed + 88% of the SOL burned in that round + whatever rolled in.
 // Winners by the prize's ORE value at the draw (SOL valued at the draw's prices): ≤ 1 ORE → 1 winner (100%) ·
@@ -32,7 +37,7 @@
 //
 // "Add to the prize" (owner 2026-10-28) — gifts: anyone adds SOL, ORE, any token or NFTs to the OPEN round's prize from
 // their own wallet (dojo-gift.js), with a signed "ddpot:<round>[:<name>]" memo. Gifts NEVER give tickets and take NO cut.
-// SOL + ORE join the ORE prize (and count for the 1/3/5 tier); other tokens and NFTs are BONUS prizes: each token split
+// SOL + ORE join the ORE prize (since round 3 they do NOT count toward the 3 ORE the draw needs); other tokens and NFTs are BONUS prizes: each token split
 // by the same % as the ORE prize (raw floor — the dust rolls over), NFTs one per winner in rank order (1st place gets the
 // first NFT given, …; extra NFTs roll to the next round). SOL / ORE / SKR / USDC, Jupiter-verified tokens and NFTs from
 // Degen Dojo, Demon Dojo or a collection / mint the owner trusts show at once; anything else waits for the owner
@@ -98,9 +103,15 @@ const CORE_TRANSFER = 14;                                // Metaplex Core Transf
 
 // Prize tiers by the pot's ORE value at the draw (owner 2026-10-28). Exactly 1 ORE → 1 winner; exactly 3 ORE → 3.
 export const TIERS = [{ upTo: 1, pcts: [100n] }, { upTo: 3, pcts: [60n, 25n, 15n] }, { upTo: Infinity, pcts: [40n, 25n, 15n, 10n, 10n] }];
-export const prizeTiers = (potOre) => TIERS.find((t) => !(Number(potOre) > t.upTo)).pcts;
-// the pot's ORE value where the next tier starts (null at the top tier)
-export const nextTierAt = (potOre) => { const t = TIERS.find((x) => !(Number(potOre) > x.upTo)); return Number.isFinite(t.upTo) ? t.upTo : null; };
+export const RULES_V2_FROM = 3;                          // round 3 on: draw only at 3 ORE from burns, always 5 winners
+export const DRAW_AT_BURN_ORE = 3;
+export const FIVE = [40n, 25n, 15n, 10n, 10n];
+export const prizeTiers = (potOre, round = RULES_V2_FROM) => (round >= RULES_V2_FROM ? FIVE : TIERS.find((t) => !(Number(potOre) > t.upTo)).pcts);
+// the pot's ORE value where the next tier starts (null at the top tier, and from round 3 on — always 5 winners)
+export const nextTierAt = (potOre, round = RULES_V2_FROM) => { if (round >= RULES_V2_FROM) return null; const t = TIERS.find((x) => !(Number(potOre) > x.upTo)); return Number.isFinite(t.upTo) ? t.upTo : null; };
+// the SOL from burns only (the prize part of what the burns' counted rent sent) — gifts, seeds and roll-ins never count
+export const burnPrizeLamports = (pot) => splitSent(B(pot?.credited)).prize;
+export const burnOreOf = (pot, orePx, solPx) => potOreOf(0n, burnPrizeLamports(pot), orePx, solPx);
 // Integer split of `total` base units over the ranks: floor(total × pct / 100) each, the rounding dust to 1st. Sum === total.
 export function splitBy(total, pcts) {
   total = BigInt(total);
@@ -806,6 +817,11 @@ export async function commitRaffle({ now = Date.now() } = {}) {
   const open = await getRafflePublic(latest);
   if (open && open.status !== "drawn") throw new DrawError("a raffle round is already being drawn");
   const round = latest + 1;
+  if (round >= RULES_V2_FROM && !(await getRafflePublic(round))) {   // (a commit already stored for this round just resumes)
+    const r = await burnReady(round);
+    if (r.noPrice) throw new DrawError("no ORE / SOL price right now — commit again shortly", 503);
+    if (!r.ready) throw new DrawError(`round ${round} isn't drawn yet: burns are worth ${r.burnOre.toFixed(4)} of the ${DRAW_AT_BURN_ORE} ORE it needs`, 409);
+  }
   await putIfNew(store, "seed:" + round, { seed: randomBytes(32).toString("hex") });
   const { seed } = (await strong(store, "seed:" + round)) || {};
   if (!seed) throw new DrawError("seed missing", 500);
@@ -819,6 +835,13 @@ export async function commitRaffle({ now = Date.now() } = {}) {
   await putIfNew(store, "drawing:" + round, { round, phase: "frozen", frozenAt: now });
   await casUpdate(store, "latest", (cur) => (Number(cur || 0) >= round ? undefined : round));
   return out;
+}
+// Is the open round's SOL from burns worth DRAW_AT_BURN_ORE yet? (live prices)
+export async function burnReady(round) {
+  const [p, orePx, solPx] = await Promise.all([getRafflePot(round), oreUsd(), solUsd()]);
+  if (!(orePx > 0) || !(solPx > 0)) return { noPrice: true, ready: false, burnOre: 0 };
+  const burnOre = burnOreOf(p, orePx, solPx);
+  return { ready: burnOre >= DRAW_AT_BURN_ORE, burnOre, orePx, solPx };
 }
 // Draw the committed round — resumable, every step stored once (the same state machine as the Dojo Pot's draw):
 //   settle → ticket snapshot → entries published → target slot set → its blockhash → pot + prices → winners → carry → drawn
@@ -876,7 +899,7 @@ export async function drawRaffle({ now = Date.now() } = {}) {
   if (!st.result) {
     const ore = B(st.pot.oreRaw), sol = B(st.pot.solLamports);
     const potOre = potOreOf(ore, sol, st.orePx, st.solPx);
-    const pcts = prizeTiers(potOre);
+    const pcts = prizeTiers(potOre, round);
     const picks = pickWinners(seed, st.blockhash, entries, pcts.length);
     const os = splitBy(ore, pcts), ss = splitBy(sol, pcts);
     const ga = allocateGifts(st.pot.gifts, pcts, picks.length);   // bonus tokens by the same %, NFTs one per rank
@@ -926,7 +949,7 @@ export async function verifyRaffleDraw(round) {
   const published = await raffleEntries(round);
   if (published && entriesHash((published.entries || []).map(([wallet, tickets]) => ({ wallet, tickets }))) !== pub.entriesHash) problems.push("the published entries list differs from the snapshot that was drawn");
   if (totalTickets !== pub.totalTickets) problems.push(`snapshot tickets ${totalTickets} ≠ drawn total ${pub.totalTickets}`);
-  const pcts = prizeTiers(potOreOf(pub.pot?.oreRaw, pub.pot?.solLamports, pub.orePx, pub.solPx));   // exact, not the rounded potOre
+  const pcts = prizeTiers(potOreOf(pub.pot?.oreRaw, pub.pot?.solLamports, pub.orePx, pub.solPx), round);   // exact, not the rounded potOre
   if (pcts.length !== pub.nWinners) problems.push("the number of winners doesn't match the pot's tier");
   const again = pickWinners(pub.seed, pub.blockhash, entries, pcts.length);
   if (again.map((w) => w.wallet).join(",") !== (pub.winners || []).map((w) => w.wallet).join(",")) problems.push("recomputed winners differ from the published winners");
@@ -952,6 +975,15 @@ export async function raffleTick({ now = Date.now(), week, catchupMs = 48 * 3600
   if (pub?.committedAt >= week && state.committedFor !== week) { state.committedFor = week; await store.setJSON("cycle", state); }
   if (state.committedFor !== week && now >= week) {
     if (now - week > catchupMs) { state.committedFor = week; await store.setJSON("cycle", state); return { step: "raffle-skipped-late", week }; }
+    if (round + 1 >= RULES_V2_FROM) {
+      const r = await burnReady(round + 1);
+      if (r.noPrice) return { step: "raffle-waiting", round: round + 1, why: "no ORE / SOL price — next tick" };
+      if (!r.ready) {            // not 3 ORE from burns yet → no draw this week; the round stays open and keeps growing
+        state.committedFor = week; state.lastSkip = { round: round + 1, week, burnOre: +r.burnOre.toFixed(6), at: now };
+        await store.setJSON("cycle", state);
+        return { step: "raffle-below-3-ore", round: round + 1, burnOre: +r.burnOre.toFixed(6) };
+      }
+    }
     const c = await commitRaffle({ now });
     state.committedFor = week; state.lastCommit = { round: c.round, at: now };
     await store.setJSON("cycle", state);
@@ -1009,7 +1041,8 @@ export async function raffleStatus({ wallet = null } = {}) {
   const [orePx, solPx] = prices;
   const ore = rawToOre(pot.oreRaw), sol = Number(B(pot.solLamports)) / 1e9;
   const potOre = potOreOf(pot.oreRaw, pot.solLamports, orePx, solPx);
-  const pcts = prizeTiers(potOre);
+  const pcts = prizeTiers(potOre, round);
+  const burnOre = orePx > 0 && solPx > 0 ? burnOreOf(pot, orePx, solPx) : null;
   let last = lastPub?.status === "drawn" ? lastPub : null;
   if (!last && latest > 1) { const p = await getRafflePublic(latest - 1); if (p?.status === "drawn") last = p; }
   const gs = giftStore(), [wall, counts] = await Promise.all([gs.get("wall", { type: "json" }).catch(() => null), gs.get("counts", { type: "json" }).catch(() => null)]);
@@ -1029,7 +1062,10 @@ export async function raffleStatus({ wallet = null } = {}) {
       collectionName: x.collectionName || "", by: x.dname || short(x.donor) })), pending: counts?.pending || 0 },
     wall: (wall?.list || []).slice(0, 20).map((w) => ({ sig: w.sig, by: w.name || short(w.donor), at: w.at, round: w.round, sol: +(Number(B(w.sol)) / 1e9).toFixed(6), ore: +rawToOre(w.ore).toFixed(6),
       shown: w.shown || [], pending: w.pending || 0 })),
-    tickets: pot.tickets, burns: pot.burns, winners: pcts.length, tiers: pcts.map(Number), nextTierAt: nextTierAt(potOre), orePx: orePx || null, solPx: solPx || null,
+    tickets: pot.tickets, burns: pot.burns, winners: pcts.length, tiers: pcts.map(Number), nextTierAt: nextTierAt(potOre, round), orePx: orePx || null, solPx: solPx || null,
+    // the draw needs DRAW_AT_BURN_ORE from burns alone (gifts don't count): burnOre = what the burns' prize part is worth now
+    drawAtOre: round >= RULES_V2_FROM ? DRAW_AT_BURN_ORE : null, burnOre: burnOre == null ? null : +burnOre.toFixed(6),
+    ready: round >= RULES_V2_FROM ? burnOre != null && burnOre >= DRAW_AT_BURN_ORE : true,
     me: wallet ? await walletTickets(round, wallet) : null,
     last: last ? { round: last.round, drawnAt: last.drawnAt, potOre: last.potOre, potUsd: last.potUsd, totalTickets: last.totalTickets, entrants: last.entrants,
       winners: (last.winners || []).map((w) => ({ rank: w.rank, pct: w.pct, wallet: w.wallet, tickets: w.tickets, usd: w.usd,

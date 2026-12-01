@@ -10,7 +10,7 @@
 // Over the Mint cap (as it stood when the payment landed) a card comes back in `refused` with refunded: true — its
 // price is refunded in full at the weekly payout (/payouts "Refunds due").
 import { limited } from "./store-ratelimit-core.mjs";
-import { processSig, getRepair, SIG_RE, MAX_AGE_MS, KeeperError, REPAIR_PRICE } from "./store-keeper-core.mjs";
+import { processSig, getRepair, SIG_RE, MAX_AGE_MS, KeeperError, REPAIR_PRICE, REPAIRS_OPEN } from "./store-keeper-core.mjs";
 import { getTx } from "./store-payout-core.mjs";
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -25,6 +25,7 @@ function ownOrigin(request) {
 
 export default async (request) => {
   const blocked = limited(request, "repair", 20); if (blocked) return blocked;   // 20 / minute / IP (DD-04)
+  if (!REPAIRS_OPEN) return json({ error: "Card repairs have ended: there are no torn cards any more." }, 410);   // 11-19
   if (request.method !== "POST") return json({ error: "POST only" }, 405);
   if (!ownOrigin(request)) return json({ error: "use the Degen Dojo store page" }, 403);
   if (!process.env.SOLANA_RPC) return json({ error: "SOLANA_RPC is not set" }, 500);

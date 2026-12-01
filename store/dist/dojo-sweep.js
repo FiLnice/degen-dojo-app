@@ -44,11 +44,13 @@
     var escAddr = meEscrowOf(owner).toBase58();
     var escP = rpc('getBalance', [escAddr]).then(function (eb) { return { lamports: (eb && eb.value) || 0 }; }, function () { return { lamports: 0, unread: true }; });
     var farmP = scanGemFarm(rpc, owner).then(function (f) { return { farms: f }; }, function (e) { return { farms: [], error: e.message || String(e) }; });
-    var extras = Promise.all([escP, farmP]);
+    var jlP = scanOldLocks(rpc, owner).catch(function (e) { return { locks: [], lamports: 0, hasAta: {}, error: e.message || String(e) }; });
+    var extras = Promise.all([escP, farmP, jlP]);
     var fill = function (out, r) {
       if (out._extras) return; out._extras = true;
       out.escrow = { address: escAddr, lamports: r[0].lamports }; if (r[0].unread) { out.escrow.unread = true; out.unread++; }
       out.farms = r[1].farms; if (r[1].error != null) { out.farmError = r[1].error; out.unread++; }
+      out.oldLocks = r[2]; if (r[2].error != null) out.unread++;
     };
     if (onList) listCb = function (partial) { extras.then(function (r) { fill(partial, r); if (partial.floorsPending) onList(partial); }); };
     var out = await scanP;
@@ -157,7 +159,7 @@
     if (take.length) {
       // 2) the 0.01 ORE fee: without it in the wallet's ORE account nothing is built (the page offers Get ORE) …
       var have = await oreRawOf(rpc, owner);
-      if (have >= 0 && have < RESCUE_FEE_ORE_RAW) return { needOre: RESCUE_FEE_ORE - have / Math.pow(10, ORE_DECIMALS), oreHave: have / Math.pow(10, ORE_DECIMALS), error: 'Rescue costs ' + RESCUE_FEE_ORE + ' ORE — get ORE' };
+      if (have >= 0 && have < RESCUE_FEE_ORE_RAW) return { needOre: RESCUE_FEE_ORE - have / Math.pow(10, ORE_DECIMALS), oreHave: have / Math.pow(10, ORE_DECIMALS), error: 'Rescue costs ' + RESCUE_FEE_ORE + ' ORE · get ORE' };
       // 3) … with it, the transaction the owner signs is simulated as a whole
       var sf = await B.simulate(rpc, owner, build(skip, take), watch);
       if (sf.err) return { error: _.reasonOf(sf), sim: sf };
@@ -195,8 +197,94 @@
     return { batches: batches, dropped: dropped };
   }
 
+  // ── Old Jupiter Lock accounts (owner 2026-11-28) ─────────────────────────────────────────────────────────────────
+  // Every Jupiter Lock (LocpQgu…, lock.jup.ag) keeps its accounts after the tokens are claimed: the lock itself
+  // (~0.00295 SOL), its token account (~0.00204 / 0.00207 SOL) and, when it was made on lock.jup.ag, a name/metadata
+  // account (~0.0013 to 0.0016 SOL). Only the wallet that MADE the lock can close it, and the program refuses while any
+  // token is unclaimed (ClaimingIsNotFinished), so closing can never lose tokens. Measured 11-28: ~391,000 finished
+  // locks never closed. close_vesting_escrow needs the maker's token account for the mint: when it's missing it is
+  // created first and closed again at the end of the same transaction, so that rent comes straight back.
+  // Verified by simulation on 10 random real locks (SPL + Token-2022, with and without metadata / token account).
+  var JUP = 'LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn', JL_DISC = 'hteFiUjrzUz', MEMO = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
+  var JL_CLOSE = [221, 185, 95, 135, 136, 67, 252, 87], JL_PER_RUN = 120;   // locks handled per press (a big maker presses again)
+  var jlEvent = function () { return findPda([utf8('__event_authority')], JUP)[0]; };
+  var ataP = function (o, tp, m) { return findPda([PK(o).toBuffer(), PK(tp).toBuffer(), PK(m).toBuffer()], ATA)[0].toBase58(); };
+  async function many0(rpc, keys) {   // lamports + owner of many accounts, no data
+    var o = [];
+    for (var i = 0; i < keys.length; i += 100) { var m = await rpc('getMultipleAccounts', [keys.slice(i, i + 100), { encoding: 'base64', dataSlice: { offset: 0, length: 0 } }]); o = o.concat((m && m.value) || []); }
+    return o;
+  }
+  var sumOf = function (la, i) { return [0, 1, 2].reduce(function (t, k) { var a = la[i * 3 + k]; return t + (a ? a.lamports : 0); }, 0); };
+  async function scanOldLocks(rpc, owner) {
+    // the wallet's locks as MAKER (creator @72); a slice from the mint (@40) to the end of the amounts (@208)
+    var r = await rpc('getProgramAccounts', [JUP, { encoding: 'base64', dataSlice: { offset: 40, length: 168 }, filters: [{ memcmp: { offset: 0, bytes: JL_DISC } }, { memcmp: { offset: 72, bytes: owner } }] }]);
+    var list = ((r && r.value) || r || []).map(function (a) {
+      var d = b64(a.account.data[0]), u = function (i) { return rdU64(d, 104 + i * 8); };   // the u64s start @144 = 104 in the slice
+      return { escrow: a.pubkey, mint: keyAt(d, 0), done: u(5) >= u(2) + u(3) * u(4) };
+    });
+    var all = list.length, locks = list.filter(function (x) { return x.done; });
+    if (!locks.length) return { locks: [], lamports: 0, all: all, hasAta: {} };
+    // token program of each mint (SPL or Token-2022) and whether this wallet still has its token account for it
+    var mints = Object.keys(locks.reduce(function (o, x) { o[x.mint] = 1; return o; }, {}));
+    var mi = await many0(rpc, mints), tpOf = {};
+    mints.forEach(function (m, i) { if (mi[i]) tpOf[m] = mi[i].owner; });
+    locks = locks.filter(function (x) { return tpOf[x.mint]; });
+    var known = mints.filter(function (m) { return tpOf[m]; });
+    var oa = await many0(rpc, known.map(function (m) { return ataP(owner, tpOf[m], m); })), hasAta = {};
+    known.forEach(function (m, i) { hasAta[m] = !!oa[i]; });
+    locks.forEach(function (x) { x.tp = tpOf[x.mint]; x.escTok = ataP(x.escrow, x.tp, x.mint); x.md = findPda([utf8('escrow_metadata'), PK(x.escrow).toBuffer()], JUP)[0].toBase58(); });
+    // exact SOL for the first few hundred; a big maker's total is worked out from them (shown as "about")
+    var head = locks.slice(0, 300), keys = [];
+    head.forEach(function (x) { keys.push(x.escrow, x.md, x.escTok); });
+    var la = await many0(rpc, keys), sum = 0;
+    head.forEach(function (x, i) { x.lamports = sumOf(la, i); sum += x.lamports; });
+    var lamports = locks.length > head.length ? Math.round(sum / head.length * locks.length) : sum;
+    return { locks: locks, lamports: lamports, estimated: locks.length > head.length, hasAta: hasAta, all: all };
+  }
+  function jlCloseIx(owner, x) {
+    return ix(JUP, [acct(x.escrow, false, true), acct(x.md, false, true), acct(x.mint, false, true), acct(x.escTok, false, true), acct(ataP(owner, x.tp, x.mint), false, true),
+      acct(owner, true, true), acct(x.tp, false, false), acct(MEMO, false, false), acct(jlEvent(), false, false), acct(JUP, false, false)], new Uint8Array(JL_CLOSE.concat([0])));
+  }
+  /** Close up to JL_PER_RUN finished locks, packed as many to a transaction as fit, each transaction simulated. The 1.2%
+   *  Dojo fee (B.feeOf, as for empty accounts) rides in each transaction, on the SOL that transaction gets back. */
+  async function planOldLocks(rpc, owner, info, onStep) {
+    var step = onStep || function () {}, queue = info.locks.slice(0, JL_PER_RUN), batches = [], dropped = [];
+    var need = queue.filter(function (x) { return x.lamports == null; });
+    if (need.length) {
+      var keys = []; need.forEach(function (x) { keys.push(x.escrow, x.md, x.escTok); });
+      var la = await many0(rpc, keys); need.forEach(function (x, i) { x.lamports = sumOf(la, i); });
+    }
+    var got = function (items) { return items.reduce(function (t, x) { return t + x.lamports; }, 0); };
+    var mk = function (items, feeLam) {
+      var newAta = {}; items.forEach(function (x) { if (!info.hasAta[x.mint]) newAta[x.mint] = x.tp; });
+      var nm = Object.keys(newAta), ataOf = function (m) { return ataP(owner, newAta[m], m); };
+      return _.budget(Math.min(1400000, 60000 * items.length + 30000 * nm.length + 20000))
+        .concat(nm.map(function (m) { return ix(ATA, [acct(owner, true, true), acct(ataOf(m), false, true), acct(owner, false, false), acct(m, false, false), acct(SYS, false, false), acct(newAta[m], false, false)], new Uint8Array([1])); }))
+        .concat(items.map(function (x) { return jlCloseIx(owner, x); }))
+        .concat(nm.map(function (m) { return ix(newAta[m], [acct(ataOf(m), false, true), acct(owner, false, true), acct(owner, true, false)], new Uint8Array([9])); }))   // CloseAccount: its rent back
+        .concat(B.solFeeIxs(owner, feeLam == null ? B.feeOf(got(items)) : feeLam));
+    };
+    var keep = function (items, sim) { var f = B.feeOf(got(items)); batches.push({ items: items, ixs: mk(items), lamports: got(items) - f, fee: f, units: sim.units }); };
+    while (queue.length) {
+      var items = [];
+      while (queue.length && _.sizeOf(owner, mk(items.concat([queue[0]]), B.FEE_MIN)) <= B.TX_MAX) items.push(queue.shift());   // sized WITH a fee transfer
+      if (!items.length) { dropped.push({ item: queue.shift(), reason: 'does not fit in a transaction' }); continue; }
+      step('Checking batch ' + (batches.length + 1) + ' (' + items.length + ' lock' + (items.length === 1 ? '' : 's') + ')…');
+      var sim = await B.simulate(rpc, owner, mk(items));
+      if (!sim.err) { keep(items, sim); continue; }
+      if (sim.err === 'AccountNotFound') return { batches: [], dropped: [], more: 0, error: 'This wallet has no SOL for the network fee. Add a little SOL (0.001 is plenty), then try again.' };
+      // a failing batch: try its locks one by one, keep the ones that work
+      for (var k = 0; k < items.length; k++) {
+        var s1 = await B.simulate(rpc, owner, mk([items[k]]));
+        if (s1.err) dropped.push({ item: items[k], reason: _.reasonOf(s1) }); else keep([items[k]], s1);
+      }
+    }
+    return { batches: batches, dropped: dropped, more: Math.max(0, info.locks.length - JL_PER_RUN) };
+  }
+
   global.DojoSweep = { scan: scan, scanGemFarm: scanGemFarm, statusOf: statusOf, planGemFarm: planGemFarm, planGemWithdraws: planGemWithdraws, planRevokes: planRevokes,
     gemPdas: gemPdas, meEscrowOf: meEscrowOf, FARM: FARM, BANK: BANK, unstakeIx: unstakeIx, withdrawIx: withdrawIx,
     RESCUE_FEE_ORE: RESCUE_FEE_ORE, RESCUE_FEE_ORE_RAW: RESCUE_FEE_ORE_RAW, ORE: ORE, FEE_TREASURY: FEE_TREASURY, oreRawOf: oreRawOf,
+    scanOldLocks: scanOldLocks, planOldLocks: planOldLocks, JL_PER_RUN: JL_PER_RUN,
     planCloses: B.planCloses, planBurns: B.planBurns, finalize: B.finalize, simulate: B.simulate, KEEP: B.KEEP, TX_MAX: B.TX_MAX };
 })(typeof window !== 'undefined' ? window : globalThis);

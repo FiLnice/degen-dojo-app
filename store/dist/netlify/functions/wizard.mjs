@@ -71,13 +71,21 @@ function roundAddress(id) {
 }
 const accountData = (a) => Buffer.from(a.data[0], "base64");
 
-async function rpc(method, params) {
-  const url = [process.env.SOLANA_RPC, process.env.HELIUS_RPC].find((u) => /^https:\/\//.test(u || ""));
-  if (!url) throw new Error("no RPC configured");
+// Helius first; when it refuses (429 "max usage reached" on the free plan, seen 2026-11-05) or fails, Solana's public RPC answers
+// the plain reads this function needs (getMultipleAccounts, getRecentPerformanceSamples) — the boards + market went blank without it.
+const PUBLIC_RPC = "https://api.mainnet-beta.solana.com";
+async function rpcAt(url, method, params) {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!r.ok) throw new Error(`rpc ${method}: HTTP ${r.status}`);
   const j = await r.json();
   if (j.error) throw new Error(`rpc ${method}: ${j.error.message || "error"}`);
   return j.result;
+}
+async function rpc(method, params) {
+  const url = [process.env.SOLANA_RPC, process.env.HELIUS_RPC].find((u) => /^https:\/\//.test(u || ""));
+  if (!url) return rpcAt(PUBLIC_RPC, method, params);
+  try { return await rpcAt(url, method, params); }
+  catch (e) { try { return await rpcAt(PUBLIC_RPC, method, params); } catch { throw e; } }
 }
 
 async function orePriceInSol() {

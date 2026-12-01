@@ -65,8 +65,10 @@ import { lockPreacherShare } from "./store-preacher-core.mjs";
 import { creditTotals } from "./store-keeper-core.mjs";
 import { MARKETPLACES } from "./store-royalty-core.mjs";
 // Routes: "coinbuy" (2026-10-27) splits Reserve 12% / ops 12% / the preacher's tier share / the Pot the rest (store-pot-core
-// splitCoinbuy: Pot 76% unreferred … 32% at a 44% tier; the preacher share is locked here); a "minetip" (the 1% mining fee)
-// goes 100% to the Reserve since 2026-10-27, with or without a ddref memo (records verified before keep their split); "tip" (a Dojo
+// splitCoinbuy: Pot 76% unreferred … 32% at a 44% tier; the preacher share is locked here); a "minetip" (the mining fee: 2.4% of
+// the deposit since 2026-11-16, a branded miner's collection takes 1.2% of it in its own transfer) is booked HALF Reserve,
+// HALF ops of what reaches the Reserve wallet (owner 2026-11-16; 100% Reserve 2026-10-27 → 11-16), memo or not — records
+// verified before keep their split; "tip" (a Dojo
 // Pot tip with the ddtip memo) stays 100% Pot. The Reserve and ops
 // parts are booked into the Keeper totals (Blobs "keeper"), the same ledger the royalties and repairs use.
 
@@ -234,6 +236,12 @@ function plainPayment(tx) { return ixPrograms(tx).every((p) => PLAIN_PROGRAMS.ha
 // A mining tip rides in the /mine page's "start auto-mining" tx: the ORE program plus a plain transfer to us.
 // Nothing else may run in it (no marketplace / AuctionHouse / swap program), and the ORE program must be there.
 export const ORE_PROGRAM = "oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv";
+/** The mining fee's booking. Owner 2026-11-24: the mining tools are ORE DOJO's now (oredojo.com), and ORE DOJO does not
+ *  fund the Degen Dojo Reserve: the fee still lands in the same wallet but is booked 100% ops. (11-16 → 11-24 it was half
+ *  Reserve, half ops; 10-27 → 11-16 100% Reserve. Records verified before keep their split.) */
+export function minetipSplit(gainRaw) {
+  return { pot: 0n, ops: BigInt(gainRaw), preacher: 0n, reserve: 0n };
+}
 export function minerTipPayment(tx) {
   const progs = ixPrograms(tx);
   return progs.includes(ORE_PROGRAM) && progs.every((p) => p === ORE_PROGRAM || PLAIN_PROGRAMS.has(p));
@@ -491,12 +499,11 @@ async function verifyOne(store, key, rec, etag, { strictReject, reattribute }) {
     // stays on the record for attribution stats only. Preachers earn from coin purchases. Records locked before keep their share.
     const lock = route === "minetip" ? { code: null, wallet: null, pct: 0, why: "mining fees earn no preacher share (2026-10-27)" }
       : await lockPreacherShare({ ref: pay.memoRef, buyer });
-    // a mining tip with NO preacher stays 100% in the Reserve — no Pot, no ops share (owner 2026-10-23)
-    // coin buys: the 2026-10-27 split (Pot takes the unused preacher pool); mining fees: 100% Reserve (owner 2026-10-27 —
-    // no Pot, no ops, no preacher, memo or not)
+    // coin buys: the 2026-10-27 split (Pot takes the unused preacher pool); mining fees: 100% ops of what the Reserve wallet
+    // got (owner 2026-11-24, ORE DOJO's fee: no Reserve, no Pot, no preacher, memo or not; half Reserve 11-16 → 11-24).
     const sp = route === "coinbuy" ? splitCoinbuy(pay.gainRaw, lock.pct)
-      : route === "minetip" ? { pot: 0n, ops: 0n, preacher: 0n, reserve: BigInt(pay.gainRaw) } : splitGame(pay.gainRaw, lock.pct);
-    const split = { v: route === "coinbuy" ? 4 : 3, currency, dec: Math.round(Math.log10(DEC[currency])), gainRaw: String(pay.gainRaw),
+      : route === "minetip" ? minetipSplit(pay.gainRaw) : splitGame(pay.gainRaw, lock.pct);
+    const split = { v: route === "coinbuy" ? 4 : route === "minetip" ? 6 : 3, currency, dec: Math.round(Math.log10(DEC[currency])), gainRaw: String(pay.gainRaw),
       pot: String(sp.pot), reserve: String(sp.reserve), ops: String(sp.ops), preacher: String(sp.preacher),
       preacherPct: lock.pct, ref: lock.code, preacherWallet: lock.wallet || null, ...(lock.tier ? { tier: lock.tier } : {}), ...(lock.why ? { why: lock.why } : {}) };
     const frac = Number(sp.pot) / Number(pay.gainRaw);   // coin buy 0.32–0.76 (up to rounding dust) · mining fee 0

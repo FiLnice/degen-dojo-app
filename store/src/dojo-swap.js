@@ -3,8 +3,9 @@
 //   DojoSwap.open({ needOre: 1.27 }) → "you need 1.27 ORE": quotes the exact ORE (ExactOut) for a buy
 // The swap transaction is built by Jupiter's API, so BEFORE the wallet is asked to sign, it is checked:
 //   · the buyer pays the fee and none of their OTHER token accounts (NFTs, other coins) is writable in it;
-//   · the Jupiter instruction's own limits (amount, minimum out / maximum in, slippage ≤ 1%, no platform fee) match the
-//     quote — that is what the chain enforces when it lands;
+//   · the Jupiter instruction's own limits (amount, minimum out / maximum in, slippage ≤ 1%, platform fee) match the
+//     quote — that is what the chain enforces when it lands. The platform fee must be 0, or — when the Degen Dojo fee is
+//     on (/api/jup-config) — exactly that fee, paid into OUR referral token account and nowhere else;
 //   · a simulation shows ORE going up by at least the quoted minimum, and only the chosen coin (+ a small
 //     SOL fee) going down — anything else and the swap is refused.
 // Needs: web3.js (window.solanaWeb3), wallet-picker.js (window.DOJO_WALLET / DojoWalletPicker), /api/rpc.
@@ -27,6 +28,40 @@
   var ATA_PROG = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
   var JUP = 'https://lite-api.jup.ag/swap/v1';
 
+  // ── the Degen Dojo fee (owner 2026-11-16) ──
+  // /api/jup-config (Netlify env: JUP_FEES_ENABLED kill switch, JUP_REFERRAL_FEE_BPS 50–255, JUP_REFERRAL_ACCOUNT) says whether
+  // it is on. The fee is taken in the coin you pay with (SOL or USDC) and paid into the Jupiter referral token account for that
+  // coin: the PDA ["referral_ata", referral account, mint] of Jupiter's referral program. It is only asked for when that account
+  // exists on chain; if it doesn't, or the config can't be read, the swap runs exactly as before, with no fee.
+  var REF_PROG = 'REFER4ZgmyYx9c6He5XfaTMiGfdLwRnkV4RPp9t9iF3';
+  var JF = null, JF_AT = 0;
+  function loadFeeCfg() {
+    if (JF && Date.now() - JF_AT < 300000) return JF;
+    JF_AT = Date.now();
+    JF = (async function () {
+      var off = { bps: 0, accts: {} };
+      try {
+        var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, 3000);
+        var r = await fetch('/api/jup-config', { cache: 'no-store', signal: ctl ? ctl.signal : undefined }); if (t) clearTimeout(t);
+        if (!r.ok) return off;
+        var c = await r.json(), bps = c && +c.bps;
+        if (!c || c.enabled !== true || !(bps >= 50 && bps <= 255) || Math.floor(bps) !== bps) return off;
+        var P = W3().PublicKey, ref = new P(c.referralAccount), mints = [COINS.SOL.mint, COINS.USDC.mint];
+        var pdas = mints.map(function (m) { return P.findProgramAddressSync([new TextEncoder().encode('referral_ata'), ref.toBuffer(), new P(m).toBuffer()], new P(REF_PROG))[0].toBase58(); });
+        var res = await rpc('getMultipleAccounts', [pdas, { encoding: 'jsonParsed' }]), accts = {};
+        (res.value || []).forEach(function (a, i) {
+          var inf = a && a.data && a.data.parsed && a.data.parsed.info;
+          if (a && a.owner === TOKEN && inf && inf.mint === mints[i] && inf.state === 'initialized') accts[mints[i]] = pdas[i];
+        });
+        return { bps: bps, accts: accts };
+      } catch (e) { return off; }
+    })();
+    return JF;
+  }
+  /** → { bps, acct } when the fee applies to a swap paid in this mint, else null */
+  async function feeFor(mint) { var c = await loadFeeCfg(); return c.accts[mint] ? { bps: c.bps, acct: c.accts[mint] } : null; }
+  var feeShown = function (q, fee) { return !!(fee && q && q.platformFee && +q.platformFee.feeBps > 0); };
+
   var W3 = function () { return global.solanaWeb3; };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -48,7 +83,7 @@
     if (!mode || L < 31) return null;
     return { mode: mode, amount: u64At(d, L - 19), quoted: u64At(d, L - 11), slippageBps: d[L - 3] | (d[L - 2] << 8), feeBps: d[L - 1] };
   }
-  function checkJupLimits(msg, all, q) {
+  function checkJupLimits(msg, all, q, fee) {
     var n = 0;
     msg.compiledInstructions.forEach(function (ci) {
       if (all.get(ci.programIdIndex).toBase58() !== JUP_PROG) return;
@@ -56,7 +91,13 @@
       if (!a) throw new Error('refused: an unknown Jupiter instruction');
       if (++n > 1) throw new Error('refused: more than one swap in the transaction');
       if (a.mode !== (q.swapMode === 'ExactOut' ? 'ExactOut' : 'ExactIn')) throw new Error('refused: the swap is not the kind that was quoted');
-      if (a.feeBps !== 0) throw new Error('refused: the swap would charge a platform fee');
+      if (a.feeBps !== (fee ? fee.bps : 0)) {
+        if (fee && a.feeBps === 0) console.warn('[dojo-swap] the Degen Dojo fee is on, but this swap charges 0');
+        else throw new Error(fee ? 'refused: the swap charges a different fee than the Degen Dojo fee' : 'refused: the swap would charge a platform fee');
+      }
+      // a fee may only be paid into OUR referral token account, and it must be one of the swap instruction's own accounts
+      if (a.feeBps > 0 && !ci.accountKeyIndexes.some(function (k) { return all.get(k).toBase58() === fee.acct && msg.isAccountWritable(k); }))
+        throw new Error('refused: the swap\'s fee would go to another account');
       if (a.slippageBps > SLIPPAGE_BPS) throw new Error('refused: the swap allows more slippage than quoted');
       if (a.mode === 'ExactIn') {
         if (a.amount !== BigInt(q.inAmount)) throw new Error('refused: the swap spends a different amount than quoted');
@@ -93,27 +134,28 @@
   }
 
   async function getQuote() {
-    var c = COINS[S.coin], url;
+    var c = COINS[S.coin], url, fee = await feeFor(c.mint), feeQ = fee ? '&platformFeeBps=' + fee.bps : '';
     if (S.mode === 'out') {
       if (!(S.needOre > 0)) { S.quote = null; return paint(); }
-      url = JUP + '/quote?inputMint=' + c.mint + '&outputMint=' + ORE + '&amount=' + toUnits(S.needOre.toFixed(ORE_DEC), ORE_DEC) + '&swapMode=ExactOut&slippageBps=' + SLIPPAGE_BPS;
+      url = JUP + '/quote?inputMint=' + c.mint + '&outputMint=' + ORE + '&amount=' + toUnits(S.needOre.toFixed(ORE_DEC), ORE_DEC) + '&swapMode=ExactOut&slippageBps=' + SLIPPAGE_BPS + feeQ;
     } else {
       var amt = toUnits(S.amount, c.decimals); if (amt <= 0n) { S.quote = null; return paint(); }
-      url = JUP + '/quote?inputMint=' + c.mint + '&outputMint=' + ORE + '&amount=' + amt + '&swapMode=ExactIn&slippageBps=' + SLIPPAGE_BPS + '&restrictIntermediateTokens=true';
+      url = JUP + '/quote?inputMint=' + c.mint + '&outputMint=' + ORE + '&amount=' + amt + '&swapMode=ExactIn&slippageBps=' + SLIPPAGE_BPS + '&restrictIntermediateTokens=true' + feeQ;
     }
     try {
       var q = await (await fetch(url)).json();
       if (q.error || q.errorCode || !q.outAmount) throw new Error(q.error || q.errorCode || 'no route');
-      S.quote = q; S.quotedAt = Date.now(); S.err = '';
+      if (fee && !(q.platformFee && +q.platformFee.feeBps > 0 && BigInt(q.platformFee.amount || 0) > 0n)) console.warn('[dojo-swap] the Degen Dojo fee is on, but the quote shows a 0 fee', q.platformFee);
+      S.quote = q; S.qfee = fee; S.quotedAt = Date.now(); S.err = '';
     } catch (e) {
-      S.quote = null; S.err = S.mode === 'out' ? 'No exact-amount route right now — type how much ' + S.coin + ' to swap instead.' : 'No route for this amount right now.';
+      S.quote = null; S.qfee = null; S.err = S.mode === 'out' ? 'No exact-amount route right now — type how much ' + S.coin + ' to swap instead.' : 'No route for this amount right now.';
       if (S.mode === 'out') S.mode = 'in';
     }
     paint();
   }
 
   // ── the safety check on Jupiter's transaction ──
-  async function checkSwapTx(vtx, user, q) {
+  async function checkSwapTx(vtx, user, q, fee) {
     var W = W3(), msg = vtx.message;
     if (msg.staticAccountKeys[0].toBase58() !== user) throw new Error('refused: the swap is not paid from your wallet');
     // resolve lookup tables → every account the tx touches, and which are writable
@@ -125,7 +167,7 @@
     }
     var all = msg.getAccountKeys({ addressLookupTableAccounts: alts }), writable = new Set();
     for (var i = 0; i < all.length; i++) if (msg.isAccountWritable(i)) writable.add(all.get(i).toBase58());
-    checkJupLimits(msg, all, q);   // what the chain will enforce, not just what the simulation shows
+    checkJupLimits(msg, all, q, fee);   // what the chain will enforce, not just what the simulation shows
     // none of the buyer's OTHER token accounts (NFTs, other coins) may be writable
     var ok = new Set([ORE, COINS.SOL.mint, COINS[S.coin].mint]);
     for (var p = 0; p < 2; p++) {
@@ -161,19 +203,20 @@
     if (S.busy) return; S.busy = true; S.err = ''; S.ok = '';
     try {
       if (!S.quote || Date.now() - S.quotedAt > QUOTE_TTL) { status('Refreshing the price…'); await getQuote(); }
-      var q = S.quote; if (!q) throw new Error(S.err || 'No quote');
+      var q = S.quote, fee = S.qfee; if (!q) throw new Error(S.err || 'No quote');
       // enough SOL for the amount AND Solana's deposits + fees? (say so plainly instead of a failed simulation)
       var spend = q.swapMode === 'ExactOut' ? fromUnits(q.otherAmountThreshold, COINS[S.coin].decimals) : fromUnits(q.inAmount, COINS[S.coin].decimals);
       var needSol = (S.coin === 'SOL' ? spend : 0) + solReserve();
       if (S.bal.SOL != null && S.bal.SOL < needSol) throw new Error('Not enough SOL: the swap costs ≈' + fmt(solCost(), 4) + ' SOL' + (S.hasOreAcct ? '' : ' (incl. the one-time ORE account)') + ', and ≈' + fmt(solReserve() - solCost(), 4) + ' SOL more must sit in the wallet during the swap (it comes back). You have ' + fmt(S.bal.SOL, 4) + ' SOL' + (S.coin === 'SOL' ? ' — tap Max for the most you can swap.' : '.'));
       status('Building the swap…');
-      var sw = await (await fetch(JUP + '/swap', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
-        quoteResponse: q, userPublicKey: w.pubkey, wrapAndUnwrapSol: true, dynamicComputeUnitLimit: true,
-        prioritizationFeeLamports: { priorityLevelWithMaxLamports: { maxLamports: 50000, priorityLevel: 'medium' } } }) })).json();
+      var body = { quoteResponse: q, userPublicKey: w.pubkey, wrapAndUnwrapSol: true, dynamicComputeUnitLimit: true,
+        prioritizationFeeLamports: { priorityLevelWithMaxLamports: { maxLamports: 50000, priorityLevel: 'medium' } } };
+      if (fee) body.feeAccount = fee.acct;   // only with the fee on: otherwise the request is exactly as before
+      var sw = await (await fetch(JUP + '/swap', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json();
       if (!sw.swapTransaction) throw new Error(sw.error || 'Jupiter could not build the swap');
       var vtx = W3().VersionedTransaction.deserialize(b64ToBytes(sw.swapTransaction));
       status('Checking the swap…');
-      var gets = await checkSwapTx(vtx, w.pubkey, q);
+      var gets = await checkSwapTx(vtx, w.pubkey, q, fee);
       status('Approve in your wallet…');
       var out = await w.signAndSendTransaction(vtx); var sig = (out && out.signature) || out;
       status('Confirming…');
@@ -182,7 +225,7 @@
         if (st && (st.confirmationStatus === 'confirmed' || st.confirmationStatus === 'finalized')) { if (st.err) throw new Error('The swap failed on chain — nothing was taken except the network fee.'); break; }
         await new Promise(function (r) { setTimeout(r, 1200); });
       }
-      S.ok = '✓ Got ' + fmt(gets) + ' ORE'; S.sig = sig; S.quote = null; S.amount = '';
+      S.ok = '✓ Got ' + fmt(gets) + ' ORE'; S.sig = sig; S.quote = null; S.qfee = null; S.amount = '';
       global.dispatchEvent(new CustomEvent('dojo-ore-change', { detail: { ore: gets } }));
       loadBalances();
     } catch (e) { S.err = (e && e.message) || String(e); }
@@ -238,6 +281,7 @@
         esc(q.swapMode === 'ExactOut' ? fmt(fromUnits(q.otherAmountThreshold, c.decimals)) + ' ' + S.coin : fmt(fromUnits(q.otherAmountThreshold, ORE_DEC)) + ' ORE') + '</span></div>' +
         '<div class="row"><span>Price impact</span><span>' + esc((+q.priceImpactPct * 100).toFixed(2)) + '%</span></div>' +
         '<div class="row"><span>Slippage</span><span>' + (SLIPPAGE_BPS / 100) + '%</span></div>' +
+        (feeShown(q, S.qfee) ? '<div class="row"><span>Includes ' + (S.qfee.bps / 100) + '% Degen Dojo fee</span></div>' : '') +
         '<div class="row"><span>Solana fee</span><span>≈ ' + fmt(solCost(), 4) + ' SOL' + (S.hasOreAcct ? '' : ' (first time: opens your ORE account)') + '</span></div>' +
         (S.coin === 'SOL' ? '<div class="row"><span>Held during the swap</span><span>≈ ' + fmt(HELD, 4) + ' SOL · returned</span></div>' : '')
       : '<div class="row" style="margin:0"><span>Enter an amount to see how much ORE you get.</span></div>';
@@ -252,7 +296,7 @@
   function open(opts) {
     opts = opts || {}; ensureDom();
     S.needOre = +opts.needOre > 0 ? +opts.needOre : 0; S.mode = S.needOre ? 'out' : 'in';
-    S.err = ''; S.ok = ''; S.sig = ''; S.quote = null; if (opts.coin && COINS[opts.coin]) S.coin = opts.coin;
+    S.err = ''; S.ok = ''; S.sig = ''; S.quote = null; S.qfee = null; if (opts.coin && COINS[opts.coin]) S.coin = opts.coin;
     $('dswBack').style.display = 'flex'; paint(); loadBalances(); getQuote();
     clearInterval(S.timer); S.timer = setInterval(function () { if (!S.busy && (S.mode === 'out' || S.amount)) getQuote(); }, QUOTE_TTL);
   }
@@ -267,5 +311,5 @@
     } catch (e) { return 0; }   // unknown → let the normal simulation decide
   }
 
-  global.DojoSwap = { open: open, close: close, oreShortfall: oreShortfall, _check: checkSwapTx, _jupArgs: jupArgs, _state: S, _load: loadBalances, _quote: getQuote, _swap: doSwap };   // _*: test hooks   // _check/_state: for tests only
+  global.DojoSwap = { open: open, close: close, oreShortfall: oreShortfall, _check: checkSwapTx, _jupArgs: jupArgs, _fee: feeFor, _feeReset: function () { JF = null; }, _state: S, _load: loadBalances, _quote: getQuote, _swap: doSwap };   // _*: test hooks   // _check/_state: for tests only
 })(window);

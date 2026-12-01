@@ -32,7 +32,8 @@ export const MINER_MEMO_PREFIX = "ddminer:";
 export function minerRequestHash(b) {
   const s = (v) => String(v == null ? "" : v).trim();
   const tiles = (Array.isArray(b?.degens) ? b.degens : []).map((d) => [s(d?.mint), s(d?.image)]);
-  return createHash("sha256").update(JSON.stringify([2, s(b?.name), s(b?.contact), s(b?.website), s(b?.collection), s(b?.payer), tiles])).digest("hex").slice(0, 32);
+  // version 3 (2026-11-16) adds the payout wallet — MUST match requestHash in degen-dojo-ore app/create/page.tsx
+  return createHash("sha256").update(JSON.stringify([3, s(b?.name), s(b?.contact), s(b?.website), s(b?.collection), s(b?.wallet), s(b?.payer), tiles])).digest("hex").slice(0, 32);
 }
 /** true when the payment transaction carries this request's "ddminer:<hash>" memo */
 export function memoBindsRequest(tx, body) {
@@ -96,11 +97,15 @@ export function validateRequest(b) {
   const collection = clip(b.collection, 44);
   const paymentSig = clip(b.paymentSig, 100);
   const payer = clip(b.payer, 44);
+  // the collection's payout wallet (owner 2026-11-16): gets 1.2% of every deposit on the miner. Optional here (a request
+  // paid before the field existed has none: its miner then pays the whole fee to the Reserve); /create requires it.
+  const wallet = clip(b.wallet, 44);
 
   if (!name || !contact || !paymentSig || !payer) return { ok: false, error: "Please fill every field." };
   if (!B58_ADDR.test(payer)) return { ok: false, error: "Bad payer address." };
   if (!B58_SIG.test(paymentSig)) return { ok: false, error: "Bad payment signature." };
   if (collection && !B58_ADDR.test(collection)) return { ok: false, error: "Collection isn’t a valid address." };
+  if (wallet && !isWalletAddress(wallet)) return { ok: false, error: "Payout wallet isn’t a valid Solana wallet address." };
   if (website && !/^https?:\/\//i.test(website) && !/^[\w.-]+\.[a-z]{2,}/i.test(website))
     return { ok: false, error: "Website doesn’t look like a URL." };
 
@@ -112,7 +117,21 @@ export function validateRequest(b) {
     const mint = clip(d?.mint, 44);
     degens.push({ name: clip(d?.name, 120) || "NFT", image, ...(B58_ADDR.test(mint) ? { mint } : {}) });
   }
-  return { ok: true, value: { name, contact, website, collection, degens, paymentSig, payer } };
+  return { ok: true, value: { name, contact, website, collection, wallet, degens, paymentSig, payer } };
+}
+
+/** A base58 string that decodes to exactly 32 bytes (a Solana address). The page also checks it is on the ed25519 curve
+ *  (a wallet someone holds the key to); here the shape is enough — a bad one only costs that collection its share. */
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+export function isWalletAddress(v) {
+  if (typeof v !== "string" || !B58_ADDR.test(v)) return false;
+  let n = 0n;
+  for (const c of v) n = n * 58n + BigInt(B58.indexOf(c));
+  let bytes = 0;
+  for (; n > 0n; n >>= 8n) bytes++;
+  let zeros = 0;
+  for (const c of v) { if (c === "1") zeros++; else break; }
+  return bytes + zeros === 32;
 }
 
 /** URL-safe base slug from a collection name. Never empty. */

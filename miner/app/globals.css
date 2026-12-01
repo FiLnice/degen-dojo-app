@@ -174,3 +174,8 @@
   .mine-frame { padding: 5px; border-radius: 10px; }
   .mine-shaft { padding: 3px; border-radius: 6px; }
 }
+
+/* Practise mode (owner 11-15): the round result card and the quiz pass pop in once */
+@keyframes sim-pop { 0% { transform: scale(.94); opacity: 0 } 60% { transform: scale(1.02); opacity: 1 } 100% { transform: scale(1) } }
+.sim-pop { animation: sim-pop .45s ease-out both }
+@media (prefers-reduced-motion: reduce) { .sim-pop { animation: none } }

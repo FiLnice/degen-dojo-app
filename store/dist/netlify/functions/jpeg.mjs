@@ -8,7 +8,7 @@
 import { limited } from "./store-ratelimit-core.mjs";
 import { adminRequestOk } from "./store-session-core.mjs";
 import { processSig, getJpegBook, jpegWallet, jpegSeats, listJpegOrders, markJpegApplied, jpegActivitySince, SIG_RE, MAX_AGE_MS, isAddr, KeeperError } from "./store-keeper-core.mjs";
-import { vesselProblem, wallSize, RD_COLL, DD_COLL, offFor, TRADE_CREDIT_RAW, MIN_PAY_RAW } from "./store-jpeg-core.mjs";
+import { vesselProblem, wallSize, isPlainDD, isDDCard, offFor, TRADE_CREDIT_RAW, MIN_PAY_RAW } from "./store-jpeg-core.mjs";
 import { getTx } from "./store-payout-core.mjs";
 import { rpc } from "./store-draw-core.mjs";
 
@@ -45,12 +45,12 @@ export default async (request) => {
         const c = OWNERS.get(owner); if (c && Date.now() - c.at < 30e3) return json({ pieces: c.pieces, holder: c.holder, ...(await terms(c.holder)) });
         const r = await rpc("getAssetsByOwner", { ownerAddress: owner, page: 1, limit: 1000, displayOptions: { showFungible: false } });
         const book = await getJpegBook();
-        const pieces = (r?.items || []).filter((a) => !a.burnt && (a.grouping || []).some((g) => g.group_key === "collection" && g.group_value === RD_COLL)).map((a) => {
+        const pieces = (r?.items || []).filter(isPlainDD).map((a) => {   // 11-19: the bodies = plain-art Degen Dojo pieces
           const why = book.vessels[a.id] ? "already carrying a JPEG" : vesselProblem(a, owner);
           return { mint: a.id, std: a.interface === "ProgrammableNFT" ? "pnft" : "nft", name: String(a.content?.metadata?.name || "").slice(0, 40), image: httpsImg(a.content?.links?.image || a.content?.files?.[0]?.uri), ok: !why, why: why || null };
         });
         // holder price: a Degen Dojo card in this wallet (the Keeper checks again when the payment lands)
-        const holder = (r?.items || []).some((a) => !a.burnt && (a.grouping || []).some((g) => g.group_key === "collection" && g.group_value === DD_COLL));
+        const holder = (r?.items || []).some(isDDCard);   // a Degen Dojo CARD, not a plain-art piece (11-19)
         OWNERS.set(owner, { at: Date.now(), pieces, holder }); if (OWNERS.size > 500) OWNERS.clear();
         return json({ pieces, holder, ...(await terms(holder)) });
       }

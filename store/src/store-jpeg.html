@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JPEG DOJO — Outside the Gate · Degen Dojo</title>
-<meta name="description" content="4,168 Degen Dojo fighters who never got a card, pinned to the wall outside the gate. Pay a fighter's bounty in ORE and they walk into Degen Dojo as a White belt card.">
+<meta name="description" content="4,168 Degen Dojo fighters who never got a card, pinned to the wall outside the gate. Pay a fighter's bounty in ORE and they walk into Degen Dojo as a card.">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E6%89%8B%E9%85%8D%E9%96%80%E5%A4%96%E6%87%B8%E8%B3%9E%E9%87%91%E5%85%A5%E9%96%80%E6%B8%88%E9%90%98%E6%B1%82&display=swap" rel="stylesheet">
 <style>
@@ -214,6 +214,8 @@ h1.jd span{display:inline-block;margin-left:.18em;padding:0 .14em;background:var
 .hero .chip b{color:#f0495c}
 .hero .btn{background:var(--jr);color:#fff4ec;box-shadow:0 4px 0 #6d0f1b}
 .hero .btn.ghost{background:transparent;color:var(--jk);border:2px solid var(--jk);box-shadow:none}
+.post .tl{font-family:Teko,sans-serif;font-size:14px;letter-spacing:.14em;color:#a99e8c;margin-top:3px;line-height:1.15}
+.post .tl b{color:#f3ead8;font-weight:600}
 /* the poster's buy bar + the dossier's big buttons (owner 2026-11-05: "there is no buy button") */
 .post .cta{margin-top:9px;background:var(--jr);color:#fff4ec;font-family:Teko,sans-serif;font-weight:600;font-size:17px;letter-spacing:.22em;text-align:center;border-radius:8px;padding:5px 0 3px;box-shadow:0 3px 0 #6d0f1b}
 .post:hover .cta{background:var(--jr2)}
@@ -231,7 +233,7 @@ h1.jd span{display:inline-block;margin-left:.18em;padding:0 .14em;background:var
   <div class="in">
     <div class="kick">OUTSIDE THE GATE <i>門外</i></div>
     <div class="jlogo"><svg class="jmark" viewBox="0 0 640 500" role="img" aria-label="JPEG DOJO logo"><rect x="12" y="12" width="616" height="476" rx="48" fill="#1d1b1c" stroke="#b31b2e" stroke-width="16"/><rect x="74" y="75" width="492" height="351" rx="10" fill="#e4dfd4" stroke="#b31b2e" stroke-width="9"/><circle cx="440" cy="169" r="44" fill="#b31b2e"/><path d="M84 416 L240 234 L330 332 L392 268 L556 414 Z" fill="#1d1b1c" stroke="#b31b2e" stroke-width="8" stroke-linejoin="round"/></svg><div><h1 class="jw">JPEG<span>DOJO</span></h1><span class="jtag">WAITING FOR REAL COLLECTORS</span></div></div>
-    <p class="lead"><b id="nWall">4,168</b> fighters never got a card. No NFT, no belt, no seat inside: just a JPEG pinned to the wall outside the gate. Pay one fighter’s <b>bounty in ORE</b> and they walk through, a <b>White belt card in Degen Dojo</b> that trades in ORE.</p>
+    <p class="lead"><b id="nWall">4,168</b> fighters never got a card. No NFT, no card, no seat inside: just a JPEG pinned to the wall outside the gate. Pay one fighter’s <b>bounty in ORE</b> and they walk through, a <b>card in Degen Dojo</b> that trades in ORE.</p>
     <div class="chips">
       <div class="chip"><b id="cWall">4,168</b>on the wall</div>
       <div class="chip"><b id="cSeats">—</b>seats left inside, of 1,080</div>
@@ -244,9 +246,9 @@ h1.jd span{display:inline-block;margin-left:.18em;padding:0 .14em;background:var
 
 <main class="wrap">
   <section class="how" aria-label="How it works">
-    <div class="slip"><div class="n">1</div><b>Pick a poster</b><span>Every fighter has art, traits, stats and a move, but has never been minted. The bounty is their price, in ORE.</span></div>
-    <div class="slip"><div class="n">2</div><b>Lend them a body</b><span>A <em>Rugged Dojo</em> piece you hold becomes the fighter: same NFT in your wallet, new art, new name, new stats.</span></div>
-    <div class="slip"><div class="n">3</div><b>They walk in</b><span>Your piece comes back into <em>Degen Dojo</em> as a <em>White belt</em> card that trades in ORE. It can climb to its own belt later.</span></div>
+    <div class="slip"><div class="n">1</div><b>Pick a poster</b><span>Every fighter has art, 8 traits and stats, but has never been minted. The bounty is their price, in ORE.</span></div>
+    <div class="slip"><div class="n">2</div><b>Lend them a body</b><span>A <em>plain-art</em> Degen Dojo piece you hold (one that isn’t a card yet) becomes the fighter: same NFT in your wallet, new art, new name, new stats.</span></div>
+    <div class="slip"><div class="n">3</div><b>They walk in</b><span>Your piece becomes a <em>Degen Dojo card</em> that trades in ORE.</span></div>
   </section>
 
   <section class="bellrow" id="bell" aria-label="Ring the bell">
@@ -275,7 +277,6 @@ h1.jd span{display:inline-block;margin-left:.18em;padding:0 .14em;background:var
       <option value="rank">Rarest first</option><option value="cheap">Lowest bounty</option><option value="dear">Highest bounty</option>
       <option value="power">Strongest (Power)</option><option value="az">Name A–Z</option><option value="shuffle">Shuffle</option>
     </select>
-    <label><input type="checkbox" id="hideTaken" checked> Hide brought in</label>
   </div>
   <div class="board"><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>No fighter on the wall matches that.</div>
     <button class="btn ghost more" id="more" hidden type="button">Show more posters</button></div>
@@ -283,7 +284,7 @@ h1.jd span{display:inline-block;margin-left:.18em;padding:0 .14em;background:var
   <section class="foot">
     <div><b>Where the ORE goes</b><span class="fine">88% into the Degen Dojo Reserve, 12% to running the Dojo. See the <a href="/reserve/">Reserve</a>.</span></div>
     <div><b>First paid, first in</b><span class="fine">Each fighter can be brought in once and each seat taken once. If someone pays for the same fighter first, or the 1,080 seats are full, your ORE is refunded in full at the weekly payout.</span></div>
-    <div><b>When it happens</b><span class="fine">Your piece’s new card is written within a day. The move into Degen Dojo goes out in the next daily batch, signed by the Dojo. You don’t sign anything after paying.</span></div>
+    <div><b>When it happens</b><span class="fine">Your piece’s new card is written within a day, and its new name follows in the next daily batch, signed by the Dojo. You don’t sign anything after paying.</span></div>
   </section>
 </main>
 
@@ -295,7 +296,6 @@ h1.jd span{display:inline-block;margin-left:.18em;padding:0 .14em;background:var
       <h3 id="dName"></h3>
       <div class="meta" id="dMeta"></div>
       <div class="bars" id="dBars"></div>
-      <div class="move" id="dMove"></div>
       <div class="traits" id="dTraits"></div>
       <div class="bring" id="dBring"></div>
     </div>
@@ -317,7 +317,10 @@ const S3 = 'https://degendojo.s3.us-west-1.amazonaws.com/degen/forge/';
 const THUMB = (id) => S3 + 'thumb/' + id + '.webp', FULL = (id) => S3 + 'img/' + id + '.png';
 const TREASURY = '5w55F58ia3H71QjBD9bYvNQF2DcNu8K3AfJj9A4WMuWp', ORE = 'oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp';
 const STATS = [['ATK', 'Attack', 100], ['DEF', 'Defence', 100], ['HP', 'Hitpoints', 100], ['PWR', 'Power', 200]];
-const TRAIT_ORDER = ['Weapon', 'Clothing', 'Hair', 'Glasses', 'Accessories', 'Background'];
+// all 8 traits (owner 2026-11-05); "Shirtless Runt" as Glasses / Accessories means nothing worn → shown as None
+const TRAIT_ORDER = ['Race', 'Character', 'Weapon', 'Clothing', 'Hair', 'Glasses', 'Accessories', 'Background'];
+// a JPEG lands in Degen Dojo with the DD names: no glasses / accessory → None, Bald → Hair None (store trait-renames DD_RENAMES)
+const traitVal = (k, v) => (((k === 'Glasses' || k === 'Accessories') && v === 'Shirtless Runt') || (k === 'Hair' && v === 'Bald') ? 'None' : v);
 const PAGE = 48;
 let ALL = [], VIEW = [], shown = 0, TAKEN = new Set(), kind = '', SEATS = null, CUR = null, BODY = null;
 const fmt = (n) => Number(n).toLocaleString('en-US');
@@ -326,6 +329,12 @@ const rotOf = (id) => ((hash(id) % 70) / 10 - 3.5).toFixed(1) + 'deg';
 async function rpc(method, params) { const r = await fetch('/api/rpc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }); const j = await r.json(); if (j.error) throw new Error(j.error.message || 'RPC error'); return j.result; }
 async function api(path, opts) { const r = await fetch(path, opts); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status)); return j; }
 
+// the most Rugged Dojo pieces this fighter takes (half its bounty) and the ORE left to pay then — store-jpeg-core dueRaw
+function tradeLine(x) {
+  const c = Math.round(x.p * 100), n = maxTrade(c); if (!n) return '';
+  const rest = c - n * CREDIT_C, due = Math.max(MIN_C, HOLDER ? Math.ceil(rest * (100 - OFF) / 100) : rest) / 100;
+  return '<div class="tl">OR <b>' + n + '</b> PIECES + <b>' + due + '</b> ORE</div>';
+}
 function poster(x, opts) {
   opts = opts || {};
   const taken = TAKEN.has(x.id), rare = x.r <= 100;
@@ -337,6 +346,7 @@ function poster(x, opts) {
     + '<div class="nm">' + esc(x.n) + '</div>'
     + '<div class="kd' + (x.k === 'd' ? ' d' : '') + '">' + (x.k === 'd' ? 'DEMON' : 'DEGEN') + ' · NO. ' + x.no + '</div>'
     + '<div class="bo"><small>BOUNTY<i>懸賞金</i></small><b>' + x.p + '</b><em>ORE</em></div>'
+    + (taken ? '' : tradeLine(x))
     + '<div class="st">' + STATS.map((s, i) => '<span>' + s[0] + '<b>' + x.s[i] + '</b></span>').join('') + '</div>'
     + (taken ? '<div class="taken"><span>BROUGHT IN<i>入門済</i></span></div>' : (opts.big ? '' : '<div class="cta">BRING IN ›</div>'))
     + '</article>';
@@ -350,9 +360,9 @@ function fillSelects() {
   $('fBg').innerHTML += uniq((x) => x.t.Background).map((v) => '<option>' + esc(v) + '</option>').join('');
 }
 function filtered() {
-  const q = $('q').value.trim().toLowerCase(), b = $('fBounty').value, w = $('fWeapon').value, bg = $('fBg').value, hide = $('hideTaken').checked;
-  return ALL.filter((x) => (!kind || x.k === kind) && (!b || String(x.p) === b) && (!w || x.t.Weapon === w) && (!bg || x.t.Background === bg) && (!hide || !TAKEN.has(x.id))
-    && (!q || (x.n + ' ' + Object.values(x.t).join(' ') + ' ' + x.m + ' ' + x.no).toLowerCase().includes(q)));
+  const q = $('q').value.trim().toLowerCase(), b = $('fBounty').value, w = $('fWeapon').value, bg = $('fBg').value;   // brought-in fighters never show on the wall (owner 11-05: the Hide brought in box was confusing)
+  return ALL.filter((x) => (!kind || x.k === kind) && (!b || String(x.p) === b) && (!w || x.t.Weapon === w) && (!bg || x.t.Background === bg) && !TAKEN.has(x.id)
+    && (!q || (x.n + ' ' + Object.values(x.t).join(' ') + ' ' + x.no).toLowerCase().includes(q)));
 }
 function applyView() {
   const s = $('sort').value; VIEW = filtered();
@@ -371,7 +381,7 @@ function more() {
 $('more').onclick = more;
 if ('IntersectionObserver' in window) new IntersectionObserver((es) => { if (es[0].isIntersecting && !$('more').hidden) more(); }, { rootMargin: '600px' }).observe($('more'));
 let qT; $('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(applyView, 180); });
-for (const id of ['fBounty', 'fWeapon', 'fBg', 'sort', 'hideTaken']) $(id).addEventListener('change', applyView);
+for (const id of ['fBounty', 'fWeapon', 'fBg', 'sort']) $(id).addEventListener('change', applyView);
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; for (const x of $('tabs').children) x.classList.toggle('on', x === b); applyView(); });
 const byId = (id) => ALL.find((x) => x.id === id);
 $('grid').addEventListener('click', (e) => { const p = e.target.closest('.post'); if (p && !p.classList.contains('is-taken')) openDossier(byId(p.dataset.id)); });
@@ -404,8 +414,7 @@ function openDossier(x) {
   $('dName').textContent = x.n;
   $('dMeta').textContent = (x.k === 'd' ? 'Demon' : 'Degen') + ' · No. ' + x.no + ' · rarity #' + x.r + ' of ' + fmt(ALL.length) + ' on the wall';
   $('dBars').innerHTML = STATS.map((s, i) => '<div class="bar"><span>' + s[1] + '</span><div class="t"><i style="width:' + Math.min(100, Math.round(x.s[i] / s[2] * 100)) + '%"></i></div><b>' + x.s[i] + '</b></div>').join('');
-  $('dMove').innerHTML = '<small>SIGNATURE MOVE</small>' + esc(x.m || '—');
-  $('dTraits').innerHTML = TRAIT_ORDER.filter((k) => x.t[k]).map((k) => '<div><small>' + k + '</small><span title="' + esc(x.t[k]) + '">' + esc(x.t[k]) + '</span></div>').join('');
+  $('dTraits').innerHTML = TRAIT_ORDER.filter((k) => x.t[k]).map((k) => { const v = traitVal(k, x.t[k]); return '<div><small>' + k + '</small><span title="' + esc(v) + '">' + esc(v) + '</span></div>'; }).join('');
   renderBring();
   $('ov').classList.add('on'); document.body.style.overflow = 'hidden';
   history.replaceState(null, '', '#' + x.id);
@@ -423,7 +432,7 @@ let PIECES = null, PIECES_FOR = null;
 // /api/jpeg?owner= sends this wallet's own % (off) and its % after one more (next)
 const HOLDER_OFF = 25; let HOLDER = false, OFF = HOLDER_OFF, BROUGHT = 0, NEXT = 30;
 const priceFor = (x) => HOLDER ? Math.ceil(Math.round(x.p * 100) * (100 - OFF) / 100) / 100 : x.p;
-// trade-ins (owner 2026-11-05): each Rugged Dojo piece sent to the Dojo = 1 credit = 0.15 ORE off; every JPEG pays ≥ 0.1 ORE
+// trade-ins (owner 2026-11-05; plain-art Degen Dojo pieces since 11-19, owner 11-22): each piece sent to the Dojo = 1 credit = 0.15 ORE off; every JPEG pays ≥ 0.1 ORE
 let CREDITS = 0, CREDIT_C = 15, MIN_C = 10; const PICK = new Set();
 // pieces cover at most HALF the full bounty; the holder discount comes off the ORE that is left (store-jpeg-core dueRaw)
 const maxTrade = (fullC) => Math.floor(fullC / (2 * CREDIT_C));
@@ -433,40 +442,41 @@ async function renderBring() {
   const x = CUR, b = $('dBring'); if (!x) return;
   const hd = () => '<h4>Bring ' + esc(x.n) + ' into Degen Dojo</h4><div class="price"><b>' + priceFor(x) + ' ORE</b><span>'
     + (HOLDER ? '<s>' + x.p + '</s> holder price, −' + OFF + '% because you hold a Degen Dojo card' + (BROUGHT ? ' and already brought in ' + BROUGHT + ' JPEG' + (BROUGHT > 1 ? 's' : '') : '') + ' · ' : 'bounty · ')
-    + 'lands as a White belt card' + (x.own ? ', can climb to ' + esc(x.own) + ' later' : '') + '</span></div>';
+    + 'lands as ' + (x.own ? (/^[AEIOU]/.test(x.own) ? 'an ' : 'a ') + esc(x.own) + ' card' : 'a card') + '</span></div>';
   let head = hd();
   if (TAKEN.has(x.id)) { b.innerHTML = head + '<div class="fine">Someone already brought this fighter in.</div>'; return; }
   if (SEATS && SEATS.left <= 0) { b.innerHTML = head + '<div class="fine">All 1,080 seats in Degen Dojo are taken right now, so please don’t send ORE. If a seat opens up, this page will show it.</div>'; return; }
   const me = connected();
-  if (!me) { b.innerHTML = head + '<div class="fine">To bring this fighter in you need a wallet with one <b>Rugged Dojo</b> piece in it (the fighter’s body). Degen Dojo holders pay 25% less, and every JPEG you bring in takes another 5% off the next one (up to 40%).</div>'
-      + '<button class="cbtn" id="connBtn" type="button">Connect wallet</button><a class="cbtn ghost" href="/market#rugged-dojo">Get a Rugged Dojo piece</a>';
+  if (!me) { b.innerHTML = head + '<div class="fine">To bring this fighter in you need a wallet with one <b>plain-art Degen Dojo</b> piece in it (the fighter’s body). Degen Dojo holders pay 25% less, and every JPEG you bring in takes another 5% off the next one (up to 40%).</div>'
+      + '<button class="cbtn" id="connBtn" type="button">Connect wallet</button><a class="cbtn ghost" href="/market">Get a plain-art piece</a>';
     const cb = $('connBtn'); if (cb) cb.onclick = () => { const n = document.getElementById('dojoNavWallet'); if (n) n.click(); else if (window.DojoWalletPicker) DojoWalletPicker.pick().then((a) => { window.DOJO_WALLET = a; window.dispatchEvent(new Event('dojo-wallet-change')); }).catch(() => {}); };
     return; }
   if (PIECES_FOR !== me) {
-    b.innerHTML = head + '<div class="fine">Looking for your Rugged Dojo pieces…</div>';
+    b.innerHTML = head + '<div class="fine">Looking for your plain-art Degen Dojo pieces…</div>';
     try { const j = await api('/api/jpeg?owner=' + encodeURIComponent(me)); PIECES = j.pieces || []; HOLDER = !!j.holder; CREDITS = +j.credits || 0; OFF = +j.off || HOLDER_OFF; BROUGHT = +j.brought || 0; NEXT = +j.next || Math.min(40, OFF + 5);
-      if (j.credit) CREDIT_C = Math.round(j.credit * 100); if (j.min) MIN_C = Math.round(j.min * 100); PIECES_FOR = me; PICK.clear(); }
+      if (j.credit) CREDIT_C = Math.round(j.credit * 100); if (j.min) MIN_C = Math.round(j.min * 100); PIECES_FOR = me; PICK.clear(); if (HOLDER) document.querySelectorAll('#grid .post').forEach((el) => { const t = el.querySelector('.tl'), y = byId(el.dataset.id); if (t && y) t.outerHTML = tradeLine(y); }); }
     catch (e) { b.innerHTML = head + '<div class="fine err">Couldn’t read your wallet right now (' + esc(e.message) + '). Try again in a minute.</div>'; return; }
     if (CUR !== x) return;
   }
   head = hd();
   if (!PIECES.length) {
-    b.innerHTML = head + (CREDITS ? '<div class="fine">Trade-in credit on this wallet: <b>' + CREDITS + '</b>.</div>' : '') + '<div class="fine">This wallet holds no <b>Rugged Dojo</b> piece. The fighter needs one as a body: buy one on the Degen Dojo market (pay in ORE), keep it in this wallet (not listed), then come back.</div>'
-      + '<a class="cbtn" href="/market#rugged-dojo">Get a Rugged Dojo piece</a>';
+    b.innerHTML = head + (CREDITS ? '<div class="fine">Trade-in credit on this wallet: <b>' + CREDITS + '</b>.</div>' : '') + '<div class="fine">This wallet holds no <b>plain-art Degen Dojo</b> piece. The fighter needs one as a body: buy one on the Degen Dojo market (pay in ORE), keep it in this wallet (not listed), then come back.</div>'
+      + '<a class="cbtn" href="/market">Get a plain-art piece</a>';
     return;
   }
   const usable = PIECES.filter((p) => p.ok);
   if (!BODY && usable.length === 1) BODY = usable[0].mint;
   b.innerHTML = head
-    + '<div class="fine">Choose the body. This Rugged Dojo piece becomes ' + esc(x.n) + ': same NFT, new art and card.</div>'
+    + '<div class="fine">Choose the body. This plain-art piece becomes ' + esc(x.n) + ': same NFT, new art and card.</div>'
     + '<div class="bodies">' + PIECES.map((p) => '<div class="body' + (p.ok ? '' : ' no') + (BODY === p.mint ? ' on' : '') + '" data-mint="' + esc(p.mint) + '" title="' + esc(p.why || p.name) + '">'
       + '<img loading="lazy" src="' + esc(safeImg(p.image)) + '" alt="">' + esc(p.name || p.mint.slice(0, 6) + '…') + (p.why ? '<div class="why">' + esc(p.why) + '</div>' : '') + '</div>').join('') + '</div>'
     + tradeBox(x)
-    + '<div class="steps"><button class="btn" id="payBtn" type="button"' + (BODY ? '' : ' disabled') + '>Pay ' + dueOf(x) + ' ORE' + (useOf(x) ? ' + ' + useOf(x) + ' trade-in' + (useOf(x) > 1 ? 's' : '') : '') + ' · bring them in</button></div>'
+    + '<div class="steps"><button class="btn" id="payBtn" type="button"' + (BODY ? '' : ' disabled') + '>Pay ' + dueOf(x) + ' ORE' + (useOf(x) ? ' + ' + useOf(x) + ' trade-in' + (useOf(x) > 1 ? 's' : '') : '') + ' · bring them in</button>' + (window.DojoSwap ? '<button class="btn ghost" id="paySolBtn" type="button"' + (BODY ? '' : ' disabled') + '>Pay in SOL</button>' : '') + '</div>'
     + (HOLDER && NEXT > OFF ? '<div class="fine next">Your next JPEG after this one: −' + NEXT + '% (every JPEG you bring in adds 5%, up to 40%).</div>' : '')
     + '<div class="msg" id="payMsg"></div>';
   b.querySelector('.bodies').onclick = (e) => { const c = e.target.closest('.body'); if (!c || c.classList.contains('no')) return; BODY = c.dataset.mint; renderBring(); };
   const pb = $('payBtn'); if (pb) pb.onclick = () => pay(x, BODY);
+  const sb = $('paySolBtn'); if (sb) sb.onclick = () => paySol(x, BODY);
   const tb = b.querySelector('.trade .bodies'); if (tb) tb.onclick = (e) => { const c = e.target.closest('.body'); if (!c) return; const m = c.dataset.mint;
     if (PICK.has(m)) PICK.delete(m); else if (PICK.size < tradeRoom(x)) PICK.add(m); renderBring(); };
   const ts = $('tradeBtn'); if (ts) ts.onclick = () => tradeIn(x);
@@ -477,13 +487,13 @@ const spare = () => (PIECES || []).filter((p) => p.ok && p.mint !== BODY);
 function tradeBox(x) {
   const room = tradeRoom(x), sp = spare();
   for (const m of [...PICK]) if (!sp.some((p) => p.mint === m) || PICK.size > room) PICK.delete(m);
-  let h = '<div class="trade"><b>Trade in Rugged Dojo pieces.</b> Every piece you send to the Dojo takes <b>' + (CREDIT_C / 100) + ' ORE</b> off the bounty, for up to half of it (' + maxTrade(Math.round(x.p * 100)) + ' piece' + (maxTrade(Math.round(x.p * 100)) === 1 ? '' : 's') + ' for this fighter). The rest is paid in ORE' + (HOLDER ? ', with your holder 25% off' : '') + '.'
+  let h = '<div class="trade"><b>Trade in plain-art pieces.</b> Every piece you send to the Dojo takes <b>' + (CREDIT_C / 100) + ' ORE</b> off the bounty, for up to half of it (' + maxTrade(Math.round(x.p * 100)) + ' piece' + (maxTrade(Math.round(x.p * 100)) === 1 ? '' : 's') + ' for this fighter). The rest is paid in ORE' + (HOLDER ? ', with your holder 25% off' : '') + '.'
     + (CREDITS ? ' Credit on this wallet: <span class="cr">' + CREDITS + '</span>' + (useOf(x) ? ', ' + useOf(x) + ' used on this fighter.' : '.') : '');
   if (room && sp.length) h += '<div class="bodies">' + sp.map((p) => '<div class="body' + (PICK.has(p.mint) ? ' tk' : '') + '" data-mint="' + esc(p.mint) + '" title="' + esc(p.name) + '">'
       + '<img loading="lazy" src="' + esc(safeImg(p.image)) + '" alt="">' + esc(p.name || p.mint.slice(0, 6) + '…') + (PICK.has(p.mint) ? '<div class="why" style="color:#9fd38a">✓ trade in</div>' : '') + '</div>').join('') + '</div>'
     + '<div class="steps"><button class="btn ghost" id="tradeBtn" type="button"' + (PICK.size ? '' : ' disabled') + '>' + (PICK.size ? 'Send ' + PICK.size + ' piece' + (PICK.size > 1 ? 's' : '') + ' to the Dojo (−' + (Math.round(PICK.size * CREDIT_C) / 100) + ' ORE)' : 'Pick up to ' + room + ' piece' + (room > 1 ? 's' : '') + ' to trade in') + '</button></div>'
     + '<div class="fine" style="margin-top:6px">Sent pieces stay with the Dojo, and that can’t be undone. Credit you don’t use stays on this wallet for your next fighter.</div><div class="msg" id="tradeMsg"></div>';
-  else if (room && !sp.length) h += ' No other Rugged Dojo piece in this wallet to trade in.';
+  else if (room && !sp.length) h += ' No other plain-art piece in this wallet to trade in.';
   return h + '</div>';
 }
 async function tradeIn(x) {
@@ -512,6 +522,24 @@ async function tradeIn(x) {
 window.addEventListener('dojo-wallet-change', () => { PIECES_FOR = null; BODY = null; HOLDER = false; CREDITS = 0; OFF = HOLDER_OFF; BROUGHT = 0; PICK.clear(); if (CUR) renderBring(); });
 
 async function waitForConfirm(sig) { for (let k = 0; k < 40; k++) { const st = await rpc('getSignatureStatuses', [[sig]]); const s = st && st.value && st.value[0]; if (s && (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized')) { if (s.err) throw new Error('Transaction failed on chain.'); return; } await new Promise((r) => setTimeout(r, 1500)); } throw new Error('Not confirmed yet. Check your wallet’s activity.'); }
+// Pay in SOL (owner 11-27): swap SOL for exactly the ORE that is missing, then the ORE payment below starts by itself
+async function paySol(x, vessel) {
+  const a = window.DOJO_WALLET, out = $('payMsg');
+  if (!a || !a.pubkey) { out.textContent = 'Connect your wallet first.'; return; }
+  if (!vessel) { out.textContent = 'Choose the body first.'; return; }
+  const P = dueOf(x), need = await DojoSwap.oreShortfall(a.pubkey, P);
+  if (!(need > 0)) return pay(x, vessel);   // the ORE is already in the wallet
+  out.textContent = 'Swap SOL for the ' + need + ' ORE that is missing, then approve the payment.';
+  const go = async () => {
+    window.removeEventListener('dojo-ore-change', go);
+    out.textContent = 'Got the ORE. Getting the payment ready…';
+    for (let k = 0; k < 10 && (await DojoSwap.oreShortfall(a.pubkey, P)) > 0; k++) await new Promise((r) => setTimeout(r, 1500));
+    try { DojoSwap.close(); } catch (e) {}
+    pay(x, vessel);
+  };
+  window.addEventListener('dojo-ore-change', go);
+  DojoSwap.open({ needOre: need, coin: 'SOL' });
+}
 async function pay(x, vessel) {
   const a = window.DOJO_WALLET, out = $('payMsg'), btn = $('payBtn');
   if (!a || !a.pubkey) { out.textContent = 'Connect your wallet first.'; return; }
@@ -538,7 +566,7 @@ async function pay(x, vessel) {
     let r = null; try { r = await api('/api/jpeg', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sig }) }); } catch (e) { /* the Keeper reads the chain anyway */ }
     if (r && r.brought && r.brought.includes(x.id)) {
       TAKEN.add(x.id); CREDITS = Math.max(0, CREDITS - USE);
-      out.innerHTML = '<span class="ok">✓ ' + esc(x.n) + ' is yours.</span> Their card is written within a day and they walk into Degen Dojo in the next daily batch.' + link;
+      out.innerHTML = '<span class="ok">✓ ' + esc(x.n) + ' is yours.</span> Their card is written within a day and their new name follows in the next daily batch.' + link;
       btn.textContent = '✓ Brought in';
     } else if (r && (r.late || []).length) {
       out.innerHTML = '<span class="err">' + esc(r.late[0].reason) + '.</span> Your ' + esc(r.refundOre || P) + ' ORE is refunded in full at the weekly payout.' + link;
