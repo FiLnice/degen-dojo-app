@@ -25,9 +25,13 @@ export function walletOf(request, now = Date.now()) {
   return checkToken(bearerKey(request), now);
 }
 
+// owner 12-09: wallets that always have the pass (the owner's own wallet). Public addresses only; more via env PASS_FREE_WALLETS (comma list).
+export const FREE_WALLETS = new Set(["FTrH7Q3jJ2gkPwvpgR8KDGtmewRbB2RKBeKYaZH7hiNy", ...String(process.env.PASS_FREE_WALLETS || "").split(",").map((w) => w.trim()).filter(Boolean)]);
+
 /** { active, until, wallet } for a wallet (until = ms, 0 when it never had a pass) */
 export async function passOf(store, wallet, now = Date.now()) {
   if (!wallet || !ADDR_RE.test(wallet)) return { wallet: null, active: false, until: 0 };
+  if (FREE_WALLETS.has(wallet)) return { wallet, active: true, until: now + 3650 * 864e5, free: true };
   const rec = await store.get(`w:${wallet}`, { type: "json" }).catch(() => null);
   const until = Number(rec?.until) || 0;
   return { wallet, active: until > now, until };

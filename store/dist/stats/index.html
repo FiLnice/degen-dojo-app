@@ -878,7 +878,7 @@ body.nopass #vSolos,body.nopass #vSplits,body.nopass #vMl,body.nopass #vCal,body
     document.body.classList.toggle("nopass", !P.active);
     $("passWall").hidden = P.active;
     const c = $("passChip");
-    if (P.active) { c.className = "passchip on"; c.textContent = "✓ PASS ACTIVE · until " + day(P.until); c.title = "Dojo Pass for " + P.wallet; }
+    if (P.active) { c.className = "passchip on"; c.textContent = P.free ? "✓ PASS ACTIVE · always on" : "✓ PASS ACTIVE · until " + day(P.until); c.title = "Dojo Pass for " + P.wallet; }
     else { c.className = "passchip"; c.textContent = "🔒 DOJO PASS · 0.1 ORE / 30 days"; c.title = ""; }
   }
   async function check() {
