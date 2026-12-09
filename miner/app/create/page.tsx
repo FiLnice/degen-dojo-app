@@ -49,9 +49,9 @@ function walletOk(v: string): boolean {
  *  bulkitor/scripts/store-miner-core.mjs: sha256 of this JSON, first 32 hex characters. */
 async function requestHash(b: ReqBody): Promise<string> {
   const s = (v: unknown) => String(v ?? "").trim();
-  const tiles = b.degens.map((d) => [s(d.mint), s(d.image)]);
-  // version 3 (2026-11-16) adds the payout wallet
-  const data = new TextEncoder().encode(JSON.stringify([3, s(b.name), s(b.contact), s(b.website), s(b.collection), s(b.wallet), s(b.payer), tiles]));
+  // version 4 (2026-12-01) binds each tile's name too (v3 = mint + image + payout wallet)
+  const tiles = b.degens.map((d) => [s(d.mint), s(d.image), s(d.name)]);
+  const data = new TextEncoder().encode(JSON.stringify([4, s(b.name), s(b.contact), s(b.website), s(b.collection), s(b.wallet), s(b.payer), tiles]));
   const dig = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
   return Array.from(dig, (x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }

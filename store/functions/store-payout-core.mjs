@@ -273,6 +273,15 @@ export function checkTicketConcentration(entries, totalTickets, winnerIds = new 
   }
   return flags;
 }
+export function checkFreeOnlyWinners(winners, ticketSnap) {
+  const byWallet = new Map((ticketSnap?.records || []).map((r) => [String(r.key || "").replace(/^player:/, ""), r.value || {}]));
+  return winners.flatMap((w) => {
+    const v = byWallet.get(w.wallet);
+    return v && v.tickets > 0 && (v.freeTickets || 0) >= v.tickets
+      ? [{ severity: "block", who: w.id, check: "i", reason: `every ticket (${v.tickets}) came from free weekly coins: possible farmed wallet, check before paying` }]
+      : [];
+  });
+}
 export function checkReserved(payees, reserved = reservedWallets()) {
   return payees.filter((p) => reserved.has(p.wallet)).map((p) => ({ severity: "block", who: p.id, check: "d", reason: `pays our own ${reserved.get(p.wallet)} (${p.wallet.slice(0, 4)}…)` }));
 }
@@ -405,6 +414,12 @@ export async function buildPlan(round, { budgetMs = 20e3, excluded = [], now = D
     // a held round (Pot under its minimum) picks nobody, so who holds its chances decides nothing this week
     if (!pub.potHeld) flags.push(...checkTicketConcentration(v.entries, v.totalTickets, new Set(winners.map((w) => w.id))));
   } catch (e) { flags.push(cant("e", "the draw", e)); }
+  // (i) 12-02 review: an old wallet can be farmed (listed in a cheap tx, then wait 30 days) to take free weekly coins.
+  // A Pot winner whose tickets ALL came from free coins is held until the owner looks (draws/snap:<round> records).
+  try {
+    const ts = await within(getStore({ name: "draws", consistency: "strong" }).get("snap:" + round, { type: "json" }));
+    flags.push(...checkFreeOnlyWinners(winners, ts));
+  } catch (e) { flags.push(cant("i", "free-coin tickets", e)); }
   flags.push(...checkReserved(payees));
   flags.push(...checkCap(await liveUsd(planTotals(payees), within)));
   flags.push(...checkPotLedger(snap, prevClosedAt, records));

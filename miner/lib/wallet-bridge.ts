@@ -10,12 +10,14 @@
 // survives Next's hydration; this file owns the wallet plumbing.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWallet as useAdapterWallet } from "@solana/wallet-adapter-react";
-import { PublicKey, type Transaction, type VersionedTransaction } from "@solana/web3.js";
+import { PublicKey, type Transaction, VersionedTransaction } from "@solana/web3.js";
 
 type StoreWallet = {
   pubkey?: string;
   publicKey?: string;
   signAndSendTransaction: (tx: Transaction | VersionedTransaction) => Promise<string | { signature: string }>;
+  /** wallet-picker.js: Wallet Standard sign-only (serialized bytes in → signed bytes out) */
+  signTransaction?: (serialized: Uint8Array) => Promise<Uint8Array>;
   provider?: { disconnect?: () => void | Promise<void> };
   /** wallet-picker.js's own disconnect: also forgets the remembered wallet (localStorage dojo_wallet) */
   disconnect?: () => void | Promise<void>;
@@ -29,6 +31,8 @@ type BridgedWallet = {
   embedded?: boolean;
   select?: () => void;
   sendTransaction: (tx: Transaction | VersionedTransaction, ...rest: unknown[]) => Promise<string>;
+  /** sign only, we send it ourselves (owner 12-07, Phantom guidance); missing = the wallet can only sign-and-send */
+  signTransaction?: (tx: VersionedTransaction) => Promise<VersionedTransaction>;
   disconnect: () => void | Promise<void>;
 };
 
@@ -37,6 +41,13 @@ type Win = {
   DojoWalletPicker?: { pick?: () => Promise<StoreWallet>; autoConnect?: () => Promise<StoreWallet | null> };
 };
 const w = (): Win => window as unknown as Win;
+// wallet-picker.js always defines signTransaction, but it only works when the wallet offers Wallet Standard
+// solana:signTransaction. Its features are not exposed, so ask the injected provider instead (Phantom, Solflare, Backpack).
+const supportsSignOnly = (sw: StoreWallet) => {
+  const g = window as unknown as { phantom?: { solana?: { signTransaction?: unknown } }; solflare?: { signTransaction?: unknown }; backpack?: { signTransaction?: unknown }; solana?: { signTransaction?: unknown } };
+  const p = (sw.provider as { signTransaction?: unknown } | undefined) ?? g.phantom?.solana ?? g.solflare ?? g.backpack ?? g.solana;
+  return typeof p?.signTransaction === "function";
+};
 
 const storeWallet = (): StoreWallet | null => (typeof window !== "undefined" ? w().DOJO_WALLET ?? null : null);
 
@@ -136,6 +147,10 @@ export function useWallet(): BridgedWallet {
       const r = await sw.signAndSendTransaction(tx);
       return typeof r === "string" ? r : r.signature;
     },
+    // owner 12-07 (Phantom "Request blocked"): sign only; useOreSubmit then sends it through /api/rpc with preflight
+    signTransaction: typeof sw.signTransaction === "function" && supportsSignOnly(sw)
+      ? async (tx: VersionedTransaction) => VersionedTransaction.deserialize(new Uint8Array(await sw.signTransaction!(tx.serialize())))
+      : undefined,
     disconnect,
   };
 }

@@ -15,7 +15,7 @@ function dialScale(amount: number) {
   return { labels: Array.from({ length: 10 }, (_, k) => label(k)), turn: -(amount / (step * 10)) * 360 };
 }
 /** `spin` (owner 11-24): right, left, right, like a safe being opened (the page then opens the Vault). No wallet = no numbers. */
-export function VaultDoor({ uOre, oreRefined, dialAmount, spin, width = "min(340px,72vw)", numSize = "clamp(20px,6.5vw,34px)" }: { uOre?: number; oreRefined?: number; dialAmount?: number; spin?: boolean; width?: string; numSize?: string }) {
+export function VaultDoor({ uOre, oreRefined, dialAmount, spin, paper, width = "min(340px,72vw)", numSize = "clamp(20px,6.5vw,34px)" }: { uOre?: number; oreRefined?: number; dialAmount?: number; spin?: boolean; paper?: boolean; width?: string; numSize?: string }) {
   const dial = dialAmount == null ? { labels: Array.from({ length: 10 }, () => ""), turn: 0 } : dialScale(Math.max(0, dialAmount));
   return (
     <div
@@ -59,7 +59,7 @@ export function VaultDoor({ uOre, oreRefined, dialAmount, spin, width = "min(340
       {/* owner 11-25: only the dial ring spins; the knob with VAULT stays still and upright */}
       <div className="absolute inset-[24%] grid place-content-center gap-1 rounded-full border-2 border-red-900/70 text-center" style={{ background: "radial-gradient(circle at 50% 40%,#2b0d10,#120708)" }}>
         {uOre == null ? (
-          <div className="leading-none tracking-[0.08em]" style={{ fontSize: numSize, fontFamily: '"DD Display","Archivo",system-ui,sans-serif', background: "linear-gradient(#ffe08a,#e9a82a 55%,#b9781a)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>VAULT</div>
+          <div className="leading-none tracking-[0.08em]" style={{ fontSize: numSize, fontFamily: '"DD Display","Archivo",system-ui,sans-serif', background: "linear-gradient(#ffe08a,#e9a82a 55%,#b9781a)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{paper ? <>PAPER<br />VAULT</> : "VAULT"}{/* owner 12-04: Practice says PAPER VAULT, on two lines */}</div>
         ) : (
           <>
             <div className="text-[9px] font-bold tracking-[0.18em] text-stone-400 uppercase sm:text-[10px]">Vault</div>

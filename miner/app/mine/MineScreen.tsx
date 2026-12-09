@@ -25,10 +25,12 @@ import {
 } from "@/lib/ore";
 import { SolIcon } from "@/components/SolIcon";
 import { TIP_WALLET, DEGENS_URL, DEGENS_INLINE_JSON } from "@/lib/config";
-import { recordTip, dojoFeeIxs, dojoFeeOf, partnerFeeOf, partnerPayable, DOJO_FEE_PCT } from "@/lib/minerTip";
+import { recordTip, dojoFeeIxs, dojoFeeOf, partnerFeeOf, partnerPayable, feePctNow } from "@/lib/minerTip";
+import { useDojoPass } from "@/lib/dojoPass";
 import { estimateRun, fmtEst, fmtOdds, fmtMotherlode, PRESETS, PRESET_MAX_MOTHERLODE, STRATEGIES, SOLO_TILES, SPLIT_TILES, NO_MOTHERLODE_LIMIT, type Preset, type Strategy } from "@/lib/mineEstimate";
 import { BurnMode } from "./BurnMode";
 import { soloTiles as soloMaskOf, firstSquares, firstRoundId } from "@/lib/oreMask";
+import { AUTOMATION_BYTES, MINER_BYTES, CHECKPOINT_FEE, TX_ALLOWANCE, SAFETY, rentFallback } from "@/lib/burnMine";
 
 type GridDegen = { name: string; image: string; mint?: string };
 
@@ -136,6 +138,8 @@ export function MineScreen({ previewDegens, header, footer }: { previewDegens?: 
   const [hostedName, setHostedName] = useState("");
   // A collection's own miner carries no Degen Dojo menu or links: it can sit on the collection's own website (owner 2026-10-30).
   const branded = !!hosted && !preview;
+  // Dojo Pass holders mine at 1.2% here (owner 12-09); branded /m/<slug> miners stay at 2.4%. Re-renders when it is known.
+  const pass = useDojoPass(publicKey?.toBase58() ?? null, !hosted);
   // ?bg=RRGGBB: the colour behind a branded miner, so an embed can match the collection's website (/create builds the link).
   const [pageBg, setPageBg] = useState<string | undefined>();
   useEffect(() => {
@@ -332,7 +336,9 @@ export function MineScreen({ previewDegens, header, footer }: { previewDegens?: 
   const feeSol = dojoFeeOf(depositLamports) / LAMPORTS_PER_SOL;
   // The bot needs one full round (every tile mined) PLUS its fee in the balance — less and ORE's first deploy just closes it.
   const minDeposit = amount * minedTiles + EXECUTOR_FEE;
-  const walletShort = walletSol != null && deposit + feeSol > walletSol;
+  // owner 12-03: keep back the new accounts' rent + the wallet's own rent minimum + tx fees (else InsufficientFundsForRent)
+  const keepSol = ((automation ? 0 : rentFallback(AUTOMATION_BYTES)) + (miner ? 0 : rentFallback(MINER_BYTES) + CHECKPOINT_FEE) + 890_880 + TX_ALLOWANCE + SAFETY) / LAMPORTS_PER_SOL;
+  const walletShort = walletSol != null && deposit + feeSol > walletSol - keepSol;
   // tapping tiles fills the Calculator's Custom tiles, so only while that tab is open
   const canPick = mounted && !preview && tab === "calc";
   const togglePick = (i: number) => {
@@ -471,13 +477,15 @@ export function MineScreen({ previewDegens, header, footer }: { previewDegens?: 
                             : "z-10 ring-2 ring-sky-400 shadow-[0_0_22px_rgba(56,189,248,0.55)]"
                           : isPicked
                             ? "z-10 ring-[3px] ring-red-500 shadow-[0_0_16px_rgba(239,68,68,0.55)]"
-                            : myTileSol > 0
-                              ? "z-10 ring-2 ring-yellow-300 shadow-[0_0_14px_rgba(253,224,71,0.35)]"
+                            : myTileSol > 0   // owner 12-05: your SPLIT tiles get a blue border, SOLO stay yellow (like the tags)
+                              ? tileSolo
+                                ? "z-10 ring-2 ring-yellow-300 shadow-[0_0_14px_rgba(253,224,71,0.35)]"
+                                : "z-10 ring-2 ring-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.35)]"
                               : "ring-stone-800"
                       }`}
                     >
                       {isPicked && <span className="absolute top-0.5 right-0.5 z-10 rounded bg-red-600 px-1 text-[9px] font-bold text-white">PICKED</span>}
-                      {!isPicked && myTileSol > 0 && <span className="absolute right-1 top-0.5 z-[2] text-[clamp(6.5px,7cqw,12px)] font-bold tabular-nums text-yellow-200">YOU {myTileSol >= 0.01 ? myTileSol.toFixed(3) : myTileSol.toFixed(4)} ◎</span>}
+                      {!isPicked && myTileSol > 0 && <span className={`absolute right-1 top-0.5 z-[2] text-[clamp(6.5px,7cqw,12px)] font-bold tabular-nums ${tileSolo ? "text-yellow-200" : "text-sky-200"}`}>YOU {myTileSol >= 0.01 ? myTileSol.toFixed(3) : myTileSol.toFixed(4)} ◎</span>}
                       {/* branded collection miners keep their own art behind the numbers */}
                       {hosted && <Image src={d.image} alt={d.name} fill sizes="(max-width: 640px) 20vw, 130px" className="object-cover opacity-60" />}
                       {isWinner && prevRound?.split === false && (
@@ -769,7 +777,7 @@ export function MineScreen({ previewDegens, header, footer }: { previewDegens?: 
                         )}
                         <Cell label="SOL per round" value={<span className="inline-flex items-center gap-1">{fmtSol(run.stakePerRound)} <SolIcon className="size-3" /></span>} />
                         <Cell label="Cost per round" value={<span className="inline-flex items-center gap-1">~{fmtEst(run.costPerRound / LAMPORTS_PER_SOL)} <SolIcon className="size-3" /></span>} />
-                        <Cell label={`${hosted ? "Miner" : "Dojo"} fee ${DOJO_FEE_PCT}%`} value={<span className="inline-flex items-center gap-1">{feeSol.toFixed(6)} <SolIcon className="size-3" /></span>} />
+                        <Cell label={`${hosted ? "Miner" : "Dojo"} fee ${feePctNow()}%${pass.active ? " · Dojo Pass" : ""}`} value={<span className="inline-flex items-center gap-1">{feeSol.toFixed(6)} <SolIcon className="size-3" /></span>} />
                       </div>
                     )}
                     {!connected && amount > 0 && minedTiles > 0 && deposit < minDeposit && (
@@ -962,7 +970,7 @@ function HowItWorksModal({ open, onClose, hosted, wizard }: { open: boolean; onC
         <HowStep n={2} t="Every ~80 sec, one tile wins 1 ORE" d="On-chain randomness picks it, each tile 1 in 25. On a split tile the 1 ORE is shared by SOL deployed. On a solo tile one miner takes all of it, and your chance is your share of the SOL." />
         <HowStep n={3} t="The Motherlode" d="Every round adds 0.2 ORE to it. About 1 round in 500 it pays out to the miners on the winning tile, by SOL deployed, then starts again." />
         <HowStep n={4} t="Pick a strategy" d={`Steady mines all 25 tiles and pauses while the Motherlode is above ${PRESET_MAX_MOTHERLODE} uORE. Split only mines just the 15 split tiles and pauses above 120; Solo hunter mines just the 10 solo tiles and pauses above 60. Motherlode waits until it's 100 or more. Nonstop mines every round. Shorter or Longer sets the SOL a tile (e.g. 0.0012 × 25 = 0.03 SOL a round). Custom lets you set it all. Fewer tiles cost less a round but win less often.`} />
-        <HowStep n={5} t="What it costs" d={`SOL on the winning tile comes back at 99%, on the other tiles at 89.1%. ORE uses the rest to buy back ORE. That's roughly a tenth of your stake a round, plus a tiny bot fee. The ${hosted ? "miner" : "Dojo"} fee is ${DOJO_FEE_PCT}% of what you fund.`} />
+        <HowStep n={5} t="What it costs" d={`SOL on the winning tile comes back at 99%, on the other tiles at 89.1%. ORE uses the rest to buy back ORE. That's roughly a tenth of your stake a round, plus a tiny bot fee. The ${hosted ? "miner" : "Dojo"} fee is ${feePctNow()}% of what you fund.`} />
         <HowStep n={6} t="Vault: uORE and rORE" d="What you mine lands as uORE (unrefined). Claiming it costs 10%, and that 10% goes to everyone still holding uORE as rORE (refined), which has no fee. Leave it unclaimed and it collects rORE." />
         <HowStep n={7} t="Auto-mine" d="Fund a balance and the miner enters every round for you until it runs low. Stop & withdraw takes the rest back out." />
         {wizard && (

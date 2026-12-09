@@ -18,7 +18,7 @@ export async function minerCard(store, key, { origin, rpcUrl }) {
   if (!w) return null;
   const [life, hj] = await Promise.all([
     minerLife(w, rpcUrl).catch(() => null),
-    fetch(new URL(`/stats/w/${w.charCodeAt(0)}.json`, origin)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    import("./stats-hist-w.mjs").then((m) => m.W[String(w.charCodeAt(0))] || null).catch(() => null),   // owner 12-10: the history is baked into the functions (DOJO PASS), no longer public files
   ]);
   const cut = hj?._?.cut || 0, hx = (hj && hj[w]) || [0, null, null, 0, 0, null];
   const keptS = (so?.solos || []).filter((x) => x.id > cut), keptM = (ml?.hits || []).filter((h) => h.id > cut);

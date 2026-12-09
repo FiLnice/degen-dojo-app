@@ -14,6 +14,97 @@
 .seg.seg4{grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
 .seg.seg4 button+button{border-left:0}
 .seg.seg4 button{padding:10px 4px}
+/* 12-03 size picker */
+table.pick th input{width:100%;min-width:72px;text-align:center}
+table.pick td{text-align:center}
+table.pick td:first-child{text-align:left}
+table.pick td.best{color:var(--gold,#e8b04b);font-weight:700}
+#pickSay{display:grid;gap:8px;margin-top:12px}
+#pickSay p{margin:0;line-height:1.5}
+#pickSay b{color:var(--gold,#e8b04b)}
+/* 12-03 advisor */
+.advIn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px;font-weight:600}
+.advIn input{width:110px;font-size:20px;font-weight:700;text-align:center}
+.advGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+@media (max-width:820px){.advGrid{grid-template-columns:1fr}}
+.adv{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.adv.safe{border-color:rgba(123,178,106,.55)} .adv.mid{border-color:rgba(217,180,90,.55)} .adv.risk{border-color:rgba(216,67,74,.55)}
+.adv h4{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.adv .lvl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.adv.safe .lvl{background:rgba(123,178,106,.18);color:var(--ok)} .adv.mid .lvl{background:var(--gold-soft);color:var(--gold)} .adv.risk .lvl{background:rgba(216,67,74,.18);color:var(--bad)}
+.adv .why{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.adv .set{display:flex;flex-wrap:wrap;gap:6px}
+.adv .set span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.adv dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:13px}
+.adv dt{color:var(--muted)} .adv dd{margin:0;text-align:right;font-weight:600}
+.adv dd.big{color:var(--gold);font-size:16px}
+.adv .btn{margin-top:auto}
+.adv .odds{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px}
+.adv .odds li{display:flex;justify-content:space-between;gap:8px}
+.adv .odds span{color:var(--muted)}
+.ask{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.ask h3{margin:0 0 8px;display:inline}
+.ask summary{cursor:pointer;margin-bottom:8px}
+.advIn select{padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-weight:600}
+.adv.best1{border:2px solid var(--gold);background:linear-gradient(180deg,var(--gold-soft),transparent 60%);margin:12px 0 0}
+.adv.best1 .lvl{background:var(--gold);color:#111}
+.adv.best1 .recipe{font-size:clamp(22px,4vw,30px)}
+.adv.best1 .big2{font-family:var(--display);font-size:clamp(26px,5vw,38px);color:var(--gold);line-height:1}
+.adv.best1 .big2 small{font-family:inherit;font-size:14px;color:var(--muted);font-weight:600;margin-left:6px}
+.adv.best1 .perSol{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:-2px}
+.adv.best1 .perSol b{font-size:18px;color:var(--ink);background:var(--gold-soft);border:1px solid var(--gold);border-radius:6px;padding:2px 8px}
+.adv.best1 .perSol span{font-size:13px;color:var(--muted)}
+.adv.best1 .noRush{margin:0;font-size:13px}
+.adv.best1 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.adv.best1 .row3{grid-template-columns:1fr}}
+.adv.best1 .row3 div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--muted)}
+.adv.best1 .row3 b{display:block;color:var(--ink);font-size:16px}
+#advYours{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;line-height:1.5}
+#advYours b{color:var(--gold)} #advYours .gap{color:var(--bad);font-weight:700} #advYours .ok{color:var(--ok);font-weight:700}
+.askRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
+.askRow input{width:100px;text-align:center}
+.askRow select{padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+#askOut{display:grid;gap:6px;margin-top:10px}
+#askOut p{margin:0;line-height:1.5}
+#askOut b{color:var(--gold)}
+#askOut .bottom{border-left:3px solid var(--gold);padding-left:10px;margin-top:4px}
+.adv .recipe{font-family:var(--display);font-size:22px;line-height:1.2;color:var(--gold)}
+.adv .sub2{margin:-4px 0 0;font-size:12px;color:var(--muted)}
+.adv .expect{margin:0;font-size:15px;line-height:1.45;font-weight:600}
+/* 12-08 Look up a miner */
+#lookup .lkRow{display:flex;gap:8px}
+#lookup .lkRow input{flex:1;min-width:0;font-size:13px}
+#lookup .lkRow .btn{padding:8px 16px}
+#lkOut{display:flex;flex-direction:column;gap:12px}
+#lkOut:empty{display:none}
+.lkWho{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.lkWho b{font:600 13px var(--mono);word-break:break-all}
+.lkTag{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold);white-space:nowrap}
+.lkTag.on{background:rgba(123,178,106,.15);color:var(--ok)} .lkTag.off{background:rgba(144,140,134,.15);color:var(--muted)}
+.lkGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.lkGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lkK{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.lkK i{display:block;font-style:normal;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.lkK b{display:block;font:400 22px/1.15 var(--display);color:var(--ink)}
+.lkK small{color:var(--muted);font-size:12px;line-height:1.3;display:block}
+.lkBig{border:2px solid var(--gold);background:linear-gradient(180deg,var(--gold-soft),transparent 70%);border-radius:12px;padding:12px 14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lkBig .n{font:400 clamp(30px,6vw,42px)/1 var(--display);color:var(--gold)}
+.lkBig .n small{display:block;font:600 12px var(--body);color:var(--muted);margin-top:4px}
+.lkBig p{margin:0;flex:1;min-width:220px;line-height:1.5;font-size:14px}
+.lkBar{height:10px;border-radius:6px;background:rgba(144,140,134,.18);position:relative;overflow:hidden}
+.lkBar span{position:absolute;inset:0 auto 0 0;background:var(--gold)}
+.lkBar em{position:absolute;top:0;bottom:0;width:3px;background:#5cc8ff}
+.lkLeg{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:-6px}
+.lkLeg .t{color:#5cc8ff}
+.lkSt{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.lkSt>div:first-child{flex:1;min-width:230px}
+.lkSt .recipe{font-family:var(--display);font-size:clamp(20px,4vw,26px);line-height:1.2;color:var(--gold)}
+.lkSt ul{margin:6px 0 0;padding-left:18px;line-height:1.55;font-size:14px}
+.lkTiles{display:grid;grid-template-columns:repeat(5,26px);gap:3px;margin-top:6px}
+.lkTiles div{height:26px;border-radius:5px;border:1.5px solid rgba(144,140,134,.35);display:grid;place-items:center;font:600 11px var(--body);color:var(--muted)}
+.lkTiles .s{border-color:#5cc8ff;color:#5cc8ff}
+.lkMsg{margin:0;line-height:1.5}
+.adv .how{margin:0;font-size:12px;font-family:var(--mono);background:var(--gold-soft);border-radius:6px;padding:6px 8px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -83,6 +174,38 @@
 
     <!-- RESULTS -->
     <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <!-- owner 12-03: "it should be an advisor: I have 1 SOL, what is the most secure way to get an amount, or riskier" -->
+      <div class="panel" id="advisor">
+        <h2>ORE Advisor</h2>
+        <div class="advIn">
+          <label for="advSol">I want to mine with</label>
+          <input type="number" id="advSol" step="0.1" min="0" value="1.5"><span>SOL, done within</span>
+          <select id="advDays" aria-label="Done within"><option value="0.25">6 hours</option><option value="1" selected>1 day</option><option value="3">3 days</option><option value="7">1 week</option></select>
+        </div>
+        <!-- owner 12-03 evening: "we need a simple one that chooses the best strategy according to statistics" + "I typed on the left and it does not show on the right" -->
+        <div id="advBest"></div>
+        <div id="advYours"></div>
+        <p class="note" id="advSay"></p>
+        <details class="ask">
+          <summary><h3>Check any run</h3></summary>
+          <div class="askRow">
+            <input type="number" id="askX" step="0.0001" min="0" value="0.0008" aria-label="SOL per tile"><span>SOL a tile ×</span>
+            <select id="askT" aria-label="Tiles"><option value="0,15">15 split tiles</option><option value="10,0">10 solo tiles</option><option value="10,15">all 25 tiles</option></select>
+            <span>×</span><input type="number" id="askR" step="1" min="1" placeholder="all" aria-label="Rounds"><span>rounds</span>
+          </div>
+          <p class="note">Leave rounds empty to run until the SOL above is used up.</p>
+          <div id="askOut"></div>
+        </details>
+      </div>
+
+      <!-- 12-08: a user's ask, "search a miner (via address) to determine their efficacy & strategy" -->
+      <div class="panel" id="lookup">
+        <h2>🔎 Look up a miner</h2>
+        <p class="note" style="font-size:13px">Paste a wallet address or name (.sol, .skr) to see how it mines: what it put in, what came back, and the setting it runs right now.</p>
+        <form class="lkRow" id="lkForm" autocomplete="off"><input type="text" id="lkAddr" placeholder="Wallet address, or a name like toly.sol or name.skr" spellcheck="false" aria-label="Wallet address"><button class="btn" type="submit">Look up</button></form>
+        <div id="lkOut"></div>
+      </div>
+
       <div class="panel summary" id="summary">
         <div class="sumrow big"><span>You'd get about</span><b class="gold" id="sBase">—</b></div>
         <p class="note sumnote">Steady uORE from split rounds, with no solo and no Motherlode.</p>
@@ -95,6 +218,21 @@
         <div class="sumrow"><span>Value back per SOL <em>(holding uORE)</em></span><b id="sEdge">—</b></div>
         <div class="sumrow"><span>Value back per SOL <em>(if you claim)</em></span><b id="sEdgeC">—</b></div>
         <p class="msg" id="sWarn"></p>
+      </div>
+
+      <!-- owner 12-03: "0.0008 vs 0.001 vs 0.01 a tile, which is best? does less hit more Motherlodes?" in plain words -->
+      <div class="panel" id="pickPanel">
+        <h2>Which SOL per tile is best?</h2>
+        <p class="note">Same budget, tiles and Motherlode range as yours. Type any 3 sizes to compare them.</p>
+        <div class="tw"><table class="pick">
+          <thead><tr><th></th>
+            <th><input type="number" class="pickIn" step="0.0001" min="0" value="0.0008" aria-label="Size 1, SOL per tile"></th>
+            <th><input type="number" class="pickIn" step="0.0001" min="0" value="0.001" aria-label="Size 2, SOL per tile"></th>
+            <th><input type="number" class="pickIn" step="0.0001" min="0" value="0.01" aria-label="Size 3, SOL per tile"></th>
+          </tr></thead>
+          <tbody id="pickTable"></tbody>
+        </table></div>
+        <div id="pickSay"></div>
       </div>
 
       <div class="panel" id="recsPanel">
@@ -157,9 +295,10 @@
           <li>Split round: 1 ORE is shared by everyone on the winning tile, by SOL share. Solo round: one miner on the winning tile takes the 1 ORE, picked at random weighted by SOL.</li>
           <li>SOL: ORE gives every miner their own SOL back each round, minus a 1% admin fee on every tile and 10% of the rest on tiles that lose. On average that costs about 10.5% of what you deploy, whatever the pot size. SOL does not move between players, so your SOL balance drains smoothly.</li>
           <li>ORE's Explore "production cost" counts only the 10% fee, divided by the 1.2 ORE minted each round (1 ORE plus 0.2 into the Motherlode), averaged over 20 rounds. The calculator adds about 10% for the 1% admin fee, and another 10% when you claim.</li>
-          <li>Motherlode: 1 in 500 rounds; the whole pool goes to the winning tile by SOL share. Expected value uses the typical pool inside your Motherlode range.</li>
+          <li>Motherlode: ORE's code says 1 in 500 rounds, but 832 real Motherlodes came every 583 rounds on average, so the calculator uses 1 in 583. The whole pool goes to the winning tile by SOL share.</li>
           <li>Assumes every tile holds about the same SOL. Real rounds vary, so read results as averages.</li>
-          <li>Run results use how pots moved with the Motherlode over 35,655 rounds (Sep–Oct 2026): pots ran about 8% below average with the Motherlode under 50 and up to 50% above it past 300. Your current pot size is scaled to each Motherlode range from that.</li>
+          <li>Run results use how pots moved with the Motherlode over 51,153 rounds (Sep–Oct and late Nov–early Dec 2026): pots ran about 9% below average with the Motherlode under 50 and up to 50% above it past 300. Your current pot size is scaled to each Motherlode range from that.</li>
+          <li>Run results are 600 whole runs played round by round, starting from the Motherlode as it is now: it grows 0.2 a round, your run pauses outside your Motherlode range, and times include those waits. Checked against 15,498 real rounds (20 Nov–4 Dec 2026): the averages came within about 2%.</li>
         </ul>
       </details>
     </div>
@@ -170,7 +309,7 @@
 <script src="/ore-tools.js"></script>
 <script>
 (function(){
-  const {$,MINER_FEE,model,capRun,pct,pctFine,ore,sol,int,dur,LIVE,startMarket} = OreTools;
+  const {$,MINER_FEE,model,capRun,simRun,pct,pctFine,ore,sol,int,dur,LIVE,startMarket} = OreTools;
   const EXAMPLE = {perTile:0.0015, soloTiles:10, splitTiles:15, budget:1.5, tilePot:0.57, mlPool:60, minMl:0, maxMl:140, orePrice:1.57, prodCost:1.12, roundSec:77, autoFee:0.000007};
 
 
@@ -184,15 +323,17 @@
     const p = read(), m = model(p), cap = p.maxMl>0 ? p.maxMl : 1e9;
     // m is this round at today's pot; run is the whole budget, averaged over the rounds inside the Motherlode range
     const run = capRun(p, m.x, m.S, m.P, cap, p.minMl);
-    const valuePerSol = run.sol>0 ? run.total*p.orePrice/run.sol : 0;
+    // owner 12-04 "as precise as possible": the card is 600 whole runs simulated from the Motherlode now (simRun), not averages
+    const sim = run.active ? simRun(p, m.x, m.S, m.P, p.minMl, p.maxMl) : null;
+    const valuePerSol = sim && sim.sol>0 ? sim.mean*p.orePrice/sim.sol : 0;
     // summary card
-    $("sBase").textContent = ore(run.drip) + " uORE";
-    $("sSolo").textContent = m.S ? `${pct(run.pSolo)} · +${ore(run.lam)} avg` : "0% · no solo tiles";
-    $("sMl").textContent = `${pct(run.mlOnYou)} · +${ore(run.mlPayout)} uORE${p.maxMl>0?` (up to +${ore(m.mlMax)})`:""}`;
-    $("sAvg").textContent = ore(run.total) + " uORE";
-    $("sTime").textContent = run.rounds ? `~${dur(run.days)} · ${int(run.rounds)} rounds` : "Never mines";
+    $("sBase").textContent = sim ? ore(sim.drip) + " uORE" : "—";
+    $("sSolo").textContent = !m.S ? "0% · no solo tiles" : sim ? `${pct(sim.pSolo)} · +${ore(sim.solo)} avg` : "—";
+    $("sMl").textContent = sim ? `${pct(sim.pMl)} · +${ore(sim.mlIf)} uORE when it lands` : "—";
+    $("sAvg").textContent = sim ? `${ore(sim.mean)} uORE` + (sim.p90>sim.p10*1.05 ? ` (most runs ${ore(sim.p10)}–${ore(sim.p90)})` : "") : "—";
+    $("sTime").textContent = sim ? `~${dur(sim.days)} · ${int(sim.rounds)} rounds` : "Never mines";
     $("sLimit").textContent = `${rangeText(p)} · ${pct(run.active)}`;
-    $("sSol").textContent = run.rounds ? sol(run.sol + p.funded*MINER_FEE) + " SOL" : "—";
+    $("sSol").textContent = sim ? sol(sim.sol + p.funded*MINER_FEE) + " SOL" : "—";
     edgeCell("sEdge", valuePerSol * (1-MINER_FEE));
     edgeCell("sEdgeC", valuePerSol * (1-MINER_FEE) * 0.9);
     $("sWarn").textContent = rangeWarn(p, run, m.perDay);
@@ -222,15 +363,15 @@
       const b = document.createElement("b"); b.textContent = pct(v);
       r.append(l,t,b); box.append(r);
     });
-    $("distNote").textContent = m.S ? `Each solo is 1 ORE (≈ ${sol(p.orePrice)} SOL). Split drip this run: ${ore(run.drip)} ORE.` : `Solo-only odds are zero with 0 solo tiles. Split drip this run: ${ore(run.drip)} ORE.`;
+    $("distNote").textContent = m.S ? `Each solo is 1 ORE (≈ ${sol(p.orePrice)} SOL). Split drip this run: ${ore(sim?sim.drip:run.drip)} ORE.` : `Solo-only odds are zero with 0 solo tiles. Split drip this run: ${ore(sim?sim.drip:run.drip)} ORE.`;
 
     // motherlode
     rows("mlTable", [
       ["Pool now", ore(p.mlPool)+" ORE"],
-      ["If it hits on your tile, you get", ore(run.mlPayout)+" ORE"],
-      ["Chance it hits during your run", pct(1 - Math.pow(1 - 1/500, run.rounds))],
-      ["Chance it hits on your tile", pct(run.mlOnYou)],
-      ["Average Motherlode ORE this run", ore(run.ml)],
+      ["If it hits on your tile, you get", sim ? "about "+ore(sim.mlIf)+" ORE" : "—"],
+      ["Chance it hits during your run", pct(1 - Math.pow(1 - OreTools.ML_ODDS, run.rounds))],
+      ["Chance it hits on your tile", sim ? pct(sim.pMl) : "—"],
+      ["Average Motherlode ORE this run", sim ? ore(sim.ml) : "—"],
     ]);
 
     // verdict: ORE's figure leaves out the 1% admin fee (+~10% on cost); claiming costs 10% more
@@ -270,7 +411,232 @@
     });
     renderRecs(p);
     renderCaps(p, m);
+    renderPick(p, m, cap);
+    renderAdvisor(p);
+    renderAsk(p);
   }
+
+  // 12-03 owner: compare 3 sizes side by side and say in plain words which is best (per SOL they're nearly equal;
+  // smaller = longer run + more chances at a Motherlode on your tile, each catch smaller; bigger = faster, bumpier)
+  const pickIns = [...document.querySelectorAll(".pickIn")];
+  function renderPick(p, m, cap){
+    const tb=$("pickTable"), say=$("pickSay"); tb.innerHTML=""; say.innerHTML="";
+    if(!m.k){ say.innerHTML="<p class='note'>Pick at least one solo or split tile above.</p>"; return; }
+    const cols = pickIns.map(i=>{
+      const x = Math.max(0, parseFloat(i.value)||0);
+      const q = x>0 ? capRun(p, x, m.S, m.P, cap, p.minMl) : null;
+      const ok = q && q.rounds>0;
+      return {x, q, ok, perSol: ok&&q.sol>0 ? q.total/q.sol : 0, fixed: ok ? p.autoFee/(q.sol/q.rounds) : 0};
+    });
+    const best = (f, hi=true) => { const v=cols.filter(c=>c.ok).map(f); return v.length ? (hi?Math.max(...v):Math.min(...v)) : null; };
+    const R = [
+      ["SOL in play per round", c=>sol(c.q.perRound)],
+      ["Runs for", c=>`~${dur(c.q.days)} · ${int(c.q.rounds)} rounds`],
+      ["Steady uORE (no luck)", c=>ore(c.q.drip)],
+      ...(m.S ? [["Chance of at least 1 solo", c=>pct(c.q.pSolo), c=>c.q.pSolo]] : []),
+      ["Chance a Motherlode lands on your tile", c=>pct(c.q.mlOnYou), c=>c.q.mlOnYou],
+      ["If it does, you get about", c=>ore(c.q.mlPayout)+" uORE", c=>c.q.mlPayout],
+      ["Average with lucky hits", c=>ore(c.q.total)+" uORE"],
+      ["uORE per SOL used", c=>ore(c.perSol), c=>c.perSol],
+    ];
+    R.forEach(([label, show, val])=>{
+      const tr=document.createElement("tr"), th=document.createElement("td"); th.textContent=label; tr.append(th);
+      const top = val ? best(val) : null;
+      cols.forEach(c=>{
+        const td=document.createElement("td");
+        if(!c.x) td.textContent="—";
+        else if(!c.ok) td.textContent = c.x*m.k > p.funded ? "Budget too small" : "Never mines";
+        else { td.textContent=show(c); if(val && top>0 && Math.abs(val(c)-top) < top*1e-6 && cols.filter(z=>z.ok).length>1) td.className="best"; }
+        tr.append(td);
+      });
+      tb.append(tr);
+    });
+    const ok = cols.filter(c=>c.ok).sort((a,b)=>a.x-b.x);
+    if(ok.length<2){ say.innerHTML="<p class='note'>Enter at least two sizes your budget can run.</p>"; return; }
+    const lo=ok[0], hi=ok[ok.length-1], f=v=>`<b>${v}</b>`;
+    const ps=ok.map(c=>c.perSol), spread=Math.max(...ps)/Math.min(...ps)-1, top=ok.find(c=>c.perSol===Math.max(...ps));
+    const lines=[];
+    lines.push(spread<0.05
+      ? `${f("On average they're almost the same.")} Per SOL the sizes are within ${pct(spread)} of each other${top===lo?`, and ${f(lo.x)} is a little ahead because it pushes the tile's pot up less`:""}. The size changes how long the run lasts and how bumpy it is, not what you get on average.`
+      : top===lo ? `${f(lo.x+" a tile gives the most per SOL")} (${pct(lo.perSol/hi.perSol-1)} more than ${hi.x}): a big amount pushes the tile's pot up, so each SOL buys a smaller share.`
+      : `${f(top.x+" a tile gives the most per SOL")}. Very small amounts pay ORE's fixed ${p.autoFee} SOL round fee on very little SOL (${pct(lo.fixed)} of the cost at ${lo.x}).`);
+    lines.push(`${f("Motherlode:")} less per tile means more rounds, so more chances to be on the tile when it lands: ${f(pct(lo.q.mlOnYou))} at ${lo.x} vs ${f(pct(hi.q.mlOnYou))} at ${hi.x}. But a smaller share when it does: about ${ore(lo.q.mlPayout)} vs ${ore(hi.q.mlPayout)} uORE. Over many runs it evens out.`);
+    if(m.S) lines.push(`${f("Solos:")} ${pct(lo.q.pSolo)} chance of at least one at ${lo.x}, ${pct(hi.q.pSolo)} at ${hi.x}. Smaller tiles mean more small chances; bigger tiles fewer, bigger ones.`);
+    lines.push(`${f("Time:")} ${hi.x} is done in ~${dur(hi.q.days)}, ${lo.x} keeps going for ~${dur(lo.q.days)}.`);
+    lines.push(`${f("So:")} want uORE coming in steadily and the most shots at a Motherlode? Go small (${lo.x}). Want a quick result and don't mind bigger swings? Go big (${hi.x}).`);
+    say.innerHTML = lines.map(t=>`<p class="note">${t}</p>`).join("");
+  }
+  pickIns.forEach(i=>i.addEventListener("input",render));
+
+  // ---------- 12-03 ORE Advisor: same budget, 3 plans from steady to swingy ----------
+  // A run's uORE = split drip (steady) + solos (whole 1 uORE each, Poisson) + maybe one Motherlode share (yes/no).
+  function spreadOf(r){
+    const out=[], lam=r.lam, pm=Math.min(1,r.mlOnYou), M=r.mlPayout;
+    const nMax = Math.ceil(lam + 8*Math.sqrt(lam) + 3);
+    let pn = Math.exp(-lam);
+    for(let n=0;n<=nMax;n++){
+      if(n>0) pn *= lam/n;
+      out.push([r.drip+n, pn*(1-pm)], [r.drip+n+M, pn*pm]);
+    }
+    out.sort((a,b)=>a[0]-b[0]);
+    const q = t => { let c=0; for(const [v,pr] of out){ c+=pr; if(c>=t) return v; } return out[out.length-1][0]; };
+    const half = out.filter(([v])=>v < r.total/2).reduce((s,[,pr])=>s+pr,0);
+    return {p10:q(0.1), p50:q(0.5), p90:q(0.9), half};
+  }
+  const PLANS = [
+    {cls:"safe", lvl:"Safest", name:"Split only", S:0, P:15, cap:140, days:1,
+      why:"Only split tiles: a small piece of uORE nearly every time one of your tiles comes up. Smallest swings, no solo chances."},
+    {cls:"mid", lvl:"Balanced", name:"All 25 tiles", S:10, P:15, cap:140, days:1,
+      why:"Steady split drip plus a chance at whole solos. A bit more swing, a bit more upside."},
+    {cls:"risk", lvl:"Riskier", name:"Solo hunter", S:10, P:0, cap:60, days:0.5,
+      why:"Only solo tiles, only while pots are smaller. Whole uORE at a time or nothing: many runs end low, some end well above average."},
+  ];
+  const NICE=[0.0002,0.0003,0.0004,0.0005,0.0006,0.0008,0.001,0.0012,0.0015,0.002,0.003,0.004,0.005,0.006,0.008,0.01,0.015,0.02,0.03,0.05];
+  const nice = v => NICE.reduce((b,c)=>Math.abs(Math.log(c/v))<Math.abs(Math.log(b/v))?c:b);
+  // 12-03 evening, owner: "a simple one that chooses the best strategy according to statistics".
+  // Tries every size × tiles × Motherlode range on today's market + the 51,153-round pot data (capRun), then simulates the best 10 (simRun),
+  // keeps the runs that finish in time, picks the most uORE on average; near-ties (within 1%) go to the steadiest.
+  const TILESETS=[[0,15,"15 split tiles"],[10,15,"all 25 tiles"],[10,0,"10 solo tiles"]];
+  const RANGES=[[0,50],[0,60],[0,90],[0,120],[0,140],[0,200],[0,300],[0,0],[100,0],[100,200]];
+  const tilesTxt=(S,P)=>S&&P?(S===10&&P===15?"all 25 tiles":`${S} solo + ${P} split tiles`):S?S+" solo tiles":P+" split tiles";
+  const rangeTxt=(mn,mx)=>mx>0?(mn>0?`only while the Motherlode is ${mn} to ${mx}`:`pause above Motherlode ${mx}`):mn>0?`only while the Motherlode is ${mn}+`:"no Motherlode limit";
+  // owner 12-04 "as precise as possible" + "if you have 0.5 SOL and can run for 24 hours you will hit 1-4 small Motherlodes":
+  // every SOL a tile gives about the same uORE (within 1%), so for each tiles × Motherlode range the run uses the SMALLEST size that
+  // still finishes in time (simulated from the Motherlode now, simRun): the most rounds, the most Motherlode chances, the steadiest
+  // result. Then the tiles × range with the most uORE on average wins; within 1%, the steadiest. Same as lib/oreAdvisor.ts bestFor.
+  function bestFor(p, days, strict, nSim){
+    const pairs=[]; let tried=0;
+    for(const [S,P] of TILESETS) for(const [mn,mx] of RANGES){
+      const list=[];
+      for(const x of NICE){
+        if(x*(S+P) > p.funded) continue;
+        const r=capRun(p, x, S, P, mx>0?mx:1e9, mn);
+        if(r.rounds && r.active) list.push({x,S,P,mn,mx,r});
+      }
+      tried+=list.length; if(list.length) pairs.push(list);   // NICE is smallest first
+    }
+    if(!pairs.length) return null;
+    const best=l=>Math.max(...l.map(c=>c.r.total));
+    pairs.sort((a,b)=>best(b)-best(a));
+    const picks=[];
+    for(const list of pairs.slice(0,8)){
+      let i=list.findIndex(c=>c.r.days<=days*1.3); if(i<0) i=list.length-1;
+      let got=null;
+      for(;i<list.length;i++){
+        const c=list[i], q=simRun(p,c.x,c.S,c.P,c.mn,c.mx,250);
+        if(q && q.days<=days*1.05){ got={...c,s:q,late:false}; break; }
+        if(q && i===list.length-1) got={...c,s:q,late:true};
+      }
+      if(got) picks.push({...got, s:simRun(p,got.x,got.S,got.P,got.mn,got.mx,nSim||400)||got.s});
+    }
+    if(!picks.length) return null;
+    let fit=picks.filter(c=>!c.late), late=false;
+    if(!fit.length){ late=true; const fast=Math.min(...picks.map(c=>c.s.days)); fit=picks.filter(c=>c.s.days<=fast*1.25); }
+    const top=Math.max(...fit.map(c=>c.s.mean));
+    const near=fit.filter(c=>c.s.mean>=top*(strict?1:0.99));
+    near.sort((a,b)=>b.s.p10-a.s.p10 || b.s.mean-a.s.mean);
+    return {...near[0], tried, late};
+  }
+  function renderAdvisor(p){
+    if(document.activeElement!==$("advSol")) $("advSol").value = p.funded;
+    const box=$("advBest"), yours=$("advYours"), days=+$("advDays").value||1;
+    box.innerHTML=""; yours.innerHTML=""; $("advSay").textContent="";
+    if(p.budget<=0||p.tilePot<=0){ box.textContent="Enter how much SOL you want to mine with."; return; }
+    const b=bestFor(p, days);
+    if(!b){ box.textContent="That SOL is too small to mine a round."; return; }
+    const {x,S,P,mn,mx,s:r}=b, d=r;
+    const card=document.createElement("div"); card.className="adv best1";
+    card.innerHTML=`<h4>Best setting for your SOL<span class="lvl">Best pick</span></h4><div class="recipe"></div><p class="sub2"></p>
+      <div class="big2"></div><p class="expect"></p><div class="row3"></div><p class="how"></p>`;
+    card.querySelector(".recipe").textContent=`${x} SOL × ${tilesTxt(S,P)}`;
+    card.querySelector(".sub2").textContent=`= ${sol(x*(S+P))} SOL a round · ${rangeTxt(mn,mx)}`;
+    const big=card.querySelector(".big2"); big.textContent=ore(r.mean)+" uORE";
+    const sm=document.createElement("small"); sm.textContent="on average"; big.append(sm);
+    // owner 12-03: "on the main box also the best possible outcome per SOL"
+    const per=document.createElement("div"); per.className="perSol";
+    per.innerHTML=`<b>${ore(r.mean/p.funded)} uORE per SOL</b> <span>about the most any setting gets in ${dur(days)}</span>`;
+    big.after(per);
+    const free=null;   // 12-04: every size gives about the same uORE, so the old "No rush?" line has nothing to say
+    if(free && free.s.mean > r.mean*1.005){
+      const nr=document.createElement("p"); nr.className="sub2 noRush";
+      nr.textContent=`No rush? The best per SOL with no time limit is ${free.x} SOL × ${tilesTxt(free.S,free.P)}, ${rangeTxt(free.mn,free.mx)}: ${ore(free.s.mean/p.funded)} uORE per SOL (+${pct(free.s.mean/r.mean-1)}), done in ~${dur(free.s.days)}.`;
+      per.after(nr);
+    }
+    card.querySelector(".expect").textContent = (b.late?`It can't finish in ${dur(days)}; the quickest good setting takes ~${dur(r.days)}. `:`Done in ~${dur(r.days)}. `)
+      + (d.p90<=d.p10*1.25 ? `You end with about ${ore(d.p50)} uORE almost every time.`
+        : [`9 in 10 runs end with ${d.p10<1e-6?"0":ore(d.p10)}+ uORE`, d.p50>d.p10*1.01?`half get ${ore(d.p50)}+`:null, d.p90>d.p50*1.01?`1 in 10 get ${ore(d.p90)}+`:null].filter(Boolean).join(", ")+".");
+    const row=card.querySelector(".row3");
+    [[P?"Steady split uORE":"Steady part", P?ore(r.drip):"none, solo only"],
+     [S?"At least 1 solo":"Solo chance", S?pct(r.pSolo):"none, split only"],
+     ["Motherlode on your tile", pct(r.pMl)+" · ~"+ore(r.mlIf)+" uORE"]]
+      .forEach(([a,v])=>{const dv=document.createElement("div");dv.textContent=a;const bb=document.createElement("b");bb.textContent=v;dv.append(bb);row.append(dv);});
+    card.querySelector(".how").textContent=`On Mine → Custom: SOL per tile ${x} · Solo ${S} · Split ${P} · Min Motherlode ${mn} · Max Motherlode ${mx||"none (0)"}`;
+    const btn=document.createElement("button"); btn.type="button"; btn.className="btn"; btn.textContent="Put it on the left";
+    btn.addEventListener("click",()=>{
+      write({perTile:x, soloTiles:S, splitTiles:P, minMl:mn, maxMl:mx});
+      const which = P===0?"solo":S===0?"split":S===10&&P===15?"all":"custom";
+      segBtns.forEach(z=>z.setAttribute("aria-pressed", z.dataset.preset===which?"true":"false"));
+      render();
+    });
+    card.append(btn); box.append(card);
+
+    // what is typed on the left, side by side with the pick
+    const yx=Math.max(0,p.perTile), yS=Math.max(0,Math.min(10,Math.round(p.soloTiles))), yP=Math.max(0,Math.min(15,Math.round(p.splitTiles)));
+    const em=t=>"<b>"+t+"</b>";
+    if(!yx||!(yS+yP)){ yours.innerHTML="Your setting on the left: pick a SOL per tile and at least one tile to compare."; }
+    else{
+      const yc=capRun(p, yx, yS, yP, p.maxMl>0?p.maxMl:1e9, p.minMl), yr=yc.active?simRun(p, yx, yS, yP, p.minMl, p.maxMl):null;
+      if(!yr) yours.innerHTML=`Your setting on the left (${yx} SOL × ${tilesTxt(yS,yP)}) never mines with this SOL and Motherlode range.`;
+      else{
+        const diff=yr.mean/r.mean-1, same=Math.abs(yx-x)<1e-9&&yS===S&&yP===P&&p.minMl===mn&&p.maxMl===mx;
+        const verdict = same ? `<span class="ok">This is the best pick.</span>`
+          : diff>=-0.01 ? (yr.days>days*1.05 ? `<span class="ok">As good as the pick (${diff>=0?"+":""}${pct(Math.abs(diff))}),</span> but it takes ~${dur(yr.days)}, longer than ${dur(days)}.` : `<span class="ok">As good as the pick</span> (within ${pct(Math.max(0.001,Math.abs(diff)))}).`)
+          : `<span class="gap">${pct(-diff)} less than the pick</span> on average.`;
+        yours.innerHTML=`Your setting on the left: ${em(yx+" SOL × "+tilesTxt(yS,yP))}, ${rangeTxt(p.minMl,p.maxMl)}. `+
+          `Done in ~${dur(yr.days)}, about ${em(ore(yr.mean)+" uORE")} on average. ${verdict}`;
+      }
+    }
+    $("advSay").textContent=`Tested ${b.tried} settings (size, tiles, Motherlode range) on today's live market and 51,153 past rounds, then played them out 400 times each, round by round, starting from the Motherlode as it is now. Every SOL a tile gives about the same uORE, so it uses the smallest one that still finishes in time: more rounds, more Motherlode chances, a steadier result. 2.4% fee included. Of those, this one gives the most uORE on average; when settings come within 1% of each other, the steadiest one wins. Checked against 15,498 real rounds: within about 2%. Luck still decides any single run.`;
+  }
+  $("advDays").addEventListener("change",render);
+
+  // ---------- 12-03 owner: "0.1 SOL per split tile for 20 rounds is not the same" → check any run, exact chances ----------
+  // Motherlode numbers from our Stats data (/api/solos?ml=1: every hit ORE paid): average size and rounds between hits.
+  let ML_AVG=117, ML_GAP=585, ML_N=830;
+  fetch("/api/solos?mlsum=1").then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.avgSize>0&&j.avgGap>0){ ML_AVG=j.avgSize; ML_GAP=j.avgGap; ML_N=j.count||ML_N; render(); } }).catch(()=>{});
+  function runOf(p, x, S, P, R){
+    const k=S+P, T=Math.max(0,p.tilePot), s=x>0?x/(T+x):0;
+    const deploy=x*k, perRound=k*(0.01*x+(24/25)*0.099*x)+(deploy>0?p.autoFee:0);
+    if(!R) R = perRound>0 ? Math.floor(p.budget/perRound) : 0;
+    const hit=OreTools.ML_ODDS, pMl=1-Math.pow(1-hit*k/25,R), lam=R*(S/25)*s;
+    const steady=R*(P/25)*s, mlAvg=R*hit*(k/25)*s*ML_AVG, avg=steady+lam+mlAvg, used=R*perRound;
+    return {k,s,deploy,perRound,R,pMl,mlIf:s*ML_AVG,mlNow:s*p.mlPool,lam,pSolo:1-Math.exp(-lam),steady,avg,used,perSol:used>0?avg/used:0,days:R/(86400/Math.max(30,p.roundSec))};
+  }
+  function renderAsk(p){
+    const out=$("askOut"); out.innerHTML="";
+    const x=Math.max(0,parseFloat($("askX").value)||0), [S,P]=$("askT").value.split(",").map(Number), Rin=Math.floor(parseFloat($("askR").value)||0);
+    if(!x){ out.innerHTML="<p class=note>Type how much SOL a tile.</p>"; return; }
+    const r=runOf(p,x,S,P,Rin);
+    if(!r.R){ out.innerHTML="<p class=note>That is more SOL a round than your budget covers.</p>"; return; }
+    const b=v=>"<b>"+v+"</b>", L=[];
+    L.push(`Each round you put in ${b(sol(r.deploy)+" SOL")} (${r.k} × ${x}). Most of it comes back; about ${b(sol(r.perRound)+" SOL")} a round is used up. ${int(r.R)} rounds (~${dur(r.days)}) use ${b(sol(r.used)+" SOL")}${Rin?`, so keep at least ${b(sol(r.deploy+r.used)+" SOL")} in the miner`:""}.`);
+    L.push(`You hold ${b(pctFine(r.s))} of every tile you are on (others have about ${sol(p.tilePot)} SOL a tile).`);
+    if(P) L.push(`Steady split uORE: about ${b(ore(r.steady))}.`);
+    if(S) L.push(`Solo: ${b(pct(r.pSolo))} chance of at least one in these rounds (1 uORE each).`);
+    L.push(`Motherlode: ${b(pct(r.pMl))} chance it lands on one of your tiles. If it does, you get about ${b(ore(r.mlIf)+" uORE")} (your ${pctFine(r.s)} of an average ${int(ML_AVG)} ORE Motherlode; it is at ${int(p.mlPool)} now, so ${ore(r.mlNow)} if it hit right now). ORE rolls it 1 round in 500; the last ${int(ML_N)} paid out ${int(ML_AVG)} ORE on average.`);
+    L.push(`All in, on average: ${b(ore(r.avg)+" uORE")}, that is ${b(ore(r.perSol)+" uORE per SOL used")}.`);
+    // same SOL, the other way round: thin and long vs big and short
+    const x2 = x>0.0015 ? 0.0008 : 0.01, per2=r.k*(0.01*x2+(24/25)*0.099*x2)+p.autoFee, R2=Math.max(1,Math.floor(r.used/per2)), q=runOf(p,x2,S,P,R2);
+    L.push(`<span class="bottom">Same ${sol(r.used)} SOL at ${x2} a tile: ${int(q.R)} rounds (~${dur(q.days)}), Motherlode chance ${b(pct(q.pMl))} but about ${ore(q.mlIf)} uORE if it hits, average ${ore(q.perSol)} uORE per SOL. `+
+      (x>x2 ? `So your run is the short, swingy way: most of its upside is that ${pct(r.pMl)} Motherlode chance${r.perSol<q.perSol*0.98?`, and a big stake pushes the tile up, so each SOL buys ${pct(1-r.perSol/q.perSol)} less`:""}.`
+            : `So your run is the steady way: lots of small chances, close to the average almost every time.`)+"</span>");
+    out.innerHTML=L.map(t=>"<p>"+t+"</p>").join("");
+  }
+  ["askX","askT","askR"].forEach(id=>$(id).addEventListener("input",render));
+  // phones: advisor first (the grid stacks the inputs panel on top otherwise)
+  const mqPhone=matchMedia("(max-width:820px)"), placeAdv=()=>{ if(mqPhone.matches) document.querySelector(".grid").prepend($("advisor")); else $("summary").before($("advisor")); };
+  placeAdv(); mqPhone.addEventListener("change",placeAdv);
+  $("advSol").addEventListener("input",()=>{ $("budget").value=$("advSol").value; render(); });
 
   const rangeText = p => p.maxMl>0 ? `${int(p.minMl)}–${int(p.maxMl)} ORE` : p.minMl>0 ? `${int(p.minMl)}+ ORE` : "Any";
   function rangeWarn(p, run, perDay){
@@ -383,6 +749,92 @@
 
   render();
   startMarket(render);
+})();
+</script>
+<script>
+// 12-08 Look up a miner: read-only, /api/wizard?miner=<wallet> reads its ORE Miner + Automation accounts (one RPC call).
+(function(){
+  const {$,sol,ore,int,dur} = OreTools;
+  const ADDR=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, NAME=/^[a-z0-9_-]{1,63}\.[a-z]{2,12}$/i, out=$("lkOut");
+  let last=null;
+  const num=id=>parseFloat($(id).value)||0;
+  const short=a=>a.slice(0,4)+"…"+a.slice(-4);
+  const bits=m=>{let n=0;for(let i=0;i<25;i++)if(m&(1<<i))n++;return n;};
+  const k=(t,v,s)=>'<div class="lkK"><i>'+t+'</i><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>';
+  function tilesOf(a){
+    if(a.strategy===1){const n=bits(a.mask)||25;return {n,label:n===25?"all 25 tiles":n+" chosen tiles",style:n===25?"All 25":null};}
+    const s=a.soloTiles,p=a.splitTiles;
+    if(s+p>0){if(s&&p)return {n:s+p,label:s===10&&p===15?"all 25 tiles":s+" solo + "+p+" split tiles",style:s===10&&p===15?"All 25":null};
+      return s?{n:s,label:s+" solo tiles",style:"Solo only"}:{n:p,label:p+" split tiles",style:"Split only"};}
+    const n=bits(a.mask)||25;return {n,label:n===25?"all 25 tiles":n+" random tiles",style:n===25?"All 25":null};
+  }
+  function mlText(a){
+    const lo=a.minMl,hi=a.maxMl>=65535||a.maxMl===0?null:a.maxMl;
+    if(!lo&&hi==null)return "Plays at any Motherlode size";
+    if(hi==null)return "Plays only while the Motherlode is "+lo+" ORE or more";
+    return "Plays only while the Motherlode is "+(lo||0)+" to "+hi+" ORE";
+  }
+  function draw(){
+    if(!last)return;
+    const {address:addr,name,round,miner:m,automation:a}=last, rs=num("roundSec")||77;
+    const who=name?name+' · '+short(addr):addr;
+    if(!m&&!a){out.innerHTML='<p class="lkMsg"><b>'+who+'</b> has never mined ORE: it has no miner account.</p>';return;}
+    let h='';
+    const ago=m?round-m.roundId:null;
+    const act=ago==null?'':ago<=1?'<span class="lkTag on">● Mining now</span>':ago*rs<1800?'<span class="lkTag on">● Mining · last round '+Math.max(1,Math.round(ago*rs/60))+' min ago</span>':'<span class="lkTag off">Last mined '+dur(ago*rs/86400)+' ago</span>';
+    h+='<div class="lkWho"><b title="'+addr+'">'+who+'</b><span style="display:flex;gap:6px;flex-wrap:wrap">'+act+'<span class="lkTag">'+(a?'Auto-miner':'No auto-miner')+'</span></span></div>';
+    if(m){
+      const put=m.lifetimeIn,back=m.lifetimeBack,used=put-back,won=m.lifetimeOre;
+      h+='<h3>Lifetime, read from the chain</h3><div class="lkGrid">'+k("SOL put in",sol(put),"all rounds, stakes included")+k("SOL back",sol(back),"tiles won + returns")+k("SOL used",sol(Math.max(0,used)),"put in minus back")+k("ORE won",ore(won),"solos, splits and Motherlodes")+'</div>';
+      h+='<h3>How well it mines</h3>';
+      const cost=num("prodCost")*1.1, px=num("orePrice");   // today's real SOL per ORE: production cost + the 1% admin fee, as the planner above
+      if(used>0.05&&won>0){
+        const per=won/used, today=cost>0?1/cost:0, paid=used/won, d=today?per/today-1:0;
+        const why=!today?'':Math.abs(d)<.1?'About what mining gives today.':d>0?'Better than today. Rounds held less SOL when ORE was younger, so early miners paid less per ORE; luck with solos and Motherlodes also moves single wallets a lot.':'Below today. Rounds may have been busier when it mined, or luck went against it: solos and Motherlodes move single wallets a lot.';
+        h+='<div class="lkBig"><div class="n">'+ore(per)+'<small>ORE per SOL used</small></div><p>It paid <b>'+sol(paid)+' SOL</b> for each ORE won. Mining today costs about <b>'+(cost?sol(cost):'—')+' SOL</b> an ORE'+(today?' (<b>'+ore(today)+'</b> ORE per SOL)':'')+'. '+why+'</p></div>';
+        if(today){const mx=Math.max(per,today)*1.25;h+='<div class="lkBar"><span style="width:'+(per/mx*100).toFixed(1)+'%"></span><em style="left:'+(today/mx*100).toFixed(1)+'%"></em></div><div class="lkLeg"><span>0</span><span class="t">▍ today '+ore(today)+'</span><span>this wallet '+ore(per)+'</span></div>';}
+      } else h+='<p class="lkMsg">Too little mined yet to measure.</p>';
+      const t=a?tilesOf(a):null, stake=a?a.amount*t.n:m.deployed.reduce((s,x)=>s+x,0);
+      const claimOre=m.refinedOre+m.unrefinedOre*0.9;
+      h+='<div class="lkGrid">'+k("Value per SOL",used>0.05&&px?(won*px/used).toFixed(2):"—","ORE won × today's price")+k("About",stake>0?int(put/stake):"—","rounds played"+(a?" at today's size":""))+k("Waiting to claim",(m.rewardsSol>0?sol(m.rewardsSol):"0")+" SOL",ore(claimOre)+" ORE after the claim fee")+k("Refined ORE",ore(m.refinedOre),"from others' claims, no fee")+'</div>';
+    }
+    h+='<h3>Strategy right now</h3><div class="lkSt"><div>';
+    if(a){
+      const t=tilesOf(a), stake=a.amount*t.n, need=stake+a.fee;
+      const rounds=a.balance>=need?1+Math.floor((a.balance-need)/(stake*0.105+a.fee)):0;
+      const by=a.executor==="permissionless"?"Run by ORE's open auto-miner bots":a.executor==="self"?"Runs its own bot":"Run by a service bot ("+short(a.executor)+")";
+      h+='<div class="recipe">'+sol(a.amount)+' SOL × '+t.label+'</div><ul><li>'+mlText(a)+'</li>'+
+        '<li>'+(rounds?'Auto-miner balance '+sol(a.balance)+' SOL, lasts about '+dur(rounds*rs/86400)+' of rounds it plays':'Auto-miner balance '+sol(a.balance)+' SOL: too low for another round, so it has stopped')+'</li>'+
+        '<li>'+(a.reload?'Reload on: SOL back goes into the balance':'Reload off: SOL back waits to be claimed')+'</li><li>'+by+'</li>'+
+        (t.style?'<li>Same as <b>'+t.style+'</b> in the planner</li>':'')+'</ul>';
+    } else {
+      const on=m.deployed.filter(x=>x>0), same=on.length&&on.every(x=>Math.abs(x-on[0])<1e-9);
+      h+='<div class="recipe">'+(on.length?(same?sol(on[0])+' SOL × '+on.length+' tiles':sol(on.reduce((s,x)=>s+x,0))+' SOL over '+on.length+' tiles'):'Nothing staked')+'</div><ul><li>No auto-miner: it deploys by hand or with its own tools</li><li>From the last round it played</li></ul>';
+    }
+    h+='</div>';
+    if(m){h+='<div><small class="note">Last round it played'+(m.roundId?' (#'+m.roundId+')':'')+'</small><div class="lkTiles">';for(let i=0;i<25;i++)h+='<div'+(m.deployed[i]>0?' class="s"':'')+'>'+(i+1)+'</div>';h+='</div></div>';}
+    h+='</div><p class="note">Read-only: one read of the chain, nothing to sign. The chain keeps lifetime totals and the current setting, not a round-by-round history, so older strategy changes can\'t be shown. SOL used leaves out bot fees. ORE value uses today\'s price.</p>';
+    out.innerHTML=h;
+  }
+  async function look(addr,push){
+    if(!ADDR.test(addr)&&!NAME.test(addr)){out.innerHTML='<p class="lkMsg">That doesn\'t look like a wallet address or a name like toly.sol.</p>';return;}
+    out.innerHTML='<p class="lkMsg note">Reading the chain…</p>';
+    try{
+      let tk=null;try{const ss=JSON.parse(localStorage.getItem("dojo_session")||"null");if(ss&&ss.token&&(!ss.exp||ss.exp>Date.now()))tk=ss.token;}catch(e){}
+      const r=await fetch("/api/wizard?miner="+encodeURIComponent(addr),{headers:tk?{authorization:"Bearer "+tk}:{}});
+      if(r.status===402){out.innerHTML='<p class="lkMsg">Looking up a miner is part of the <b>Dojo Pass</b> (0.1 ORE / 30 days). <a href="/stats/">Get it or sign in on the Stats page</a>, then come back.</p>';return;}
+      if(r.status===429){out.innerHTML='<p class="lkMsg">Too many lookups for now. Try again in a minute.</p>';return;}
+      const j=await r.json();
+      if(j.noName){out.innerHTML='<p class="lkMsg">No wallet found for <b>'+j.noName+'</b>.</p>';return;}
+      if(j.bad||!j.lookup){out.innerHTML='<p class="lkMsg">'+(j.failed?'The chain didn\'t answer. Try again in a moment.':'That doesn\'t look like a Solana wallet address.')+'</p>';return;}
+      last=j.lookup;draw();
+      if(push)try{history.replaceState(null,"",location.pathname+"?miner="+addr);}catch(e){}
+    }catch(e){out.innerHTML='<p class="lkMsg">The chain didn\'t answer. Try again in a moment.</p>';}
+  }
+  $("lkForm").addEventListener("submit",e=>{e.preventDefault();look($("lkAddr").value.trim(),true);});
+  setInterval(()=>{if(last&&!document.hidden)draw();},20000);   // live price / cost / round length arrive after load
+  const q=new URLSearchParams(location.search).get("miner");
+  if(q){$("lkAddr").value=q;look(q.trim(),false).then(()=>$("lookup").scrollIntoView({block:"start"}));}
 })();
 </script>
 </body>

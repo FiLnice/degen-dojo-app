@@ -200,11 +200,12 @@ export default async (request) => {
       status: "pending", createdAt: Date.now(),
       ...(coinClaim ? { flag: `same signature was also filed as a coin purchase by ${String(coinClaim.buyer || "?").slice(0, 8)}…` } : {}),
     };
-    // Replay guard first, then the record. onlyIfNew makes the claim atomic on runtimes that support
-    // conditional writes (two simultaneous submits of one sig → the loser gets 409); older runtimes
-    // ignore the option and fall back to the read-check above.
+    // Replay guard first, then the record. onlyIfNew makes the claim atomic (two simultaneous submits of one
+    // sig → the loser gets 409). FAIL CLOSED (security review 12-01, F1): only an explicit modified === true
+    // counts, so an @netlify/blobs version that ignores onlyIfNew (8.x returns nothing) refuses instead of
+    // letting both through. The deploy vendors 10.7.13 (build-store-deploy.mjs), which returns { modified }.
     const claim = await s.set(`sig:${b.paymentSig}`, id, { onlyIfNew: true });
-    if (claim && claim.modified === false) return json({ error: "That payment was already used." }, 409);
+    if (!claim || claim.modified !== true) return json({ error: "That payment was already used." }, 409);
     await s.setJSON(`req:${id}`, rec);
     return json({ id, status: "pending" });
   } catch (e) {

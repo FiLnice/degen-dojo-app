@@ -23,7 +23,7 @@ const SITE_LIVE = "https://degendojo.xyz";
 // "site:/x" = the main site). Same list as MENU in bulkitor/scripts/dd-v2nav.mjs and site-v2/v2.js.
 const MENU: [string, string, string, [string, string][]][] = [
   ["fighters", "Fighters", "site:/traits", [["Trait Explorer", "site:/traits"], ["Ranking", "site:/rank/"], ["Dojo Tower", "site:/tower/"], ["My Degens", "site:/my-degens"]]],
-  ["cards", "Cards", "site:/cards/playing-cards/", [["Playing Cards", "site:/cards/playing-cards/"], ["Stat Game", "site:/cards/stat-game/"]]],
+  ["cards", "Cards", "site:/cards/playing-cards/", [["Playing Cards", "site:/cards/playing-cards/"], ["Stat Game", "site:/cards/stat-game/"], ["All 420 cards", "site:/cards/all/"]]],
   ["games", "Games", "site:/lab/#play", [["Dojo Flip", "site:/dojo-flip/"], ["Degen Duel", "site:/play/degen-duel"], ["Teto Wars", "/play/teto-wars/"]]],
   ["market", "Marketplace", "/market", [["Browse", "/market"], ["List an NFT", "/list/"], ["JPEG Dojo", "/jpeg-dojo/"], ["Burn & Claim", "/sweep"]]],
   ["ore", "ORE DOJO", "https://oredojo.com/", [["Mine ORE", "https://oredojo.com/"], ["Stats", "https://oredojo.com/stats/"], ["Reserve", "/reserve"]]],

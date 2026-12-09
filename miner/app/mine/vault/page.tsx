@@ -168,7 +168,7 @@ export default function VaultPage() {
                     value={uStr}
                     onChange={(e) => onAmount(e.target.value.replace(/[^\d.]/g, ""))}
                     inputMode="decimal"
-                    placeholder={unrefined.toFixed(4)}
+                    placeholder={ore(cU).toFixed(4) /* owner 12-04: follows the share picked (was always the whole vault) */}
                     className="w-full min-w-0 bg-transparent text-right text-sm font-semibold tabular-nums text-stone-100 outline-none sm:text-base"
                   />
                   <span className="text-[11px] text-stone-400 sm:text-xs">uORE</span>
@@ -179,7 +179,7 @@ export default function VaultPage() {
                     value={kStr}
                     onChange={(e) => onKeep(e.target.value.replace(/[^\d.]/g, ""))}
                     inputMode="decimal"
-                    placeholder="0.0000"
+                    placeholder={Math.max(0, unrefined - ore(cU)).toFixed(4) /* owner 12-04: what stays (was always 0) */}
                     className="w-full min-w-0 bg-transparent text-right text-sm font-semibold tabular-nums text-stone-100 outline-none sm:text-base"
                   />
                   <span className="text-[11px] text-stone-400 sm:text-xs">uORE</span>

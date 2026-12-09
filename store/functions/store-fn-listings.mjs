@@ -26,10 +26,14 @@ export default async (request) => {
   const symbol = url.searchParams.get("symbol") || "";
   const limit = Math.min(40, Math.max(1, Number(url.searchParams.get("limit")) || 24));
   const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
+  // ?lite=1 (12-02, the site's /cards/all/ page): mint + price only, no DAS lookup (saves Helius credits; the page
+  // already knows its 420 cards). Only for the Degen Dojo symbol; cached like the full feed.
+  const lite = url.searchParams.get("lite") === "1";
   const key = process.env.MAGICEDEN_API_KEY;   // optional — the public listings endpoint works keyless (a key just raises the rate limit)
   if (!SYM.test(symbol)) return json({ error: "bad symbol" }, 400);
+  if (lite && symbol !== DD_SYMBOL) return json({ error: "lite is for degendojonft only" }, 400);
 
-  const ck = symbol + ":" + offset + ":" + limit;   // page-aware cache key (load-more pages cache separately)
+  const ck = symbol + ":" + offset + ":" + limit + (lite ? ":lite" : "");   // page-aware cache key (load-more pages cache separately)
   const hit = CACHE.get(ck);
   if (hit && Date.now() - hit.at < TTL) return json({ symbol, items: hit.items, cached: true });
 
@@ -47,7 +51,8 @@ export default async (request) => {
 
   // Enrich with image/name/traits from Helius DAS (same source the snapshot build uses).
   // ME's /listings omits token metadata, so without this live cards would be imageless.
-  const RPC = process.env.SOLANA_RPC;
+  const RPC = lite ? "" : process.env.SOLANA_RPC;
+  if (lite) items = items.map(({ mint, price }) => ({ mint, price }));
   if (RPC && items.length) {
     try {
       const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" },

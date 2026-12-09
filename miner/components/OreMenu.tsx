@@ -7,7 +7,7 @@ import { OreLogo, ORE_FONT, ORE_FONT_CSS } from "./OreLogo";
 // bulkitor/scripts/dd-v2nav.mjs (the static pages' bar).
 const MENU: ([string, string, string] | 0)[] = [
   ["Mine", "/", "home"], ["Full board", "/mine", "all 25 tiles"], ["Vault", "/mine/vault", "your uORE"], ["Lock ORE", "/mine/lock", "ORE or stORE until a date"], 0,
-  ["ORE Wizard", "/orewizard/", "try settings"], ["Stats", "/stats/", "Solos, Splits, Motherlode"], 0,
+  ["ORE Wizard", "/orewizard/", "try settings"], ["Stats", "/stats/", "Solos, Splits, Motherlode"], ["GRIDLAND", "/gridland/", "fly to the winning tile"], 0,
   ["More", "/tools/", "other ORE tools ›"],
 ];
 

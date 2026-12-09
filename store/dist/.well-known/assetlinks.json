@@ -5,6 +5,30 @@
     ],
     "target": {
       "namespace": "android_app",
+      "package_name": "xyz.degendojo.app",
+      "sha256_cert_fingerprints": [
+        "68:33:08:E8:A2:2F:47:E4:E5:80:78:72:3A:8D:2C:B2:16:92:70:3F:6B:9B:22:62:8C:21:ED:2D:11:EB:AE:51"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.oredojo.app",
+      "sha256_cert_fingerprints": [
+        "F0:99:43:56:24:E1:80:39:90:3B:83:90:D8:22:98:05:3F:09:2E:D2:E0:BA:0D:73:DA:4A:E6:23:3B:64:FB:D9"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
       "package_name": "xyz.degendojo.store.twa",
       "sha256_cert_fingerprints": [
         "CD:AB:6B:91:43:8F:74:D1:98:79:CB:56:97:D6:44:3D:FD:A2:6E:B0:62:63:8F:A4:62:44:5E:D5:79:98:26:9A"

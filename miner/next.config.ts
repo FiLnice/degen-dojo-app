@@ -14,8 +14,10 @@ const nextConfig: NextConfig = {
     root: process.cwd(), // __dirname is undefined when Next compiles this config as ESM
   },
   images: {
-    // Static export has no image optimizer — serve the artwork as-is.
-    unoptimized: EXPORT,
+    // Serve the artwork as-is, ALWAYS (security review 12-01, F2): Next's image optimizer is where the
+    // RCE/SSRF advisories live, and with any-host art it would fetch arbitrary URLs. The live site is the
+    // static export anyway (no optimizer); this keeps any server deploy of this repo the same.
+    unoptimized: true,
     // Allow remote NFT artwork from arbitrary gateways (IPFS/Arweave/etc.).
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },

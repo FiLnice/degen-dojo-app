@@ -20,12 +20,23 @@ const bump = (o, k, by = 1) => { if (!k) return; if (!(k in o) && Object.keys(o)
 const device = (ua) => (/seeker|saga/i.test(ua) ? "seeker" : /android|iphone|ipad|mobile/i.test(ua) ? "mobile" : "desktop");
 const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
 
+// Shared wrong-password cap (12-02 review): the per-IP limit lives in each warm instance, so a guesser rotating IPs
+// could keep trying. After 30 wrong passwords in one hour this page locks for everyone until the hour ends.
+async function adminGate(request, name, ...envNames) {
+  const fs = getStore({ name: "admin-fails", consistency: "strong" }), k = name + ":" + new Date().toISOString().slice(0, 13);
+  const n = Number(await fs.get(k).catch(() => 0)) || 0;
+  if (n >= 30) return json({ error: "too many wrong passwords this hour, try again later" }, 429);
+  if (adminRequestOk(request, ...envNames)) return null;
+  await fs.set(k, String(n + 1)).catch(() => {});
+  return json({ error: "forbidden" }, 403);
+}
+
 export default async (request) => {
   const url = new URL(request.url);
   if (url.pathname === "/api/visits") {
     if (request.method !== "GET") return json({ error: "GET only" }, 405);
     const slow = limited(request, "visits-get", 10); if (slow) return slow; // owner 11-30: short PIN, so few tries per minute
-    if (!adminRequestOk(request, "VISITS_PASSWORD", "ADMIN_KEY")) return json({ error: "forbidden" }, 403);
+    const denied = await adminGate(request, "visits", "VISITS_PASSWORD", "ADMIN_KEY"); if (denied) return denied;
     const store = getStore("visits"), now = Date.now(), days = [];
     for (let i = 0; i < KEEP_DAYS; i++) {
       const d = dayOf(now - i * 86400000);

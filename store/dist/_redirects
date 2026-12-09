@@ -17,6 +17,10 @@ https://oredojo.com/  /mine/easy.html  200!
 /oresolos  /stats/  301!
 /oresolos/  /stats/  301!
 /oresolos/*  /stats/:splat  301!
+/25world  /gridland/  301!
+/world  /gridland/  301!
+/oreworld  /gridland/  301!
+/oreworld/*  /gridland/:splat  301!
 /api/rpc  /.netlify/functions/rpc  200
 /api/attr  /.netlify/functions/attr  200
 /api/preacher  /.netlify/functions/preacher  200

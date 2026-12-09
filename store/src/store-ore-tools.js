@@ -2,7 +2,8 @@
 // Both pages hold the market in read-only inputs with the same ids, so anything that reads them works on either page.
 window.OreTools = (function(){
   const $ = id => document.getElementById(id);
-  const ML_ODDS = 1/500;
+  // ORE's code says 1 in 500, but 832 real Motherlodes (rounds 11,261 to 496,499) came every 583 rounds on average (owner 12-04)
+  const ML_ODDS = 1/583;
   const MINER_FEE = 0.024;  // /mine's fee on the SOL funded, paid once when a run starts (2.4% since 2026-11-16, was 1%)
 
   // ---------- core model (pure) ----------
@@ -49,12 +50,12 @@ window.OreTools = (function(){
   const int = v => isFinite(v) ? Math.round(v).toLocaleString("en") : "—";
   const dur = d => !isFinite(d) ? "—" : d < 1/24 ? Math.round(d*1440)+" min" : d < 2 ? (d*24).toFixed(1)+" hrs" : d.toFixed(1)+" days";
 
-  // ---------- Motherlode bands (35,655 rounds, Sep–Oct 2026) ----------
+  // ---------- Motherlode bands: 51,153 rounds (35,655 Sep–Oct + 15,498 from 20 Nov–4 Dec 2026), same table as lib/oreAdvisor.ts ----------
   // share = fraction of rounds in that range; f = average pot relative to the overall average
   const BANDS = [
-    {lo:0,hi:50,share:.385,f:.920},{lo:50,hi:100,share:.232,f:.978},{lo:100,hi:150,share:.121,f:1.025},
-    {lo:150,hi:200,share:.082,f:1.100},{lo:200,hi:250,share:.061,f:1.235},{lo:250,hi:300,share:.045,f:1.353},
-    {lo:300,hi:350,share:.032,f:1.484},{lo:350,hi:400,share:.022,f:1.555},{lo:400,hi:500,share:.019,f:1.487}];
+    {lo:0,hi:50,share:.379,f:.908},{lo:50,hi:100,share:.240,f:.973},{lo:100,hi:150,share:.134,f:1.029},
+    {lo:150,hi:200,share:.083,f:1.114},{lo:200,hi:250,share:.061,f:1.246},{lo:250,hi:300,share:.043,f:1.326},
+    {lo:300,hi:350,share:.030,f:1.452},{lo:350,hi:400,share:.015,f:1.555},{lo:400,hi:500,share:.013,f:1.487}];
   const bandOf = pool => BANDS.find(b=>pool<b.hi) || BANDS[BANDS.length-1];
 
   // Average per-round results over the Motherlode ranges a cap lets you mine
@@ -70,7 +71,7 @@ window.OreTools = (function(){
       const pool = (lo + hi) / 2;
       const q = model({...p, perTile:x, soloTiles:S, splitTiles:P, tilePot:Tavg*b.f, mlPool:pool, maxMl:0});
       acc.soloP+=wb*q.soloP; acc.splitOre+=wb*q.splitOre; acc.mlOre+=wb*q.mlOre; acc.solLoss+=wb*q.solLoss;
-      acc.f+=wb*b.f; acc.mlRate+=wb*(1/500)*(q.k/25); acc.share+=wb*q.share*pool; w+=wb;
+      acc.f+=wb*b.f; acc.mlRate+=wb*ML_ODDS*(q.k/25); acc.share+=wb*q.share*pool; w+=wb;
     }
     if(!w) return {active:0,rounds:0,days:Infinity,lam:0,pSolo:0,drip:0,ml:0,total:0,mlOnYou:0,mlPayout:0,fAvg:1,perRound:x*(S+P),sol:0};
     for(const k in acc) acc[k]/=w;
@@ -81,6 +82,48 @@ window.OreTools = (function(){
       drip: rounds*acc.splitOre, ml: rounds*acc.mlOre, total: rounds*(acc.soloP+acc.splitOre+acc.mlOre),
       mlOnYou: 1-Math.pow(1-acc.mlRate, rounds), mlPayout: acc.share, fAvg: acc.f,
       perRound: x*(S+P), sol: rounds*acc.solLoss};
+  }
+
+  // ---------- owner 12-04 "as precise as possible": whole runs simulated round by round from the Motherlode NOW ----------
+  // Same engine as lib/oreAdvisor.ts simRun. Each round the Motherlode grows 0.2 and hits 1 in 583 (then 0); the run mines only
+  // inside its range; the winning tile is 1 of 25 (10 solo, 15 split); split pays your share of 1 uORE, solo pays 1 uORE to one
+  // miner picked by SOL, a Motherlode on your tile pays your share of it; the board is as busy as usual at that Motherlode size.
+  // Checked on 15,498 real rounds (20 Nov–4 Dec 2026): within ~2% of a replay of the same settings.
+  function rng32(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6d2b79f5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+  function simRun(p, x, S, P, mn, mx, sims=600, seed=7){
+    const k=S+P; if(!(x>0)||!k) return null;
+    const cost=k*(0.01*x+(24/25)*0.1*0.99*x)+p.autoFee, n=Math.floor(p.budget/cost+1e-9);
+    if(n<1) return null;
+    const Tavg=p.tilePot/bandOf(p.mlPool).f, sh=BANDS.map(b=>x/(Tavg*b.f+x));
+    const top=mx>0?mx:Infinity, pP=P/25, pS=S/25, lnq=Math.log(1-ML_ODDS);
+    if(mn>=top) return null;
+    const rnd=rng32(seed), tot=[], walls=[];
+    // averages add each round's expected uORE (no coin flips), so close settings compare without noise; the spread uses the real draws
+    let D=0,So=0,M=0,anySolo=0,anyMl=0,mlSum=0;
+    for(let s=0;s<sims;s++){
+      let m=p.mlPool, left=n, wall=0, solos=0, mlGot=0, drip=0;
+      while(left>0 && wall<3e5){
+        if(m<mn || m>=top){   // waiting: jump to the next hit, or to the range's start
+          const g=Math.max(1,Math.ceil(Math.log(1-rnd())/lnq));
+          if(m>=top){ wall+=g; m=0; continue; }
+          const need=Math.ceil((mn-m)/0.2-1e-9);
+          if(g<=need){ wall+=g; m=0; } else { wall+=need; m+=need*0.2; }
+          continue;
+        }
+        wall++; left--;
+        const hit=rnd()<ML_ODDS, b=sh[Math.min(BANDS.length-1,Math.floor(m/50))], u=rnd();
+        D+=pP*b; So+=pS*b; M+=(pP+pS)*b*ML_ODDS*m;
+        if(u<pP){ drip+=b; if(hit) mlGot+=b*m; }
+        else if(u<pP+pS){ if(rnd()<b) solos++; if(hit) mlGot+=b*m; }
+        m=hit?0:m+0.2;
+      }
+      tot.push(drip+solos+mlGot); walls.push(wall);
+      if(solos) anySolo++; if(mlGot>0){ anyMl++; mlSum+=mlGot; }
+    }
+    tot.sort((a,b)=>a-b); walls.sort((a,b)=>a-b);
+    const q=(a,t)=>a[Math.min(a.length-1,Math.floor(t*a.length))];
+    return {mean:(D+So+M)/sims, p10:q(tot,.1), p50:q(tot,.5), p90:q(tot,.9), drip:D/sims, solo:So/sims, ml:M/sims,
+      pSolo:anySolo/sims, pMl:anyMl/sims, mlIf:anyMl?mlSum/anyMl:0, days:q(walls,.5)*Math.max(30,p.roundSec)/86400, rounds:n, sol:n*cost};
   }
 
   // ---------- live market numbers ----------
@@ -117,5 +160,5 @@ window.OreTools = (function(){
     redraw=fn; pollMarket(); setInterval(pollMarket,POLL_MS);
     document.addEventListener("visibilitychange",pollMarket);   // polling stops in a hidden tab, so catch up on return
   }
-  return {$,MINER_FEE,model,capRun,pct,pctFine,ore,sol,int,dur,LIVE,readMarket,startMarket};
+  return {$,MINER_FEE,ML_ODDS,model,capRun,simRun,pct,pctFine,ore,sol,int,dur,LIVE,readMarket,startMarket};
 })();

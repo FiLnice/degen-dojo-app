@@ -272,7 +272,7 @@ export function SimScreen() {
   // on the board, the server settles: ask it whenever a round ends or its result lands
   const refreshMe = useCallback(async (p: Player) => {
     try {
-      setMe(await simApi<Me>(undefined, `me=1&id=${p.id}&secret=${encodeURIComponent(p.secret)}`));
+      setMe(await simApi<Me>({ action: "me", id: p.id, secret: p.secret }));   // POST: the secret stays out of URLs
     } catch (e) {
       if ((e as { status?: number }).status === 404) {
         try { localStorage.removeItem(ID_KEY); } catch {}

@@ -320,13 +320,16 @@ export default async (request) => {
       return json({ error: "This page is out of date. Refresh to play.", stale: true }, 409);
     // debit first (a failed play still costs the coin, like an arcade token) — atomically: the
     // write only lands if the balance is unchanged since we read it, else re-read and re-check.
-    let coins;
+    let coins, freeCoin = false;
     try {
       const { value } = await casUpdate(balances, "bal:" + wallet, (b) => {
         if (!b || !(b.coins >= 1)) throw new NoCoins(b?.coins || 0);
-        return { ...b, coins: b.coins - 1, updatedAt: Date.now() };
+        // free weekly coins are spent first and remembered on the play (12-02 review: farmed-wallet Pot guard)
+        const free = Math.min(b.free || 0, b.coins);
+        return { ...b, coins: b.coins - 1, free: Math.max(0, free - 1), lastFree: free > 0, updatedAt: Date.now() };
       });
       coins = value.coins + 1;   // balance before this debit (the reply below reports coins - 1)
+      freeCoin = !!value.lastFree;
     } catch (e) { if (e instanceof NoCoins) return json({ error: "no coins — buy some to play", coins: e.coins }, 402); throw e; }
     const playId = randomBytes(12).toString("hex");
     const seed = randomBytes(32).toString("hex");
@@ -337,7 +340,7 @@ export default async (request) => {
     const revealSeed = r.game === "flip";
     // the round this play belongs to (the one being filled now) — a finish in a later round can't carry its win there
     const round = await ticketRound();
-    const rec = { playId, wallet, game: r.game, seed, commitHash: sha256(Buffer.from(seed, "hex")), status: "open", createdAt: Date.now(), round, ...choice };
+    const rec = { playId, wallet, game: r.game, seed, commitHash: sha256(Buffer.from(seed, "hex")), status: "open", createdAt: Date.now(), round, ...(freeCoin ? { freeCoin: true } : {}), ...choice };
     let duelView = null;
     if (r.game === "duel") {
       const state = dealV3(DUEL_POOL, seed);
@@ -463,6 +466,8 @@ export default async (request) => {
           && SLAM_PLAY_GAMES.every((k) => c.games[k] && c.games[k].plays > 0)) {
         c.grandSlam = true; c.slamPlayId = rec.playId; c.tickets += GRAND_SLAM * mult;
       }
+      // tickets won with a free weekly coin are counted apart: a winner holding ONLY those is held at payout review
+      if (rec.freeCoin) c.freeTickets = (c.freeTickets || 0) + base + (c.slamPlayId === rec.playId ? GRAND_SLAM * mult : 0);
       c.playIds = pushId(c.playIds, rec.playId, PLAY_IDS_MAX);
       c.holder = mult > 1;
       c.updatedAt = Date.now();
@@ -524,12 +529,14 @@ export default async (request) => {
     const got = await freeSlot("", round, nextAt, "coin");
     if (got.res) return got.res;
     const via = got.via;
-    // 4) credit (idempotent per round) — balance only: no Pot share, no preacher cut, no tickets
+    // 4) credit (idempotent per round) — balance only: no Pot share, no preacher cut, no tickets.
+    //    An age-checked free coin is marked `free` (spent first, its tickets counted apart — farmed old wallets
+    //    can pass the age check, 12-02 review). A Seeker's free coin is tied to its Genesis Token, so it isn't.
     const id = "free:" + round;
     const { value: bal } = await casUpdate(balances, "bal:" + wallet, (b) => {
       const v = b || { coins: 0 };
       if ((v.applied || []).includes(id)) return undefined;
-      return { ...v, coins: (v.coins || 0) + FREE_COINS, applied: pushId(v.applied, id, 50), updatedAt: Date.now() };
+      return { ...v, coins: (v.coins || 0) + FREE_COINS, ...(via === "age" ? { free: (v.free || 0) + FREE_COINS } : {}), applied: pushId(v.applied, id, 50), updatedAt: Date.now() };
     });
     return json({ ok: true, claimed: FREE_COINS, coins: bal.coins, via, round, nextAt });
   }

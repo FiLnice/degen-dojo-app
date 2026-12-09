@@ -88,4 +88,5 @@ export default async (request) => {
   }
 };
 
-export const config = { path: "/api/jpeg" };
+// Netlify platform rate limit (global per IP, unlike the in-memory one): the store's 2nd code-defined rule (12-02 review)
+export const config = { path: "/api/jpeg", rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ["ip", "domain"] } };

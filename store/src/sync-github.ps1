@@ -25,7 +25,9 @@ foreach ($n in ($names | Sort-Object -Unique)) {
 "store/src: $src files · store/functions: $fn files · not found (skipped): $($missing -join ', ')"
 
 # built store
-robocopy "$scr\store-deploy" "$repo\store\dist" /MIR /XD node_modules /NFL /NDL /NJH /NJS /NP | Out-Null
+# owner 12-09 Dojo Pass: the stats history is PAID data baked into these two functions, never publish it
+robocopy "$scr\store-deploy" "$repo\store\dist" /MIR /XD node_modules /XF stats-hist-w.mjs stats-hist-cal.mjs /NFL /NDL /NJH /NJS /NP | Out-Null
+foreach ($f in "stats-hist-w.mjs", "stats-hist-cal.mjs") { $q = Join-Path "$repo\store\dist\netlify\functions" $f; if (Test-Path $q) { throw "paid history file in the mirror: $q" } }
 "store/dist mirrored (robocopy exit $LASTEXITCODE; < 8 = ok)"
 
 # MWA bundle sources

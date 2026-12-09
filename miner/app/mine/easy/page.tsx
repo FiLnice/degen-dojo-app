@@ -35,10 +35,13 @@ import {
   type OreRound,
 } from "@/lib/ore";
 import { TIP_WALLET, DEGENS_URL, DEGENS_INLINE_JSON } from "@/lib/config";
-import { recordTip, dojoFeeIxs, dojoFeeOf } from "@/lib/minerTip";
+import { recordTip, dojoFeeIxs, dojoFeeOf, feePctNow } from "@/lib/minerTip";
+import { useDojoPass } from "@/lib/dojoPass";
+import { bestFor } from "@/lib/oreAdvisor";
 import { estimateRun, fmtEst, fmtOdds, fmtMotherlode, PRESETS, STRATEGIES, SOLO_TILES, NO_MOTHERLODE_LIMIT } from "@/lib/mineEstimate";
 import { finalOf, settle, averageRound, BOT_FEE, ML_GROWTH, type FinalRound } from "@/lib/paperSim";
 import { soloTiles, firstSquares, firstRoundId } from "@/lib/oreMask";
+import { AUTOMATION_BYTES, MINER_BYTES, CHECKPOINT_FEE, TX_ALLOWANCE, SAFETY, rentFallback } from "@/lib/burnMine";
 
 type GridDegen = { name: string; image: string; mint?: string };
 type Mode = "solo" | "split" | "both" | "motherlode" | "nonstop" | "solomother";
@@ -89,6 +92,14 @@ const FRAME_BOX = "relative grid h-[200px] w-[200px] flex-none place-items-cente
 // the once-a-second updates; going back to full red at a new round is instant.
 // owner 11-26: the wallet's SOL above the MINE field, short (1.6, 0.25, 0.012)
 const fmtSolShort = (v: number) => (v >= 10 ? v.toFixed(1) : v >= 1 ? (Math.floor(v * 100) / 100).toString() : v >= 0.01 ? (Math.floor(v * 1000) / 1000).toString() : v.toFixed(4));
+// owner 12-03: "in about 1 day" under the MINE box's number (waits while the Motherlode is too big included)
+const fmtAbout = (s: number) => {
+  if (s < 3600) return `about ${Math.max(1, Math.round(s / 60))} min`;
+  const h = s / 3600;
+  if (h < 36) return `about ${Math.round(h)} ${Math.round(h) === 1 ? "hour" : "hours"}`;
+  const d = h / 24;
+  return `about ${d < 3 ? Math.round(d * 2) / 2 : Math.round(d)} days`;
+};
 const fmtPer = (v: number) => (v < 0.01 ? v.toFixed(4) : v.toFixed(3));
 const FRAME_SWEEP_CSS = "@property --ddp{syntax:'<number>';inherits:false;initial-value:1}";
 // owner 11-30 slideshow: each slide is a 290px column (box + caption), scaled; the pills say these names
@@ -344,11 +355,12 @@ function LiveBox({
                               ? "z-10 ring-2 ring-amber-400 shadow-[0_0_22px_rgba(251,191,36,0.55)]"
                               : "z-10 ring-2 ring-sky-400 shadow-[0_0_22px_rgba(56,189,248,0.55)]"
                             : yours
-                              ? "ring-2 ring-yellow-300"
+                              // owner 12-04: your tiles take their own colour, blue on a split tile, yellow on a solo
+                              ? solo ? "ring-2 ring-yellow-300" : "ring-2 ring-sky-400"
                               : "ring-stone-800"
                         }`}
                       >
-                        {yours && <span className="absolute right-1 top-0.5 z-[2] text-[clamp(6.5px,1.9cqw,10px)] font-bold tabular-nums text-yellow-200">YOU ◎{fmtPer(mine!.per)}</span>}
+                        {yours && <span className={`absolute right-1 top-0.5 z-[2] text-[clamp(6.5px,1.9cqw,10px)] font-bold tabular-nums ${solo ? "text-yellow-200" : "text-sky-200"}`}>YOU ◎{fmtPer(mine!.per)}</span>}
                         {won && winnerSolo && (
                           <span
                             className="pointer-events-none absolute inset-[-35%] animate-[spin_9s_linear_infinite] opacity-45 mix-blend-screen"
@@ -537,6 +549,8 @@ function LiveBox({
       </FrameO>
       {/* owner 11-24: "Open the GRiD" under the box (like "Open the Vault"), the round number lives in the big GRiD */}
       <p className="mt-1.5 h-5 text-center text-[12px] font-bold text-amber-300 lg:mt-4">
+        {/* owner 12-03 (Discord: newcomers don't get the GRiD): one line of what it is */}
+        <span className="font-semibold text-stone-400">{mine ? "Your tiles have a border" : "1 of 25 tiles wins each minute"} · </span>
         <button type="button" onClick={() => setBig(true)} className="hover:text-amber-200">Open</button>
       </p>
       <style>{`@keyframes ddgrow{from{transform:scale(.3)}to{transform:none}}@keyframes ddspin{to{transform:rotate(360deg)}}@keyframes ddglowk{0%,100%{box-shadow:0 0 8px 1px rgba(253,224,71,.55)}50%{box-shadow:0 0 22px 7px rgba(253,224,71,.95)}}.ddglow{animation:ddglowk 1.4s ease-in-out infinite}@keyframes ddflg{0%,100%{opacity:1;filter:drop-shadow(0 0 5px rgba(253,224,71,1))}50%{opacity:.2;filter:none}}@keyframes ddflb{0%,100%{opacity:1;filter:drop-shadow(0 0 5px rgba(125,211,252,1))}50%{opacity:.2;filter:none}}.ddflash-g,.ddflash-b{display:grid;place-items:center;animation:ddflg .8s ease-in-out infinite}.ddflash-b{animation-name:ddflb}@keyframes ddgemk{0%,100%{filter:drop-shadow(0 0 6px rgba(253,224,71,.55))}50%{filter:drop-shadow(0 0 18px rgba(253,224,71,1))}}.ddgemglow{animation:ddgemk 1.4s ease-in-out infinite}.ddsun{background:repeating-conic-gradient(rgba(253,224,71,.8) 0 9deg,transparent 9deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:ddspin 5s linear infinite}`}</style>
@@ -546,6 +560,7 @@ function LiveBox({
 
 export default function EasyMinePage() {
   const { publicKey, connected, embedded, select, disconnect } = useWallet();
+  useDojoPass(publicKey?.toBase58() ?? null, true);   // owner 12-09: Dojo Pass holders mine at 1.2% (re-renders when known)
   const { round, prevRound, slotMs, miner, automation, walletReady, motherlode, balance, connection, refresh, phase, secondsLeft, board } = useOreGame();
   const { busy, submit } = useOreSubmit(connection, refresh);
 
@@ -692,25 +707,44 @@ export default function EasyMinePage() {
   const est = estFor(mode, deposit);
   // owner 11-30 "the box below should be open by default": with no amount yet the estimate boxes still show (dashes), sized for 1 SOL
   const estV = est ?? estFor(mode, 1e9);
-  // owner 11-26: the Simple way = the MINE box itself: type the SOL, see the uORE, tap MiNE. Always Split only, 0.0004 a tile
-  const simpleEst = estimateRun({
-    typicalBoard: true,
-    depositLamports: deposit,
-    perTileLamports: PER_TILE,
-    tiles: boardTiles,
-    motherlodeOre,
-    soloTiles: PLAN.split.solo,
-    splitTiles: PLAN.split.split,
-    minMotherlode: PLAN.split.min,
-    maxMotherlode: PLAN.split.max,
-    slotMs,
-  });
+  // owner 11-26: the Simple way = the MINE box itself: type the SOL, see the uORE, tap MiNE.
+  // owner 12-03 "how it calculates what is the best amount of sol per tile to get the more uORE possible taking into
+  // consideration all factors": the box mines the ORE Advisor's best pick for this SOL (lib/oreAdvisor.ts, same maths as
+  // /orewizard/): every SOL a tile × split / all 25 / solo × Motherlode range, done within about a day, most uORE on average.
+  // Before the board loads (or if nothing fits) it falls back to the old Split only at 0.0004 a tile.
+  const boardSum = boardTiles.reduce((a, b) => a + b, 0n);
+  const simpleBest = useMemo(() => {
+    if (amount < 0.05 || boardTiles.length !== SQUARES || boardSum <= 0n) return null;
+    return bestFor({
+      budget: amount,
+      tilePot: Number(boardSum) / SQUARES / LAMPORTS_PER_SOL,
+      mlPool: motherlodeOre,
+      roundSec: secPerRound,
+      autoFee: Number(EXECUTOR_FEE_LAMPORTS) / LAMPORTS_PER_SOL,
+    }, 1, [[0, 120], [0, 140]]); // owner 12-04: mine from 0 up to 120 or 140, never a 100-200 style wait
+  // the board only matters by its total; the Motherlode by whole ORE (it grows 0.2 a round)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [amount, boardSum, Math.floor(motherlodeOre), Math.round(secPerRound)]);
+  const simplePlan: Plan = simpleBest
+    ? { label: "Best pick", solo: simpleBest.S, split: simpleBest.P, min: simpleBest.mn, max: simpleBest.mx > 0 ? simpleBest.mx : NO_MOTHERLODE_LIMIT, blurb: "" }
+    : PLAN.split;
+  const simplePer = simpleBest ? Math.round(simpleBest.x * LAMPORTS_PER_SOL) : PER_TILE;
+  const simpleSet = simpleBest
+    ? `${simpleBest.x} × ${simpleBest.S && simpleBest.P ? "all 25" : simpleBest.P ? "15 split" : "10 solo"} · ${simpleBest.mn > 0 ? (simpleBest.mx > 0 ? `ML ${simpleBest.mn}-${simpleBest.mx}` : `ML ${simpleBest.mn}+`) : simpleBest.mx > 0 ? `ML ≤${simpleBest.mx}` : "any ML"}`
+    : "best pick";
   const hasAmt = amount >= 0.05;
   const dash = (v: string) => (hasAmt ? v : "—");
 
   const realWalletSol = balance != null ? sol(balance) : null;
   const walletSol = practice ? paper.wallet : realWalletSol;
-  const walletShort = walletSol != null && total > walletSol + 1e-9;
+  // owner 12-03 "why doesn't the miner work?": 2.2 of 2.254 SOL + the 2.4% fee left too little for the new auto-miner +
+  // miner accounts and the wallet's own rent minimum → InsufficientFundsForRent (account 0 = the wallet). Keep that back.
+  const keepLamports = practice ? 0
+    : (automation ? 0 : rentFallback(AUTOMATION_BYTES)) + (miner ? 0 : rentFallback(MINER_BYTES) + CHECKPOINT_FEE)
+      + 890_880 /* a wallet's rent-exempt minimum */ + TX_ALLOWANCE + SAFETY;
+  const keepSol = keepLamports / LAMPORTS_PER_SOL;
+  const spendSol = walletSol != null ? Math.max(0, walletSol - keepSol) : null;   // what MiNE may use (deposit + 2.4%)
+  const walletShort = spendSol != null && total > spendSol + 1e-9;
   const run = practice ? paper.run : null;
   const mining = practice ? !!run : !!automation?.active;
   // right after MINE confirms, the board may not show the autopilot until the next poll: go dark straight away (no red),
@@ -992,8 +1026,8 @@ export default function EasyMinePage() {
   const you = !mining || !lastMine ? null : lastMine.kind === "solo" ? "SOLO! You took +1 uORE" : `You +${lastMine.got.toFixed(4)} uORE`;
 
   async function onMine(simple = false) {
-    // the Simple box always mines Split only at 0.0004 a tile, whatever the popup was last set to
-    const P = simple ? PLAN.split : plan, per = simple ? PER_TILE : perTile, tiles = P.solo + P.split;
+    // owner 12-03: the Simple box mines the Advisor's best pick for this SOL (simplePlan / simplePer), whatever the popup was last set to
+    const P = simple ? simplePlan : plan, per = simple ? simplePer : perTile, tiles = P.solo + P.split;
     if (practice) {
       if (walletShort) return;
       setPaper((p) => ({
@@ -1209,7 +1243,18 @@ export default function EasyMinePage() {
     fit();
     const late = setTimeout(fit, 800);
     window.addEventListener("resize", fit);
-    return () => { clearTimeout(late); window.removeEventListener("resize", fit); };
+    // owner 12-04 (the tabs covered the "Set:" line again): measure again whenever a box's content changes height (the
+    // VAULT line, a run ending, a wallet loading). The slides are scaled with transform, which doesn't change offsetHeight,
+    // so fitting never re-triggers this by itself.
+    let lastH = 0, raf = 0;
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      const g = stackRef.current;
+      const h = g ? Math.max(0, ...[...g.querySelectorAll<HTMLElement>("[data-slide]")].map((c) => c.offsetHeight)) : 0;
+      if (h === lastH) return;
+      lastH = h; cancelAnimationFrame(raf); raf = requestAnimationFrame(fit);
+    });
+    stackRef.current?.querySelectorAll<HTMLElement>("[data-slide]").forEach((c) => ro?.observe(c));
+    return () => { clearTimeout(late); cancelAnimationFrame(raf); ro?.disconnect(); window.removeEventListener("resize", fit); };
   }, [mounted, mining, practice, connected]);
   // ← → move the slides (not while typing or while a popup is open)
   useEffect(() => {
@@ -1289,14 +1334,23 @@ export default function EasyMinePage() {
             {/* owner 11-30 (option 2, after a Seeker review "requires SOL from the very first step"): what the SOL is for, and Practice
                 for anyone without SOL. No "earn". */}
             <div className="-mt-1 text-center text-[14px] font-bold leading-[1.45] tracking-[.01em] lg:-mt-2">
-              <b className="text-white">Add SOL</b> <span className="text-[#c9a25a]">→</span> <b className="text-white">mine ORE</b> <span className="text-[#c9a25a]">→</span> <b className="text-[#ffd56a]">get uORE</b>
-              {!practice && (
-                <span className="block text-[12px] font-semibold text-stone-400 lg:ml-3 lg:inline">
-                  No SOL? Try{" "}
-                  <button type="button" onClick={togglePractice} className="font-semibold text-stone-200 underline underline-offset-2 hover:text-white">Practice</button>{" "}
-                  free, nothing is sent.
-                </span>
-              )}
+              {/* owner 12-03 (Discord: newcomers want to know what they get in 3 seconds): the three steps are numbered */}
+              <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+                {(["Add SOL", "Tap MiNE", "get uORE"] as const).map((s, i) => (
+                  <span key={s} className="inline-flex items-center gap-1.5">
+                    {i > 0 && <span aria-hidden="true" className="text-[#c9a25a]">→</span>}
+                    <span aria-hidden="true" className="grid size-[18px] place-items-center rounded-full bg-[#c9a25a] text-[11px] font-extrabold leading-none text-stone-950">{i + 1}</span>
+                    <b className={i === 2 ? "text-[#ffd56a]" : "text-white"}>{s}</b>
+                  </span>
+                ))}
+              </span>
+              {/* owner 12-04 "the practice box should not resize": the line keeps its space in Practice (hidden, not removed), so the boxes
+                  below never move or change size when you switch */}
+              <span aria-hidden={practice || undefined} className={`mt-0.5 block text-center text-[12px] font-semibold text-stone-400 ${practice ? "invisible" : ""}`}>{/* owner 12-04: on its own line under the 1 2 3 steps, centred (computers too) */}
+                No SOL? Try{" "}
+                <button type="button" tabIndex={practice ? -1 : undefined} onClick={togglePractice} className="font-semibold text-stone-200 underline underline-offset-2 hover:text-white">Practice</button>{" "}
+                free, nothing is sent.
+              </span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {/* owner 11-24: Practice | Connect is one toggle (paper mode or your real wallet), Practice red when on, Connect gold; oredojo.com has no store menu,
@@ -1305,8 +1359,8 @@ export default function EasyMinePage() {
                 {/* owner 12-01 "the button should change from MiNE to PAUSED and when MiNiNG to show green… PAUSED should be red / yellow
                     fonts… when in practice mode also green": the side you are on shows the state (green = mining, red + yellow = paused),
                     so the separate ● Paused / ● Mining chip is gone here */}
-                <button type="button" aria-pressed={practice} onClick={practice ? undefined : togglePractice} className={`rounded-full px-3.5 py-1 transition ${practice ? (mining ? (paused ? "bg-[#d0141f] text-[#ffd56a]" : "bg-emerald-500 text-stone-950") : "bg-[#d0141f] text-white") : "text-stone-300 hover:text-stone-100"}`}>
-                  {practice && mining && paused ? "PAUSED" : "Practice"}
+                <button type="button" aria-pressed={practice} onClick={practice ? undefined : togglePractice} className={`rounded-full px-3.5 py-1 transition ${practice ? (mining ? (paused ? "bg-[#d0141f] text-[#ffd56a]" : "bg-emerald-500 text-stone-950") : "bg-[#e2b856] text-stone-950") : "text-[#e2b856] hover:brightness-110"}`}>
+                  {practice && mining && paused ? "PAUSED" : "Practice"}{/* owner 12-04: gold text when off, gold when picked, green while practice-mining (was red) */}
                 </button>
                 <button
                   type="button"
@@ -1420,8 +1474,8 @@ export default function EasyMinePage() {
                     // owner 11-26: top up INSIDE the box (not under it): wallet balance + type how much, same plan
                     (() => {
                       const add = parseFloat(topStr) || 0;
-                      const maxAdd = walletSol != null ? Math.max(0, Math.floor(((walletSol - (practice ? 0 : 0.002)) / 1.024) * 1e4) / 1e4) : 0;
-                      const tooMuch = walletSol != null && add * 1.024 > walletSol;
+                      const maxAdd = spendSol != null ? Math.max(0, Math.floor((spendSol / 1.024) * 1e4) / 1e4) : 0;
+                      const tooMuch = spendSol != null && add * 1.024 > spendSol;
                       return (
                         <div className="relative flex w-full flex-col items-center px-4 text-center">
                           <button type="button" onClick={() => setShowTopUp(false)} aria-label="Close top up" className="absolute -top-2 right-3 text-[15px] leading-none text-stone-500 hover:text-stone-200">×</button>
@@ -1449,7 +1503,7 @@ export default function EasyMinePage() {
                             ))}
                           </div>
                           <span className={`mt-1 block text-[10px] ${tooMuch ? "text-red-400" : "text-stone-500"}`}>
-                            {tooMuch ? "More than your wallet has" : add > 0 ? `~${fmtHours(roundsFor(Math.round(add * LAMPORTS_PER_SOL)) * secPerRound)} more · incl. 2.4% fee` : "same plan, runs longer"}
+                            {tooMuch ? "More than your wallet has" : add > 0 ? `~${fmtHours(roundsFor(Math.round(add * LAMPORTS_PER_SOL)) * secPerRound)} more · incl. ${feePctNow()}% fee` : "same plan, runs longer"}
                           </span>
                           <button
                             type="button"
@@ -1537,14 +1591,14 @@ export default function EasyMinePage() {
                           key={a}
                           type="button"
                           onClick={() => onKeepMining(a)}
-                          disabled={!!busy || (walletSol != null && a * 1.024 > walletSol)}
+                          disabled={!!busy || (spendSol != null && a * 1.024 > spendSol)}
                           className="rounded-lg border border-[#c9a25a]/70 bg-[#1a1410] py-1.5 text-[11.5px] font-bold text-amber-200 transition hover:bg-[#2a1f12] disabled:opacity-40"
                         >
                           {busy === "Keep mining" ? <Loader2 className="mx-auto size-3.5 animate-spin" /> : `+${a}`}
                         </button>
                       ))}
                     </div>
-                    <span className="mt-1.5 block text-[9.5px] text-stone-500">{practice ? "paper SOL" : "SOL · includes the 2.4% fee"}</span>
+                    <span className="mt-1.5 block text-[9.5px] text-stone-500">{practice ? "paper SOL" : `SOL · includes the ${feePctNow()}% fee`}</span>
                   </div>
                 </div>
                 </FrameO>
@@ -1561,7 +1615,7 @@ export default function EasyMinePage() {
                   <div className="flex w-[168px] max-w-full flex-col items-center" style={{ zoom: 1.12 }}>{/* owner 11-30: the info fills the box (1.12x) */}
                     {/* owner 11-26: what they can mine with, right above the field */}
                     <span className="mb-1 text-[10.5px] font-semibold text-stone-400">
-                      Available <b className="text-stone-100 tabular-nums">{walletSol != null ? fmtSolShort(walletSol) : "—"}</b> {practice ? "paper SOL" : "SOL"}
+                      Available <b className="text-stone-100 tabular-nums">{spendSol != null ? fmtSolShort(Math.floor((spendSol / 1.024) * 1e3) / 1e3) : "—"}</b> {practice ? "paper SOL" : "SOL"}
                     </span>
                     <label htmlFor="simple-sol" onClick={(e) => e.stopPropagation()} className="relative flex w-full cursor-text items-center rounded-xl border border-[#c9a25a]/70 bg-black/40 py-1 focus-within:border-amber-300">
                       <span className="pointer-events-none absolute left-2.5 text-[10px] font-bold uppercase tracking-[.16em] text-amber-300/90">Add</span>
@@ -1582,12 +1636,18 @@ export default function EasyMinePage() {
                       />
                       <span className="pointer-events-none absolute right-2.5 text-[12px] font-semibold text-stone-400">SOL</span>
                     </label>
-                    <span className="mt-2 text-[10px] font-semibold uppercase tracking-[.14em] text-stone-400">expected from mining</span>
+                    <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[.14em] text-stone-400">you get</span>
                     {/* owner 12-01 "ORE make it blue fonts" + "make 0.95 blue": the number, ORE and $ORE are sky blue (green = mining on) */}
-                    <span className={`text-[16px] font-bold leading-tight ${hasAmt ? "text-sky-300" : "text-stone-500"}`} style={DISPLAY}>{hasAmt && simpleEst ? fmt2(simpleEst.steady) : "—"} <span className="text-[11px] text-amber-300">unrefined</span> <span className="text-[11px] text-sky-300">ORE</span></span>
+                    <span className={`text-[16px] font-bold leading-tight ${hasAmt ? "text-sky-300" : "text-stone-500"}`} style={DISPLAY}>{hasAmt && simpleBest ? `~${fmt2(simpleBest.total)}` : "—"} <span className="text-[11px] text-amber-300">unrefined</span> <span className="text-[11px] text-sky-300">ORE</span></span>
+                    {/* owner 12-04: keep it simple, an approximate figure and how long it takes, no range */}
+                    <span className="text-[10.5px] font-semibold leading-tight text-stone-300">
+                      {hasAmt && simpleBest
+                        ? <>in {fmtAbout(simpleBest.days * 86400)}</>
+                        : hasAmt ? "loading the board…" : "type the SOL to see"}
+                    </span>
                     <span className="ore-yr text-[10.5px] font-semibold text-stone-400" style={{ opacity: yrFade && hasAmt ? 0 : 1, transition: "opacity .4s" }}>
-                      {yrAmt && hasAmt && simpleEst
-                        ? <>+~<b className="text-amber-300">{fmt2((simpleEst.steady * uoreApr) / 100)}</b> <span className="text-sky-300">$ORE</span> a year</>
+                      {yrAmt && hasAmt && simpleBest
+                        ? <>+~<b className="text-amber-300">{fmt2((simpleBest.total * uoreApr) / 100)}</b> <span className="text-sky-300">$ORE</span> a year</>
                         : <>+~{uoreApr}% <span className="text-sky-300">$ORE</span> per year</>}
                     </span>
                     <button
@@ -1620,11 +1680,41 @@ export default function EasyMinePage() {
                 </button>
               </FrameO>
               )}
+              {/* owner 12-04 picked mockup D: "you have 51 uORE and after this session you will have 52.06". Under the MINE box, only
+                  once the Vault is known (a connected wallet, or Practice's paper Vault) and a SOL amount is typed. */}
+              {/* owner 12-04 "info is packed below and messy": the pill wrapped to 2 lines and spilled onto the MINE/GRiD/VAULT tabs
+                  (the stack's height is measured once, before a SOL amount is typed). Now ONE short line in a fixed 34px slot that
+                  is always there while not mining, so nothing below ever moves or gets covered. */}
+              {/* owner 12-04 "the practice box should not resize": the slot stays while mining too (empty), so starting / stopping a run
+                  never changes the box size */}
+              {(
+                <div className="mt-2 flex h-[34px] w-full items-center justify-center lg:mt-3">
+                  {(() => {
+                    if (mining || ended) return null;
+                    const vaultNow = practice ? paper.vault : connected && publicKey ? (miner ? uore(miner.unrefinedOre) : 0) : null;
+                    if (!mounted || vaultNow === null || !hasAmt || !simpleBest) return null;
+                    return (
+                      <span title="your Vault now → after this run" className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#3a3226] bg-[#141012] px-3 py-1 text-[12px] font-bold text-stone-200">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e2b856" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="12" cy="12" r="3.5" /><path d="M12 8.5v-1M12 16.5v-1M8.5 12h-1M16.5 12h-1" /></svg>
+                        <span className="font-extrabold tracking-[.1em] text-[#e2b856]">VAULT</span>
+                        <span className="tabular-nums">{fmt2(vaultNow)}</span>
+                        <span className="text-[#e2b856]">→</span>
+                        <b className="tabular-nums text-sky-300">~{fmt2(vaultNow + simpleBest.total)}</b>
+                        <span className="text-stone-400">uORE</span>
+                      </span>
+                    );
+                  })()}
+                </div>
+              )}
               <p className="mt-1.5 h-5 text-center text-[12px] text-stone-400 lg:mt-4">
                 {mounted && canTapMine && !mining && !ended && !(!practice && justStarted) && (
-                  <button type="button" onClick={() => setAskAmount(true)} className="font-bold text-amber-300 hover:text-amber-200">
-                    m<span style={{ color: "#fbbf24" }}>ORE</span> options ›
-                  </button>
+                  <>
+                    {/* owner 12-03: say what the MINE box is set to, then the way to change it */}
+                    <span className="font-semibold text-stone-400">Set: {simpleSet} · </span>
+                    <button type="button" onClick={() => setAskAmount(true)} className="font-bold text-amber-300 hover:text-amber-200">
+                      m<span style={{ color: "#fbbf24" }}>ORE</span> options ›
+                    </button>
+                  </>
                 )}
                 {ended && (
                   <button type="button" onClick={() => (practice ? setPaper((p) => ({ ...p, last: null })) : saveLastAuto(null))} className="hover:text-stone-100">
@@ -1649,7 +1739,7 @@ export default function EasyMinePage() {
               {practice ? (
                 <FrameO>
                   <div className={FRAME_BOX}>
-                    <div className="-m-[7px]">{/* owner 11-30: the 214px door in the 200px box, centred */}<VaultDoor width="214px" numSize="22px" dialAmount={practice ? paper.vault : connected && publicKey ? (miner ? Number(miner.unrefinedOre) / 1e11 : 0) : undefined} /></div>
+                    <div className="-m-[7px]">{/* owner 11-30: the 214px door in the 200px box, centred */}<VaultDoor paper width="214px" numSize="22px" dialAmount={practice ? paper.vault : connected && publicKey ? (miner ? Number(miner.unrefinedOre) / 1e11 : 0) : undefined} /></div>
                   </div>
                 </FrameO>
               ) : (
@@ -1925,7 +2015,7 @@ export default function EasyMinePage() {
                   {busy === "Start auto-mining" && <Loader2 className="size-5 animate-spin" />}
                   {mining ? "Already mining · stop first" : !hasAmt ? (practice ? "Type how much paper SOL" : "Type how much SOL") : walletShort ? (practice ? "Not enough paper SOL" : "Add SOL to start") : `${practice ? "PRACTICE" : "MINE"} · ${total.toFixed(3)} ${practice ? "paper SOL" : "SOL"}`}
                 </button>
-                <p className="mt-2 text-center text-[10.5px] leading-snug text-stone-500">{practice ? "Paper SOL on the real live rounds, nothing is sent. The 2.4% Dojo fee is counted like the real thing." : "Includes the 2.4% Dojo fee. You can get back less than you put in."}</p>
+                <p className="mt-2 text-center text-[10.5px] leading-snug text-stone-500">{practice ? `Paper SOL on the real live rounds, nothing is sent. The ${feePctNow()}% Dojo fee is counted like the real thing.` : "Includes the " + feePctNow() + "% Dojo fee. You can get back less than you put in."}</p>
                 <button type="button" onClick={() => setAskAmount(false)} className="mx-auto mt-1 block text-[11.5px] text-stone-400 hover:text-stone-200">
                   Cancel
                 </button>

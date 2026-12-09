@@ -12,6 +12,7 @@
 import { limited } from "./store-ratelimit-core.mjs";
 import { getStore } from "@netlify/blobs";
 import { createHash } from "node:crypto";
+import { passOfRequest } from "./store-pass-core.mjs";   // owner 12-10: Look up a miner is DOJO PASS data
 
 const ORE_PROGRAM = "oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv";
 const BOARD = "BrcSxdp1nXFzou1YyDnQJcPNBNHgoypZmTsyKBSLLXzi";
@@ -70,6 +71,75 @@ function roundAddress(id) {
   throw new Error("no viable bump");
 }
 const accountData = (a) => Buffer.from(a.data[0], "base64");
+
+// ---------- 12-08 Look up a miner (a user's ask: "search a miner via address to see their efficacy & strategy") ----------
+// Read-only: the wallet's ORE Miner + Automation accounts, the Board (current round) and the Treasury (refining factor), one RPC call.
+// Layouts as degen-dojo-ore/lib/ore.ts decodeMiner / decodeAutomation (checked against mainnet).
+const PERMISSIONLESS = "executor11111111111111111111111111111111112";
+const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+function pda(parts, program = ORE_PROGRAM) {
+  const prog = b58decode(program);
+  for (let bump = 255; bump >= 0; bump--) {
+    const h = createHash("sha256");
+    for (const p of parts) h.update(p);
+    h.update(Uint8Array.of(bump)); h.update(prog); h.update(Buffer.from("ProgramDerivedAddress"));
+    const d = new Uint8Array(h.digest());
+    if (!isOnCurve(d)) return b58encode(d);
+  }
+  throw new Error("no viable bump");
+}
+const i128 = (b, o) => (b.readBigInt64LE(o + 8) << 64n) | b.readBigUInt64LE(o);
+const L = (n) => Number(n) / 1e9, G = (n) => Number(n) / 1e11;   // lamports → SOL, grams → ORE
+// Names: .sol via SNS (Bonfida), any other TLD (.skr Seeker IDs, .abc, .bonk ...) via AllDomains ANS. Owner read straight from the
+// name account, checked 12-08 with filnice.sol and filnice.skr (both → the same wallet). Wrapped (NFT) names aren't followed.
+const NAME = /^[a-z0-9_-]{1,63}\.[a-z]{2,12}$/;
+const SNS = "namesLPneVptA9Z5rqUDD9tMTWEJwofgaYwp8cawRkX", SOL_TLD = "58PwtjSDuFHuUkYjH9BYnnQKHfwo9reZhC2zMJv9JPkx", ANS = "ALTNSZ46uaAUU7XUV6awvdorLGqAsPwa9shm7h4uP2FK";
+const sha = (s) => createHash("sha256").update(s).digest(), ZERO = Buffer.alloc(32);
+async function resolveName(name) {
+  const [label, tld] = name.split(".");
+  let key, at;
+  if (tld === "sol") { key = pda([sha("SPL Name Service" + label), ZERO, Buffer.from(b58decode(SOL_TLD))], SNS); at = 32; }
+  else {
+    const origin = pda([sha("ALT Name Service" + "ANS"), ZERO, ZERO], ANS);
+    const parent = pda([sha("ALT Name Service" + "." + tld), ZERO, Buffer.from(b58decode(origin))], ANS);
+    key = pda([sha("ALT Name Service" + label), ZERO, Buffer.from(b58decode(parent))], ANS); at = 40;
+  }
+  const [a] = (await rpc("getMultipleAccounts", [[key], { encoding: "base64" }])).value;
+  if (!a || a.owner !== (tld === "sol" ? SNS : ANS)) return null;
+  const d = accountData(a);
+  return d.length >= at + 32 ? b58encode(d.subarray(at, at + 32)) : null;
+}
+async function lookupMiner(addr) {
+  const key = b58decode(addr);
+  if (key.length !== 32) return null;
+  const minerKey = pda([Buffer.from("miner"), key]), autoKey = pda([Buffer.from("automation"), key]);
+  const [m, a, board, treasury] = (await rpc("getMultipleAccounts", [[minerKey, autoKey, BOARD, TREASURY], { encoding: "base64" }])).value;
+  const round = Number(accountData(board).readBigUInt64LE(8));
+  const own = (x, n) => x && x.owner === ORE_PROGRAM && accountData(x).length >= n;
+  let miner = null, automation = null;
+  if (own(m, 752)) {
+    const d = accountData(m), deployed = [];
+    for (let i = 0; i < 25; i++) deployed.push(L(d.readBigUInt64LE(64 + i * 8)));
+    const factor = i128(d, 672), unrefined = d.readBigUInt64LE(704), tf = i128(accountData(treasury), 16);
+    const pending = tf > factor && unrefined > 0n ? ((tf - factor) * unrefined) >> 48n : 0n;
+    miner = {
+      roundId: Number(d.readBigUInt64LE(664)), deployed,
+      rewardsSol: L(d.readBigUInt64LE(688)), refinedOre: G(d.readBigUInt64LE(696) + pending), unrefinedOre: G(unrefined),
+      lifetimeOre: G(d.readBigUInt64LE(728)), lifetimeIn: L(d.readBigUInt64LE(736)), lifetimeBack: L(d.readBigUInt64LE(744)),
+    };
+  }
+  if (own(a, 120)) {
+    const d = accountData(a), long = d.length >= 152, executor = b58encode(d.subarray(56, 88));
+    automation = {
+      amount: L(d.readBigUInt64LE(8)), balance: L(d.readBigUInt64LE(48)), fee: L(d.readBigUInt64LE(88)),
+      strategy: Number(d.readBigUInt64LE(96)), mask: Number(d.readBigUInt64LE(104) & 0x1ffffffn), reload: d.readBigUInt64LE(112) > 0n,
+      minMl: long ? d.readUInt16LE(144) : 0, maxMl: long ? d.readUInt16LE(146) : 0xffff,
+      splitTiles: long ? d.readUInt16LE(148) : 0, soloTiles: long ? d.readUInt16LE(150) : 0,
+      executor: executor === PERMISSIONLESS ? "permissionless" : executor === addr ? "self" : executor,
+    };
+  }
+  return { address: addr, round, miner, automation };
+}
 
 // Helius first; when it refuses (429 "max usage reached" on the free plan, seen 2026-11-05) or fails, Solana's public RPC answers
 // the plain reads this function needs (getMultipleAccounts, getRecentPerformanceSamples) — the boards + market went blank without it.
@@ -264,6 +334,19 @@ let lastParties = null, lastBoard = null;   // a warm instance rides out an ore.
 export default async (request) => {
   const blocked = limited(request, "wizard", 60); if (blocked) return blocked;   // 60 / minute / IP (DD-04)
   const q = new URL(request.url).searchParams, slug = q.get("party");
+  if (q.has("miner")) {
+    const priv = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "private, no-store", vary: "authorization" } });
+    if (!(await passOfRequest(getStore({ name: "dojo-pass", consistency: "strong" }), request)).active) return priv({ lookup: null, locked: true }, 402);
+    let addr = (q.get("miner") || "").trim(), name = null;
+    if (NAME.test(addr.toLowerCase())) {
+      name = addr.toLowerCase();
+      try { addr = await resolveName(name); } catch { return priv({ lookup: null, failed: true }); }
+      if (!addr) return priv({ lookup: null, noName: name });
+    }
+    if (!ADDR.test(addr)) return priv({ lookup: null, bad: true });
+    try { const lookup = await lookupMiner(addr); if (lookup) lookup.name = name; return priv({ lookup, bad: !lookup }); }
+    catch { return priv({ lookup: null, failed: true }); }
+  }
   if (q.has("market")) {
     const live = await market().catch(() => null);
     return json({ market: live }, live ? 20 : 5, 10);

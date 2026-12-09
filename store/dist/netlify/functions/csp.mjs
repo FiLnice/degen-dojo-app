@@ -33,10 +33,16 @@ const base = (scriptExtra) => [
   "frame-ancestors 'none'",                                                     // no other site may frame ours (clickjacking)
 ].join("; ");
 
-// degendojo.xyz: the card download uses html2canvas from cdnjs.
-export const SITE_CSP = base(" https://cdnjs.cloudflare.com");
+// degendojo.xyz: the card download uses html2canvas from cdnjs. The card shop (/order/, 12-01) mounts Stripe's Embedded
+// Checkout in the page: Stripe.js + its frames + its API (Stripe's documented CSP list). The store gets none of this.
+const STRIPE = { script: " https://js.stripe.com", connect: " https://api.stripe.com https://checkout.stripe.com https://m.stripe.network",
+  frame: " https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com" };
+export const SITE_CSP = base(" https://cdnjs.cloudflare.com" + STRIPE.script)
+  .replace("connect-src 'self'", "connect-src 'self'" + STRIPE.connect)
+  .replace("frame-src 'self' solana-wallet:", "frame-src 'self' solana-wallet:" + STRIPE.frame);
 // store.degendojo.xyz: loads nothing from cdnjs (security review L8) — no outside script host at all.
-export const STORE_CSP = base("");
+// owner 12-08 OREWORLD: the game can play a YouTube track as music (youtube-nocookie player in a frame)
+export const STORE_CSP = base("").replace("frame-src 'self' solana-wallet:", "frame-src 'self' solana-wallet: https://www.youtube-nocookie.com");
 // store.degendojo.xyz/m/<slug> only: a branded miner is the one page other sites may frame, so a collection can put it on its
 // own website (owner 2026-10-31). Every wallet action still needs the wallet's own approval. All other pages stay 'none'.
 export const MINER_EMBED_CSP = STORE_CSP.replace("frame-ancestors 'none'", "frame-ancestors https:");

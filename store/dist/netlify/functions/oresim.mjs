@@ -20,7 +20,8 @@
 // worked out from every player's record (stakes settled in memory, never written by the board) and cached 30 s.
 //
 //   GET  ?board=1                       → { rows:[…], players, at }      ranked by uORE per SOL used up (owner)
-//   GET  ?me=1&id=&secret=              → the player's settled state (settles and saves their finished rounds)
+//   POST { action:"me", id, secret }     → the player's settled state (settles and saves their finished rounds).
+//        The secret never goes in a URL (12-01 review F6: URLs end up in history and logs).
 //   POST { action:"join", name }         → { id, secret } — a fresh 1 SOL paper wallet
 //   POST { action:"deploy", id, secret, roundId, per, tiles?:[0..24], group?:{s:0–10 solo, p:0–15 split}, auto?, set? }
 //   POST { action:"reset", id, secret }  → back to 1 SOL, results cleared, name kept
@@ -223,13 +224,6 @@ export default async (request) => {
     const url = new URL(request.url);
     if (request.method === "GET") {
       if (url.searchParams.get("board")) return json(await board());
-      if (url.searchParams.get("me")) {
-        const id = url.searchParams.get("id") || "", secret = url.searchParams.get("secret") || "";
-        if (!ID_RE.test(id)) return json({ error: "unknown player" }, 404);
-        const p = await store().get(`p:${id}`, { type: "json" });
-        if (!authed(p, secret)) return json({ error: "unknown player" }, 404);
-        return json(mine(await settleAndSave(id)));
-      }
       return json({ error: "bad request" }, 400);
     }
     if (request.method !== "POST") return json({ error: "method" }, 405);
@@ -252,6 +246,8 @@ export default async (request) => {
     if (!ID_RE.test(id)) return json({ error: "unknown player" }, 404);
     const p0 = await s.get(`p:${id}`, { type: "json" });
     if (!authed(p0, body.secret)) return json({ error: "unknown player" }, 404);
+
+    if (body.action === "me") return json(mine(await settleAndSave(id)));
 
     if (body.action === "reset") {
       const { value } = await casUpdate(s, `p:${id}`, (cur) => cur && { ...freshWallet(cur), last: Date.now() });

@@ -70,7 +70,7 @@ if (process.argv.includes("--live")) {
 //    4. tiers never overlap: plain fighters stay below gold gear (max 4), gold-gear fighters below gold weapons (max 7)
 const WEAPON_COST = { "Poop Cleaner Hoe": 13, "Shaman Soup": 10, "Mr. Rumi The Rat": 5,
   "Shaman Skull Staff": 4, "Tekko-Kagi Claws": 4, "Runed Yumi": 4,
-  "Katana": 5, "Enchanted Snake": 5, "Wooden Warhammer": 5,
+  "Iron Katana": 5, "Enchanted Snake": 5, "Wooden Warhammer": 5,
   "Golden Katana": 10, "Golden Warhammer": 10, "Golden Snake": 10 };          // same table as build-claim-export.mjs
 const TRAIT_COST = { "Golden Monk Robes": 15, "Black Iron Tosei Gusoku": 10,
   "Rainbow Kimono": 3, "Tatami Tosei Gusoku": 3, "Loose Parasol Kimono": 3, "Warlock Wannabe": 3,

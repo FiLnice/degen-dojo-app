@@ -18,7 +18,7 @@ import { automateIx, SQUARES, EXECUTOR_FEE_LAMPORTS, STRATEGY_PREFERRED, STRATEG
 import { estimateRun, fmtEst, fmtOdds, NO_MOTHERLODE_LIMIT, STRATEGIES, type Strategy } from "@/lib/mineEstimate";
 import { confirmAll, onRpcRetry, storeRpc as rpc, takeBurnPicks, thumb, useDojoBurn, type BurnNft, type Plan, type ScanOut } from "@/lib/dojoBurn";
 import { TIP_WALLET } from "@/lib/config";
-import { dojoFeeIxs, recordTip, DOJO_FEE_PCT } from "@/lib/minerTip";
+import { dojoFeeIxs, recordTip, feePctNow } from "@/lib/minerTip";
 import {
   AUTOMATION_BYTES, DEFAULT_ROUNDS, FIXED_PER_TILE, MINER_BYTES, ROUND_CHOICES, STRETCH_MIN_PER_TILE, STRETCH_ROUNDS,
   oneTimeLamports, rentFallback, sizeOption, step2Plan, walletNeedAfter, walletNeedBefore, type Option, type Sizing,
@@ -646,7 +646,7 @@ export function BurnMode({ connection, automation, motherlode, miner, round, pre
                         plus <b>{solFine(sz.topUp)} SOL from your wallet</b>
                       </>
                     ) : null}
-                    . The {DOJO_FEE_PCT}% Dojo fee (≈ {solFine(sz.dojoFee)} SOL) rides in that same transaction.
+                    . The {feePctNow()}% Dojo fee (≈ {solFine(sz.dojoFee)} SOL) rides in that same transaction.
                     {oneTime > 0 ? ` First time: ORE also takes ≈ ${solFine(oneTime)} SOL to open your auto-mining account (rent, returned when it closes).` : ""}
                   </div>
                   <div className="text-red-200">⚠ Burning is permanent — these NFTs are destroyed for good.</div>
@@ -777,7 +777,7 @@ export function BurnMode({ connection, automation, motherlode, miner, round, pre
                     round — the ≈ average is a guide; a run can be shorter or longer.
                   </li>
                   {oneTime > 0 && <li>Your first auto-mine also opens your ORE account (≈ {solFine(oneTime)} SOL rent, returned when it closes).</li>}
-                  <li>{DOJO_FEE_PCT}% Dojo fee (nothing on the burns).</li>
+                  <li>{feePctNow()}% Dojo fee (nothing on the burns).</li>
                 </ul>
               </details>
             </div>

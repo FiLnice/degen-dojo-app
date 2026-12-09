@@ -262,6 +262,11 @@ copyFileSync(`${ROOT}/scripts/store-ore-life.mjs`, `${OUT}/netlify/functions/sto
 copyFileSync(`${ROOT}/scripts/store-ore-apr.mjs`, `${OUT}/netlify/functions/store-ore-apr.mjs`);   // owner 11-27: live refining APR (Treasury readings)
 copyFileSync(`${ROOT}/scripts/store-fn-solos-cron.mjs`, `${OUT}/netlify/functions/solos-cron.mjs`);   // every 2 min (11-29)
 copyFileSync(`${ROOT}/scripts/store-fn-solos.mjs`, `${OUT}/netlify/functions/solos.mjs`);             // /api/solos
+// owner 12-10 DOJO PASS: 0.1 ORE / 30 days for the ORE DOJO tools (/api/pass), checked by /api/solos, /api/wizard?miner= and /api/stats-hist
+copyFileSync(`${ROOT}/scripts/store-pass-core.mjs`, `${OUT}/netlify/functions/store-pass-core.mjs`);
+copyFileSync(`${ROOT}/scripts/store-fn-pass.mjs`, `${OUT}/netlify/functions/pass.mjs`);
+copyFileSync(`${ROOT}/scripts/store-fn-stats-hist.mjs`, `${OUT}/netlify/functions/stats-hist.mjs`);
+copyFileSync(`${ROOT}/scripts/store-fn-world.mjs`, `${OUT}/netlify/functions/world.mjs`);             // owner 12-08 OREWORLD: /api/world/* pilots, points, ranks
 copyFileSync(`${ROOT}/scripts/store-fn-solos-page.mjs`, `${OUT}/netlify/functions/solos-page.mjs`);
 copyFileSync(`${ROOT}/scripts/store-fn-miner-og.mjs`, `${OUT}/netlify/functions/miner-og.mjs`);   // owner 11-27: /og/miner/<wallet>.png, the miner card as the link-preview picture
 copyFileSync(`${ROOT}/scripts/store-miner-card.mjs`, `${OUT}/netlify/functions/store-miner-card.mjs`);   // /stats/<name>: the page with that miner's name in the link preview (11-22; /oresolos → /stats 11-26)
@@ -505,10 +510,30 @@ for (const [src, dir, label] of [["store-jpeg.html", "jpeg-dojo", "JPEG DOJO"], 
     if (!h.includes("navwallet-wire")) h = h.includes("</body>") ? h.replace(/<\/body>/i, walletWire + "</body>") : (h + walletWire);
     writeFileSync(fp, h);
   } catch {} }
+// owner 12-08 OREWORLD: the 3D game at /oreworld/ (scripts/oreworld/make-page.mjs builds store-oreworld.html from the game file),
+// with three.js r128 + its bloom files served from /oreworld/vendor/ (the store CSP allows no outside script host)
+mkdirSync(`${OUT}/gridland`, { recursive: true });   // owner 12-09: OREWORLD renamed GRIDLAND, served at /gridland/ (/oreworld 301s here)
+{ const h = readFileSync(`${ROOT}/scripts/store-oreworld.html`, "utf8"); if (!h.includes('<div id="ddnav-mount"></div>')) throw new Error("oreworld: no menu mount"); writeFileSync(`${OUT}/gridland/index.html`, h.replace('<div id="ddnav-mount"></div>', () => ddNav("GRIDLAND", "gridland", "")).replace(/\/oreworld\//g, "/gridland/").replace(/ORE World|ORE WORLD/g, "GRIDLAND").replace(/OREWORLD(?!_API)/g, "GRIDLAND")); }   // owner 12-08: ORE DOJO top menu in the game
+cpSync(`${ROOT}/scripts/oreworld/vendor`, `${OUT}/gridland/vendor`, { recursive: true });
+cpSync(`${ROOT}/scripts/oreworld/dd`, `${OUT}/gridland/dd`, { recursive: true });   // the game's 20 fighter pictures + 3 track textures
 // owner 11-27 Stats CALENDAR: every day since ORE launched, one row a day (scripts/ore-history: backfill.mjs then aggregate.mjs)
-if (existsSync(`${ROOT}/scripts/ore-history/days.json`)) copyFileSync(`${ROOT}/scripts/ore-history/days.json`, `${OUT}/stats/days.json`);
-if (existsSync(`${ROOT}/scripts/ore-history/cal`)) cpSync(`${ROOT}/scripts/ore-history/cal`, `${OUT}/stats/cal`, { recursive: true });   // each day's SOLO / MOTHERLODE lists, a file a month
-if (existsSync(`${ROOT}/scripts/ore-history/w`)) cpSync(`${ROOT}/scripts/ore-history/w`, `${OUT}/stats/w`, { recursive: true });   // owner 11-27: each wallet's solos + Motherlode parts since day one (wallets.mjs)
+// owner 12-10 DOJO PASS: the history is no longer public files. It is baked into two modules beside /api/stats-hist (pass holders only):
+//   stats-hist-cal.mjs = DAYS (was /stats/days.json) + CAL[YYYY-MM] (was /stats/cal/<m>.json);  stats-hist-w.mjs = W[<char code>] (was /stats/w/)
+{
+  const H = `${ROOT}/scripts/ore-history`, rd = (f) => JSON.parse(readFileSync(f, "utf8"));
+  const DAYS = existsSync(`${H}/days.json`) ? rd(`${H}/days.json`) : [];
+  const CAL = {}, W = {};
+  if (existsSync(`${H}/cal`)) for (const f of readdirSync(`${H}/cal`)) if (/^\d{4}-\d{2}\.json$/.test(f)) CAL[f.slice(0, 7)] = rd(`${H}/cal/${f}`);
+  if (existsSync(`${H}/w`)) for (const f of readdirSync(`${H}/w`)) if (/^\d+\.json$/.test(f)) W[f.slice(0, -5)] = rd(`${H}/w/${f}`);
+  writeFileSync(`${OUT}/netlify/functions/stats-hist-cal.mjs`, `// built by build-store-deploy.mjs from scripts/ore-history (DOJO PASS data)
+export const DAYS = ${JSON.stringify(DAYS)};
+export const CAL = ${JSON.stringify(CAL)};
+`);
+  writeFileSync(`${OUT}/netlify/functions/stats-hist-w.mjs`, `// built by build-store-deploy.mjs from scripts/ore-history (DOJO PASS data)
+export const W = ${JSON.stringify(W)};
+`);
+  if (existsSync(`${OUT}/stats/days.json`) || existsSync(`${OUT}/stats/cal`) || existsSync(`${OUT}/stats/w`)) throw new Error("DOJO PASS: history files must not be public");
+}
 // owner 11-24: "Other tools" on ORE DOJO (was "Other solutions" until 11-26): /tools/ (the other ORE tools, grouped) and a page per tool;
 // /tools/ore-party/ carries the ORE Parties calculator (store-parties.html), so /oreparties/ forwards there (see _redirects).
 cpSync(`${ROOT}/scripts/ore-partners`, `${OUT}/ore-partners`, { recursive: true });
@@ -545,7 +570,7 @@ for (const ic of ["favicon-16.png", "favicon-32.png", "favicon-48.png", "apple-t
 }
 // Most store pages name no icon, so browsers ask for /favicon.ico; PNG bytes there are shown by every current browser.
 copyFileSync(`${ROOT}/scripts/site-assets/favicon-48.png`, `${OUT}/favicon.ico`);
-// Digital Asset Links: served from scripts/assetlinks.json (copied above, package xyz.degendojo.store.twa).
+// Digital Asset Links: served from scripts/assetlinks.json (copied above): xyz.degendojo.app + com.oredojo.app (+ the old TWA id), 12-04.
 // A leftover block here used to OVERWRITE it with a "REPLACE_ME_WITH_APK_SHA256" / xyz.degendojo.app
 // placeholder, so the live store never verified the TWA. Guard against that ever coming back:
 if (/REPLACE_ME/.test(readFileSync(`${OUT}/.well-known/assetlinks.json`, "utf8"))) {
@@ -584,6 +609,9 @@ writeFileSync(`${OUT}/_redirects`,
   // owner 11-22: profiles /stats/<ORE name or wallet> are served by the solos-page function (the page with that miner's name in the link preview), so no rewrite here.
   // owner 11-26: ORE Solos became the Stats page (Solos | Splits toggle) at /stats/; every old /oresolos link forwards (query kept)
   "/oresolos  /stats/  301!\n/oresolos/  /stats/  301!\n/oresolos/*  /stats/:splat  301!\n" +
+  // owner 12-08 OREWORLD (also asked as "25WORLD")
+  "/25world  /gridland/  301!\n/world  /gridland/  301!\n/oreworld  /gridland/  301!\n/oreworld/*  /gridland/:splat  301!\n" +   // owner 12-09: renamed GRIDLAND
+    // Netlify matches these with or without the trailing slash
   "/api/rpc  /.netlify/functions/rpc  200\n" +
   "/api/attr  /.netlify/functions/attr  200\n" +
   "/api/preacher  /.netlify/functions/preacher  200\n" +
@@ -841,6 +869,7 @@ export const FONTS = [${["DelaGothicOne.ttf", "Inter-600.ttf", "Inter-700.ttf", 
     "/mine/sim": ["mine", "ORE simulator · ORE DOJO", "Practice ORE mining with paper SOL on real rounds before you use real SOL."],
     "/orewizard/": ["wizard", "ORE Wizard: plan your ORE mining · ORE DOJO", null],
     "/stats/": ["stats", null, null],
+    "/gridland/": ["world", "GRIDLAND · ORE DOJO", "Fly, drive and dive across 9 worlds. Reach each live ORE round's winning tile in 13 seconds. Free to play, no wallet."],   // owner 12-08: its own card (page-og/ore-world.jpg)
     "/tools/": ["solutions", null, null], "/tools/ore-party/": ["party", null, null], "/tools/orestack/": ["solutions", null, null],
     "/tools/rubypool/": ["solutions", null, null], "/tools/refinore/": ["solutions", null, null],
     "/tools/nabla/": ["solutions", null, null], "/tools/justmineore/": ["solutions", null, null], "/tools/hawg/": ["solutions", null, null], "/tools/ore-wtf/": ["solutions", null, null],
@@ -877,6 +906,7 @@ export const FONTS = [${["DelaGothicOne.ttf", "Inter-600.ttf", "Inter-700.ttf", 
     ["tools/hawg/index.html", "/tools/hawg/", null, null],
     ["tools/ore-wtf/index.html", "/tools/ore-wtf/", null, null],
     ["stats/index.html", "/stats/", null, null],
+    ["gridland/index.html", "/gridland/", null, null],
     ["mine/vault.html", "/mine/vault", null, null],
     ["mine/lock.html", "/mine/lock", null, null],   // owner 11-28 Lock ORE   // owner 11-26: ORE DOJO pages that had no preview at all (ORE_PAGE fills them in)
     ["mine/sim.html", "/mine/sim", null, null],

@@ -582,3 +582,22 @@ export async function minerMotherlode(store, key) {
   const total = list.length ? { hits: list.length, ore: +list.reduce((t, x) => t + x.ore, 0).toFixed(4), best: list.reduce((a, b) => (b.ore > a.ore ? b : a)) } : null;
   return { key, w, name, days: ML_DAYS, total, hits: list };
 }
+
+// ── TRENDS (owner 12-10, a Dojo Pass view; asked on X: "a Split/Solo trend graph, hourly"): every hour of the last `days`
+// days: solo rounds, split rounds (miners shared the tile) and empty rounds (nobody on the winning tile). Blobs only,
+// from the day docs the cron already keeps (solos with ts, split-or-empty rounds with ts + dw), so no ORE calls.
+export async function trends(store, { days = 7, now = Date.now() } = {}) {
+  days = Math.max(1, Math.min(14, Math.floor(days) || 7));
+  const endH = Math.floor(now / 3600000), startH = endH - days * 24 + 1, hours = new Map();
+  for (let h = startH; h <= endH; h++) hours.set(h, { so: 0, sp: 0, em: 0 });
+  const seen = new Set();
+  for (let i = 0; i <= days; i++) {
+    const d = dayOf(now / 1000 - i * 86400);
+    const [doc, sdoc] = await Promise.all([store.get(`day:${d}`, { type: "json" }).catch(() => null), store.get(`sday:${d}`, { type: "json" }).catch(() => null)]);
+    for (const [id, s] of Object.entries(doc?.solos || {})) { const b = hours.get(Math.floor((s.ts || 0) / 3600)); if (b && !seen.has(id)) { seen.add(id); b.so++; } }
+    for (const [id, x] of Object.entries(sdoc?.r || {})) { const b = hours.get(Math.floor((x.ts || 0) / 3600)); if (b && !seen.has(id)) { seen.add(id); if (x.dw > 0) b.sp++; else b.em++; } }
+  }
+  const rows = [...hours].map(([h, x]) => ({ h: h * 3600, ...x }));
+  const tot = rows.reduce((a, r) => ({ so: a.so + r.so, sp: a.sp + r.sp, em: a.em + r.em }), { so: 0, sp: 0, em: 0 });
+  return { days, from: startH * 3600, to: (endH + 1) * 3600, hours: rows, total: tot, at: now };
+}

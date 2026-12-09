@@ -29,16 +29,22 @@ const clip = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 // in that memo — so nobody can file a different request (their own name / art) against someone's payment.
 // The page computes the same hash: sha256 of this JSON, first 32 hex characters.
 export const MINER_MEMO_PREFIX = "ddminer:";
-export function minerRequestHash(b) {
+export function minerRequestHash(b, version = 4) {
   const s = (v) => String(v == null ? "" : v).trim();
-  const tiles = (Array.isArray(b?.degens) ? b.degens : []).map((d) => [s(d?.mint), s(d?.image)]);
-  // version 3 (2026-11-16) adds the payout wallet — MUST match requestHash in degen-dojo-ore app/create/page.tsx
-  return createHash("sha256").update(JSON.stringify([3, s(b?.name), s(b?.contact), s(b?.website), s(b?.collection), s(b?.wallet), s(b?.payer), tiles])).digest("hex").slice(0, 32);
+  // version 4 (2026-12-01, security review F5) also binds every tile's NAME, so no published field can be swapped
+  // under someone's payment. version 3 (2026-11-16) = mint + image + payout wallet. MUST match requestHash in
+  // degen-dojo-ore app/create/page.tsx.
+  const tiles = (Array.isArray(b?.degens) ? b.degens : []).map((d) => version >= 4 ? [s(d?.mint), s(d?.image), s(d?.name)] : [s(d?.mint), s(d?.image)]);
+  return createHash("sha256").update(JSON.stringify([version, s(b?.name), s(b?.contact), s(b?.website), s(b?.collection), s(b?.wallet), s(b?.payer), tiles])).digest("hex").slice(0, 32);
 }
-/** true when the payment transaction carries this request's "ddminer:<hash>" memo */
+// Payments signed on the old /create page (v3 memo) before the v4 page shipped are still honoured.
+export const MEMO_V3_UNTIL = Date.parse("2026-12-02T00:00:00Z");
+/** true when the payment transaction carries this request's "ddminer:<hash>" memo (v4, or v3 for older payments) */
 export function memoBindsRequest(tx, body) {
-  const want = MINER_MEMO_PREFIX + minerRequestHash(body);
-  return memosOf(tx).includes(want);
+  const memos = memosOf(tx);
+  if (memos.includes(MINER_MEMO_PREFIX + minerRequestHash(body, 4))) return true;
+  const at = Number(tx?.blockTime || 0) * 1000;
+  return at > 0 && at < MEMO_V3_UNTIL && memos.includes(MINER_MEMO_PREFIX + minerRequestHash(body, 3));
 }
 
 /** Fee in ORE base units ("grams"), allowing a 0.1% rounding tolerance. */

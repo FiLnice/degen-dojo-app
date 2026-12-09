@@ -97,9 +97,20 @@ async function rpc(method, params) {
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
+// Shared wrong-password cap (12-02 review): the per-IP limit lives in each warm instance, so a guesser rotating IPs
+// could keep trying. After 30 wrong passwords in one hour this page locks for everyone until the hour ends.
+async function adminGate(request, name, ...envNames) {
+  const fs = getStore({ name: "admin-fails", consistency: "strong" }), k = name + ":" + new Date().toISOString().slice(0, 13);
+  const n = Number(await fs.get(k).catch(() => 0)) || 0;
+  if (n >= 30) return json({ error: "too many wrong passwords this hour, try again later" }, 429);
+  if (adminRequestOk(request, ...envNames)) return null;
+  await fs.set(k, String(n + 1)).catch(() => {});
+  return json({ error: "forbidden" }, 403);
+}
+
 export default async (request) => {
   if (request.method !== "GET") return json({ error: "GET only" }, 405);
-  if (!adminRequestOk(request, "JUP_ADMIN_PASSWORD", "ADMIN_KEY")) return json({ error: "forbidden" }, 403);
+  const denied = await adminGate(request, "jupfees", "JUP_ADMIN_PASSWORD", "ADMIN_KEY"); if (denied) return denied;
   const referral = String(process.env.JUP_REFERRAL_ACCOUNT || "").trim();
   const enabled = String(process.env.JUP_FEES_ENABLED || "").trim() === "true";
   const bps = parseInt(process.env.JUP_REFERRAL_FEE_BPS || "", 10);

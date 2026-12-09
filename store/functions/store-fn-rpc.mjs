@@ -46,7 +46,7 @@ const PUBLIC_OK = new Set(["getMinimumBalanceForRentExemption", "getLatestBlockh
 export const MAX_BODY_BYTES = 64 * 1024;   // largest real call is ~5 KB (100-key getMultipleAccounts)
 export const MAX_BATCH = 10;
 export const DAS_LIMIT = 250, DAS_PAGES = 8;   // searchAssets: ≤ 2,000 Core NFTs a wallet, ≤ 250 per (multi-MB-free) answer
-const DAS_METHODS = new Set(["getAsset", "getAssetBatch", "searchAssets"]);               // the store/miner never batch; 10 leaves headroom
+const DAS_METHODS = new Set(["getAsset", "getAssetBatch", "searchAssets", "getAssetsByGroup"]);   // 12-01 review F4: getAssetsByGroup counts too               // the store/miner never batch; 10 leaves headroom
 const B58_KEY = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const isKey = (v) => typeof v === "string" && B58_KEY.test(v);
 const isSig = (v) => typeof v === "string" && /^[1-9A-HJ-NP-Za-km-z]{64,96}$/.test(v);
@@ -94,7 +94,8 @@ const groupOk = (c) => {
   const p = c?.params || {};
   // page-number paging only: cursor/before/after would walk past the 3-page cap
   if (p.cursor != null || p.before != null || p.after != null) return false;
-  return p.groupKey === "collection" && typeof p.groupValue === "string" && (p.limit ?? 1000) <= 1000 && (p.page ?? 1) <= 3;
+  return p.groupKey === "collection" && isKey(p.groupValue) && Number.isInteger(p.limit ?? 1000) && (p.limit ?? 1000) >= 1 && (p.limit ?? 1000) <= 1000 &&
+    Number.isInteger(p.page ?? 1) && (p.page ?? 1) >= 1 && (p.page ?? 1) <= 3;
 };
 // DAS takes object params ({ids}) or a one-element array ([{ids}]) — accept both, cap the size.
 const dasArg = (c) => (Array.isArray(c?.params) ? c.params[0] : c?.params) || {};

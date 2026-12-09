@@ -62,5 +62,5 @@ tab" link, and the Vault always opens in its own tab.
 - Every miner stakes real SOL (24/25 tiles lose each round). The risk disclaimer is built
   into the page; make sure each client owns that with their community. Not financial advice.
 - Self-hosting a fork (env vars `NEXT_PUBLIC_COLLECTION_NAME`, `NEXT_PUBLIC_TIP_WALLET`,
-  `NEXT_PUBLIC_DEGENS_JSON`/`_URL`, `HELIUS_RPC`, `ALLOW_RPC_PROXY=1`) still works, but it is
-  no longer the offered path.
+  `NEXT_PUBLIC_DEGENS_JSON`/`_URL`, `HELIUS_RPC`) still works, but it is no longer the offered path.
+  The raw `/api/rpc` proxy runs in local dev only (12-01); a public fork needs its own restricted RPC proxy.

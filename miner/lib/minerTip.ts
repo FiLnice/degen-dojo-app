@@ -27,7 +27,7 @@ export function readRef(): string | null {
 // Branded /m/<slug> miners (owner 2026-11-16, replaces 10-30's "no share"): with a payout wallet, 1.2% of the deposit goes
 // to the collection and 1.2% to the Reserve wallet; with none, all 2.4% goes to the Reserve wallet like /mine.
 // the fee math itself lives in lib/dojoFee.ts (import-free, shared with lib/burnMine.ts)
-export { DOJO_FEE_BPS, DOJO_FEE_PCT, PARTNER_FEE_BPS, PARTNER_FEE_PCT, dojoFeeOf, partnerFeeOf, depositWithin } from "@/lib/dojoFee";
+export { DOJO_FEE_BPS, DOJO_FEE_PCT, PARTNER_FEE_BPS, PARTNER_FEE_PCT, PASS_FEE_BPS, dojoFeeOf, partnerFeeOf, depositWithin, feePctNow, feeBpsNow } from "@/lib/dojoFee";
 /** partner: the branded miner's payout wallet, or null (all to wallet). The caller decides whether the partner can be
  *  paid (see partnerPayable). dojoLamports = what reaches wallet, the amount the store's ledger books. */
 export function dojoFeeIxs(

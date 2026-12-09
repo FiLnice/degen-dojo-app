@@ -6,24 +6,41 @@ import { getStore } from "@netlify/blobs";
 import { limited } from "./store-ratelimit-core.mjs";
 import { minerLife } from "./store-ore-life.mjs";
 import { aprNow } from "./store-ore-apr.mjs";
-import { boardFor, calDay, calDays, liveSolos, minerMotherlode, minerSolos, minerSplits, motherlodeView, splitsDay, weekBoard } from "./store-solos-core.mjs";
+import { boardFor, calDay, calDays, liveSolos, minerMotherlode, minerSolos, minerSplits, motherlodeView, splitsDay, trends, weekBoard } from "./store-solos-core.mjs";
+import { passOfRequest } from "./store-pass-core.mjs";   // owner 12-10: DOJO PASS
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+// owner 12-10 DOJO PASS: only ?live and ?apr are public; every other answer is for pass holders, so it is private (never kept
+// by a CDN for the next visitor) and varies with the Authorization header.
+let PUBLIC = false;
 const json = (body, status = 200, maxAge = 60) => new Response(JSON.stringify(body), {
-  status, headers: { "content-type": "application/json", "cache-control": `public, max-age=${maxAge}` },
+  status, headers: { "content-type": "application/json", "cache-control": `${PUBLIC ? "public" : "private"}, max-age=${maxAge}`, vary: "authorization" },
 });
 
 export default async (request) => {
   const blocked = limited(request, "solos", 60); if (blocked) return blocked;   // 60 / minute / IP
   const store = getStore({ name: "ore-solos", consistency: "strong" });
+  PUBLIC = true;
   // ?apr=1 (owner 11-27): ORE's refining APR from the last ~24 h of Treasury readings (the cron saves them)
   if (new URL(request.url).searchParams.get("apr")) return json(await aprNow(store), 200, 600);
   if (new URL(request.url).searchParams.get("live")) {
     const { at, board, solos, splits } = await liveSolos(store, { rpcUrl: process.env.SOLANA_RPC || process.env.HELIUS_RPC || "https://api.mainnet-beta.solana.com" });
-    return json({ at, board, splits: splits || [], solos: solos.map(({ id, w, u, tile, ts, sol, share, mlOre, tm, so }) => ({ id, w, u, tile, ts, sol, share, mlOre, tm, so })) }, 200, 15);
+    // owner 12-10: without a pass the live strip is the round and the tile only (who won and their stake are pass data)
+    const full = (await passOfRequest(getStore({ name: "dojo-pass", consistency: "strong" }), request)).active;
+    if (!full) { PUBLIC = true; return json({ at, board, pass: false, splits: (splits || []).map(({ id, tile, ts, n, ml }) => ({ id, tile, ts, n, ml })), solos: solos.map(({ id, tile, ts, mlOre }) => ({ id, tile, ts, mlOre })) }, 200, 15); }
+    PUBLIC = false;
+    return json({ at, board, pass: true, splits: splits || [], solos: solos.map(({ id, w, u, tile, ts, sol, share, mlOre, tm, so }) => ({ id, w, u, tile, ts, sol, share, mlOre, tm, so })) }, 200, 15);
   }
+  // ?mlsum=1 (owner 12-10): only the Motherlode averages the Wizard's odds use (free; the hits and who got them are pass data)
+  if (new URL(request.url).searchParams.get("mlsum")) { const m = await motherlodeView(store); return json({ avgSize: m.avgSize, avgGap: m.avgGap, count: m.count }, 200, 600); }
+  // owner 12-10: everything below needs an active DOJO PASS (402 → the page shows the lock card)
+  PUBLIC = false;
+  const pass = await passOfRequest(getStore({ name: "dojo-pass", consistency: "strong" }), request);
+  if (!pass.active) return json({ locked: true, signedIn: !!pass.wallet, until: pass.until }, 402, 0);
   // ?splits=1 (owner 11-26, Stats page → Splits): the same three answers for split rounds: a day / the week / one miner
   const q = new URL(request.url).searchParams;
+  // ?trends=1&days=1..14 (owner 12-10): solo / split / empty rounds per hour
+  if (q.get("trends")) return json(await trends(store, { days: Number(q.get("days")) || 7 }), 200, 120);
   // ?life=<wallet> (owner 11-27): that miner's totals since day one, from their ORE miner account (one RPC read, 2 min cache)
   if (q.get("life")) {
     const w = q.get("life");
